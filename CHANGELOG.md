@@ -6,6 +6,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Added
+
+- Pilot release exports for independent PostForge consumers, starting with a portable documentation path classifier.
+- Optional GitHub release notifications for the pilot consumer, with a stable release manifest and exact upstream commit tracking.
+
 ## [0.1.2] - 2026-07-24
 
 ### Added
