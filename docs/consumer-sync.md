@@ -42,3 +42,9 @@ consumer with Contents write permission. The token is scoped to the named
 consumer. With no notifier configured, the consumer's daily release polling
 still discovers the update. No credential or repository settings are changed
 by this PR.
+
+The notifier also creates an idempotent `postforge-release/vX.Y.Z` tag in
+the consumer as a fallback delivery signal. It points to the consumer's
+current default branch commit and is separate from both repositories'
+product release tags. It uses the existing Contents permission. The
+consumer processes both signals through the same serialized sync job.

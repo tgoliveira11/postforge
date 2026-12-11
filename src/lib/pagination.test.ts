@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPaginatedResult, normalizePage } from "@/lib/pagination";
+import { buildPaginatedResult, buildPublicPagePath, normalizePage } from "@/lib/pagination";
 
 describe("pagination helpers", () => {
   it("normalizes invalid pages to 1", () => {
@@ -13,6 +13,16 @@ describe("pagination helpers", () => {
     expect(normalizePage("2")).toBe(2);
     expect(normalizePage(3)).toBe(3);
     expect(normalizePage("2.9")).toBe(2);
+  });
+
+  it("uses the first value of a repeated page parameter", () => {
+    expect(normalizePage(["3", "4"])).toBe(3);
+    expect(normalizePage([])).toBe(1);
+  });
+
+  it("preserves query filters and omits the default page", () => {
+    expect(buildPublicPagePath("/search", 1, { q: "typed query", page: "2" })).toBe("/search?q=typed+query");
+    expect(buildPublicPagePath("/blog", 2)).toBe("/blog?page=2");
   });
 
   it("builds paginated metadata", () => {
