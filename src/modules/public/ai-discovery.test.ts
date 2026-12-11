@@ -140,3 +140,26 @@ describe("AI discovery maps", () => {
     expect(emptyConcise).toContain("- No published articles yet.");
   });
 });
+
+it("exports only published bundles and honors discovery-relevant settings", () => {
+  const live = makeBundle();
+  live.post.title = "Public [article]\n# heading";
+  live.post.contentMarkdown = "## Article markdown remains intact";
+  const draft = {
+    ...live,
+    post: { ...live.post, slug: "private-draft", status: "draft" as const },
+  };
+  const source = {
+    config: { ...config, rssEnabled: false, authorName: "Reader [name]" },
+    posts: [live, draft], categories: [], tags: [],
+  };
+  const index = buildLlmsTxt(source);
+  const full = buildLlmsFullTxt(source);
+  expect(index).toContain("Public \\[article\\] \\# heading");
+  expect(index).toContain("Author: Reader \\[name\\]");
+  expect(full).toContain("## Article markdown remains intact");
+  for (const output of [index, full]) {
+    expect(output).not.toContain("private-draft");
+    expect(output).not.toContain("/rss.xml");
+  }
+});
