@@ -1,0 +1,4 @@
+{
+  "schema": 1,
+  "sharedPaths": ["scripts/postforge/docs-only.mjs"]
+}

@@ -12,3 +12,6 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - **Cursor rule:** `.cursor/rules/branch-pr-release.mdc` (always applied).
 
 Do not commit to `main`, open/merge PRs, or cut releases unless explicitly asked.
+
+Review the [consumer sync contract](docs/consumer-sync.md) when exporting shared
+files or adapting a contribution from a site.
