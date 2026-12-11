@@ -77,6 +77,11 @@ async function main() {
   assert.equal(new URL(admin.headers.get("location") ?? "", base).pathname, "/login");
 
   if (seeded) {
+    const { body: healthBody } = await request("/api/auth/package-health");
+    const health = JSON.parse(healthBody);
+    assert.equal(health.package, "@tgoliveira/secure-auth");
+    assert.equal(health.ok, true);
+    assert.equal(health.database?.ready, true);
     assert(paths.includes(article));
     const { body: feed } = await request("/rss.xml");
     const rss = load(feed, { xmlMode: true });
