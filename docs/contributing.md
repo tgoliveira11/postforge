@@ -88,6 +88,16 @@ Trivial docs-only changes may skip `npm run validate`.
 
    Confirm changelog, product surface doc, and tests are consistent before closing the task.
 
+
+## Content validation
+
+Run `npm run content:validate` against the intended database. The validator
+uses the same public URL and RSS settings as the application. Published
+article references are resolved relative to the article URL, and external
+links are left unchecked. A draft-owned attachment served by PostForge
+is unavailable to anonymous readers. Invalid public references and
+duplicate canonical URLs fail validation.
+
 ---
 
 ## Releases

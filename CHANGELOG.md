@@ -18,6 +18,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ### Fixed
 
+- Validate content against the configured public origin and availability of feeds and attachments.
 - Emit the configured RSS language and feed identity, and omit invalid dates and XML characters.
 
 - Update audited dependencies and run the Secure Auth request guard through the Next.js Node proxy.
