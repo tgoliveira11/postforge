@@ -8,6 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ### Changed
 
+- Paginate public search, tag and category results and normalize out-of-range pages.
 - Show public navigation in a keyboard-accessible disclosure on narrow screens.
 
 ### Added
