@@ -15,3 +15,11 @@ Do not commit to `main`, open/merge PRs, or cut releases unless explicitly asked
 
 Review the [consumer sync contract](docs/consumer-sync.md) when exporting shared
 files or adapting a contribution from a site.
+
+## Engineering agents and post-merge cleanup
+
+Use the scoped Codex or Cursor roles in [Engineering agents](docs/engineering-agents.md)
+when coordinating implementation and review. Keep implementation in isolated
+worktrees and use disposable services for checks. After every authorized merge
+and main synchronization, run `node scripts/cleanup-merged-worktrees.mjs --apply`
+from the primary checkout and report skipped worktrees.

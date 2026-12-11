@@ -83,3 +83,34 @@ describe("buildSecureAuthConfigFromEnv API security (0.1.21+)", () => {
     expect(config.debug?.exposeTraceRoute).toBe(true);
   });
 });
+
+describe("Secure Auth runtime defaults", () => {
+  const defaults = {
+    appName: "PostForge",
+    appSlug: "postforge",
+    baseUrl: "https://example.com",
+  };
+
+  it.each([
+    [{ NODE_ENV: "production" }, "production", "postgres", true],
+    [{ AUTH_SERVER_ENVIRONMENT: "production", NODE_ENV: "test" }, "production", "postgres", true],
+    [{ NODE_ENV: "test" }, "test", "memory", false],
+    [{ NODE_ENV: "production", AUTH_SERVER_ENVIRONMENT: "development" }, "development", "memory", true],
+  ])("uses the runtime environment for %j", (env, environment, store, cookieSecure) => {
+    const config = buildSecureAuthConfigFromEnv(defaults, env);
+    expect(config.server).toEqual({ environment, cookieSecure });
+    expect(config.rateLimit?.store).toBe(store);
+    expect(config.app.slug).toBe("postforge");
+  });
+
+  it("preserves explicitly configured values and the consumer app slug", () => {
+    const config = buildSecureAuthConfigFromEnv(defaults, {
+      APP_SLUG: "consumer",
+      AUTH_RATE_LIMIT_STORE: "postgres",
+      AUTH_COOKIE_SECURE: "false",
+    });
+    expect(config.app.slug).toBe("consumer");
+    expect(config.rateLimit?.store).toBe("postgres");
+    expect(config.server?.cookieSecure).toBe(false);
+  });
+});

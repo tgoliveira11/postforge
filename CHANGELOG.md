@@ -10,6 +10,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 - Optional encrypted Outpost email queue and a standalone delivery worker.
 
+### Fixed
+
+- Default to PostgreSQL rate limits and secure cookies when Secure Auth runs in production.
+
 ## [0.1.5] - 2026-12-11
 
 ### Added
