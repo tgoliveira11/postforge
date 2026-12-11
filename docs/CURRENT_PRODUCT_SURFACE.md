@@ -97,7 +97,7 @@ Delegates to `secureAuth.routes.*` in `src/lib/auth/secure-auth.ts`.
 | POST | `/api/auth/verify-email/confirm` | Confirm email |
 | POST | `/api/auth/verify-email/resend` | Resend verification |
 | GET | `/api/auth/password-policy` | Password policy |
-| GET | `/api/auth/package-health` | Package health |
+| GET | `/api/auth/package-health` | Package health with a generic 503 when the database is unavailable |
 | GET | `/api/auth/login/challenge-status` | Login challenge polling |
 | GET | `/api/auth/login/trace` | Debug trace (env-gated) |
 | POST | `/api/auth/login/start` | Start login (API) |

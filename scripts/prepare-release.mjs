@@ -158,12 +158,6 @@ function main() {
     return;
   }
 
-  if (args.bump !== "patch" && args.bump !== "auto" && args.bump !== "" && unreleasedEmpty) {
-    throw new Error(
-      `[Unreleased] is empty. Use recovery mode (re-run without expecting a bump) instead of bump=${args.bump}.`
-    );
-  }
-
   const nextVersion = bumpSemver(current, args.bump);
   const rolledChangelog = rollChangelog(changelog, nextVersion, date, unreleasedBody);
 
