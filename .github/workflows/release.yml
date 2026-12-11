@@ -104,6 +104,20 @@ jobs:
         if: steps.consumers.outputs.token != ''
         env:
           GH_TOKEN: ${{ steps.consumers.outputs.token }}
+          POSTFORGE_VERSION: ${{ steps.prepare.outputs.version }}
         run: |
-          gh api --method POST repos/tgoliveira11/tgoliveira11-tech/dispatches \
-            -f event_type=postforge-release
+          set -euo pipefail
+          repo=tgoliveira11/tgoliveira11-tech
+          ref="tags/postforge-release/v$POSTFORGE_VERSION"
+          if ! gh api --method POST "repos/$repo/dispatches" \
+            -f event_type=postforge-release; then
+            echo "::warning::Dispatch failed; sending the versioned notification tag."
+          fi
+          # An accepted dispatch may not materialize as an Actions run.
+          # A versioned ref gives the consumer a second, auditable event.
+          refs=$(gh api "repos/$repo/git/matching-refs/$ref" --jq '.[].ref')
+          if ! grep -Fxq "refs/$ref" <<< "$refs"; then
+            sha=$(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha)
+            gh api --method POST "repos/$repo/git/refs" \
+              -f "ref=refs/$ref" -f "sha=$sha" --jq .ref
+          fi

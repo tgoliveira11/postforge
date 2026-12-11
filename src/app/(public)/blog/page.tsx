@@ -22,7 +22,7 @@ export async function generateMetadata() {
 export default async function BlogListingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string | string[] }>;
 }) {
   const params = await searchParams;
   const page = normalizePage(params.page);

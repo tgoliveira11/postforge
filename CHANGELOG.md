@@ -10,6 +10,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 - Optional request-scoped Vercel OIDC authentication for an existing public Blob store.
 
+### Changed
+
+- Normalize repeated public pagination parameters and keep query filters in page links.
+- Apply baseline HTTP headers without assuming HTTPS for consumer domains.
+- Store the referrer origin for new analytics events instead of the full URL.
+
 ## [0.1.3] - 2026-12-11
 
 ### Added
