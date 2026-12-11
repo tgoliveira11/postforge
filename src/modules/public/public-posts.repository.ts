@@ -10,7 +10,8 @@ import { publishedPostFilter } from "@/modules/posts/posts.repository";
 import type { Post } from "@/modules/posts/posts.types";
 import { tags } from "@/modules/tags/tags.schema";
 import type { Tag } from "@/modules/tags/tags.types";
-import { findPublicPostNeighbors, getPublicPostOrderBy } from "./public-post-order";
+import { getPublicPostOrderBy } from "./public-post-order";
+import { publicPostCursorKey } from "@/modules/posts/public-post-cursor";
 
 export type { PaginatedResult } from "@/lib/pagination";
 export type PublicPostBundle = {
@@ -230,13 +231,32 @@ export async function listAllCategories(): Promise<Category[]> {
 export async function getPublishedNeighbors(
   currentPostId: string
 ): Promise<{ previous: Post | null; next: Post | null }> {
-  const rows = await db
-    .select()
-    .from(posts)
-    .where(publishedPostFilter())
-    .orderBy(...getPublicPostOrderBy());
+  const now = new Date();
+  const [rank, publishedEpoch, updatedEpoch, id] = publicPostCursorKey(posts);
+  const [current] = await db.select({
+    rank: sql<string>`${rank}::text`,
+    publishedEpoch: sql<string>`${publishedEpoch}::text`,
+    updatedEpoch: sql<string>`${updatedEpoch}::text`,
+    id: posts.id,
+  }).from(posts).where(and(eq(posts.id, currentPostId), publishedPostFilter(now))).limit(1);
+  if (!current) return { previous: null, next: null };
 
-  return findPublicPostNeighbors(rows, currentPostId);
+  const key = sql`(${rank}, ${publishedEpoch}, ${updatedEpoch}, ${id})`;
+  const cursor = sql`(${current.rank}::bigint, ${current.publishedEpoch}::numeric,
+    ${current.updatedEpoch}::numeric, ${current.id}::uuid)`;
+
+  const neighbor = (previous: boolean) => {
+    const order = previous ? desc : asc;
+    return db
+      .select()
+      .from(posts)
+      .where(and(publishedPostFilter(now), previous ? sql`${key} < ${cursor}` : sql`${key} > ${cursor}`))
+      .orderBy(order(rank), order(publishedEpoch), order(updatedEpoch), order(id))
+      .limit(1);
+  };
+
+  const [[previous], [next]] = await Promise.all([neighbor(true), neighbor(false)]);
+  return { previous: previous ?? null, next: next ?? null };
 }
 
 export async function listPublishedPostsForFeed(limit = 50): Promise<PublicPostBundle[]> {
