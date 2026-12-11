@@ -87,6 +87,10 @@ async function main() {
     const jsonLd = post('script[type="application/ld+json"]').toArray()
       .flatMap((node) => JSON.parse(post(node).text()));
     assert(jsonLd.some((entry) => entry["@type"] === "BlogPosting" && entry.url === base.origin + article));
+    const related = post('section[aria-labelledby="related-articles"]');
+    const recommendations = related.find('a[href^="/blog/"]')
+      .map((_, a) => post(a).attr("href")).get();
+    assert.deepEqual([...new Set(recommendations)], ["/blog/smoke-two", "/blog/smoke-one"]);
     const archiveFirst = await html("/blog");
     assert(archiveFirst('a[data-analytics-article-link="post_card"]').length > 0);
     assert(archiveFirst('main a[href="/blog?page=2"]').length > 0);

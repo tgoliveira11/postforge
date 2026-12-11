@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, exists, isNotNull, ne, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, exists, inArray, isNotNull, ne, or, sql, type SQL } from "drizzle-orm";
 import { buildPaginatedResult, type PaginatedResult } from "@/lib/pagination";
 import { db } from "@/db/get-db";
 import { categories } from "@/modules/categories/categories.schema";
@@ -297,6 +297,35 @@ export async function getPublishedNeighbors(
 
   const [[previous], [next]] = await Promise.all([neighbor(true), neighbor(false)]);
   return { previous: previous ?? null, next: next ?? null };
+}
+
+export async function listRelatedPublishedPostBundles(
+  bundle: PublicPostBundle,
+  limit = 3,
+): Promise<PublicPostBundle[]> {
+  const tagIds = bundle.tags.map(({ id }) => id);
+  const categoryId = bundle.post.categoryId;
+  const count = Math.min(12, Math.floor(limit));
+  if (!Number.isFinite(count) || count <= 0 || (!categoryId && tagIds.length === 0)) return [];
+
+  const sameCategory = categoryId ? eq(posts.categoryId, categoryId) : sql`false`;
+  const sharedTags = tagIds.length > 0
+    ? sql<number>`(
+        select count(*) from ${postTags}
+        where ${postTags.postId} = ${posts.id} and ${inArray(postTags.tagId, tagIds)}
+      )`
+    : sql<number>`0`;
+  const categoryRank = sql`case when ${sameCategory} then 1 else 0 end`;
+  const rows = await db.select().from(posts)
+    .where(and(
+      publishedPostFilter(),
+      ne(posts.id, bundle.post.id),
+      or(sameCategory, sql`${sharedTags} > 0`),
+    ))
+    .orderBy(desc(categoryRank), desc(sharedTags), ...getPublicPostOrderBy())
+    .limit(count);
+
+  return Promise.all(rows.map(hydratePostBundle));
 }
 
 export async function listPublishedPostsForFeed(limit = 50): Promise<PublicPostBundle[]> {

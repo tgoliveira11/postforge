@@ -33,12 +33,13 @@ FROM (VALUES
   ('Smoke three', 'smoke-three', '2025-01-03T00:00:00Z'::timestamptz)
 ) AS fixture(title, slug, published_at);
 
-INSERT INTO posts (title, slug, content_markdown, status, created_by, updated_by)
+INSERT INTO posts (title, slug, content_markdown, status, category_id, created_by, updated_by)
 VALUES ('Smoke private draft', 'smoke-private-draft', 'Draft body marker.', 'draft',
+  '00000000-0000-4000-8000-000000000002',
   '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001');
 
 INSERT INTO post_tags (post_id, tag_id)
-SELECT id, '00000000-0000-4000-8000-000000000003' FROM posts WHERE status = 'published';
+SELECT id, '00000000-0000-4000-8000-000000000003' FROM posts;
 
 INSERT INTO redirects (source_path, target_path, status_code)
 VALUES ('/smoke-legacy', '/blog/smoke-three', 308);
