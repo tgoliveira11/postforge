@@ -195,6 +195,26 @@ describe("seo helpers", () => {
     expect(metadata.alternates?.types?.["text/plain"]).toBeDefined();
   });
 
+  it("rejects unsafe canonical overrides and drops fragments from valid ones", () => {
+    const bundle = makeBundle({ canonicalUrl: "javascript:alert(1)" });
+    expect(resolvePostSeo({ config, bundle }).canonicalUrl)
+      .toBe(config.baseUrl + "/blog/" + bundle.post.slug);
+    bundle.post.canonicalUrl = "https://canonical.example.net/article?v=1#section";
+    expect(resolvePostSeo({ config, bundle }).canonicalUrl)
+      .toBe("https://canonical.example.net/article?v=1");
+  });
+
+  it("uses the already loaded cover when a preferred social asset is missing", async () => {
+    findAssetByIdMock.mockResolvedValueOnce(null);
+    const bundle = makeBundle({ ogAssetId: "missing" });
+    bundle.coverAsset = {
+      publicUrl: "/uploads/available-cover.png", altText: "Available cover",
+    } as PublicPostBundle["coverAsset"];
+    const result = await resolvePostSeoWithImages({ config, bundle });
+    expect(result.ogImageUrl).toBe("https://example.com/uploads/available-cover.png");
+    expect(result.ogImageAlt).toBe("Available cover");
+  });
+
   it("uses asset publicUrl for og image when available", async () => {
     findAssetByIdMock.mockResolvedValueOnce({
       id: "asset-1",

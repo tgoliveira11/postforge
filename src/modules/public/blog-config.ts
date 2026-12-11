@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db/get-db";
 import { blogSettings } from "@/modules/settings/blog-settings.schema";
+import { parsePublicHttpUrl } from "./site-origin";
 import { readEnv } from "@/lib/env";
 
 export type BlogConfig = {
@@ -70,10 +71,14 @@ export async function getBlogConfig(): Promise<BlogConfig> {
     "NEXT_PUBLIC_GA_MEASUREMENT_ID",
   ]);
 
+  const publicOrigin = [
+    map.get("baseUrl"), readEnv("APP_BASE_URL"), readEnv("NEXTAUTH_URL"),
+  ].find((value) => value && parsePublicHttpUrl(value));
+
   return {
     title: map.get("blogTitle") ?? readEnv("APP_NAME") ?? DEFAULT_CONFIG.title,
     description: map.get("blogDescription") ?? DEFAULT_CONFIG.description,
-    baseUrl: map.get("baseUrl") ?? readEnv("APP_BASE_URL") ?? readEnv("NEXTAUTH_URL") ?? DEFAULT_CONFIG.baseUrl,
+    baseUrl: publicOrigin ? new URL(publicOrigin).origin : DEFAULT_CONFIG.baseUrl,
     postsPerPage: Number(map.get("postsPerPage") ?? DEFAULT_CONFIG.postsPerPage) || DEFAULT_CONFIG.postsPerPage,
     rssEnabled: map.get("rssEnabled") !== "false",
     analyticsEnabled,

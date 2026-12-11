@@ -160,8 +160,8 @@ Delegates to `secureAuth.routes.*` in `src/lib/auth/secure-auth.ts`.
 | URL | Implementation | Notes |
 |-----|----------------|-------|
 | `/rss.xml` | `src/app/rss.xml/route.ts` | Published posts; shared public order |
-| `/sitemap.xml` | `src/app/sitemap.ts` | Published URLs |
-| `/robots.txt` | `src/app/robots.txt/route.ts` | Disallows `/admin`, `/api/admin` |
+| `/sitemap.xml` | `src/app/sitemap.ts` | Indexable public URLs with article modification dates |
+| `/robots.txt` | `src/app/robots.txt/route.ts` | Disallows admin, authentication and account API paths |
 | `/llms.txt` | `src/app/llms.txt/route.ts` | Concise AI-readable map for LLM/browser-agent consumers |
 | `/llms-full.txt` | `src/app/llms-full.txt/route.ts` | Full AI-readable public content export |
 | `/opengraph-image` | `src/app/opengraph-image.tsx` | Generic fallback social preview image |
