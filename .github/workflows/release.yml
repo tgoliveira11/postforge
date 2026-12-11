@@ -88,3 +88,22 @@ jobs:
           else
             gh release create "$TAG" --title "PostForge ${VERSION}" --generate-notes
           fi
+
+      - name: Create scoped notification token when configured
+        id: consumers
+        if: vars.POSTFORGE_NOTIFY_APP_ID != ''
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.POSTFORGE_NOTIFY_APP_ID }}
+          private-key: ${{ secrets.POSTFORGE_NOTIFY_APP_PRIVATE_KEY }}
+          owner: tgoliveira11
+          repositories: tgoliveira11-tech
+          permission-contents: write
+
+      - name: Notify the pilot consumer
+        if: steps.consumers.outputs.token != ''
+        env:
+          GH_TOKEN: ${{ steps.consumers.outputs.token }}
+        run: |
+          gh api --method POST repos/tgoliveira11/tgoliveira11-tech/dispatches \
+            -f event_type=postforge-release
