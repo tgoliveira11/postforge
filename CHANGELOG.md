@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Added
+
+- Optional private Vercel Blob delivery for attachments with a dedicated network credential.
+
 ## [0.1.4] - 2026-12-11
 
 ### Added

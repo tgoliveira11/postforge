@@ -11,6 +11,7 @@ import {
   buildUniqueSafeFilename,
   createAssetMetadataSchema,
   sanitizeFilename,
+  isAllowedImageMimeType,
   updateAssetMetadataSchema,
 } from "./assets.validation";
 import { buildPostAssetStorageKey } from "./storage-keys";
@@ -234,4 +235,28 @@ export function guessMimeTypeFromStorageKey(storageKey: string): string {
   if (lower.endsWith(".gif")) return "image/gif";
   if (lower.endsWith(".webp")) return "image/webp";
   return "image/jpeg";
+}
+
+/** Only deliver known local or private assets, with the owning post's visibility. */
+export async function getAssetDeliveryRecord(path: string[]) {
+  const [namespace, postId] = path;
+  const storageKey = path.join("/");
+  assertSafeStorageKey(storageKey);
+  const isPostKey = namespace === "posts" && path.length === 3
+    && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(postId);
+  const record = await repo.findAssetDeliveryRecord(storageKey, isPostKey ? postId : undefined);
+  if (!record || !isAllowedImageMimeType(record.asset.mimeType)) return;
+  if (record.asset.storageProvider === "local") return record;
+  if (isPostKey && record.asset.storageProvider === "vercel-blob-private") return record;
+}
+
+export async function readAssetForDelivery(asset: Asset): Promise<Buffer | ReadableStream<Uint8Array>> {
+  if (asset.storageProvider !== "local" && asset.storageProvider !== "vercel-blob-private") {
+    throw new NotFoundError("Asset storage is unavailable through this route");
+  }
+  const provider = storageProvider?.name === asset.storageProvider
+    ? storageProvider
+    : createStorageProvider(asset.storageProvider);
+  if (!provider.read) throw new NotFoundError("Asset storage provider unavailable");
+  return provider.read(asset.storageKey);
 }

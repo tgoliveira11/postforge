@@ -183,11 +183,13 @@ Applies to public pages only. Admin theme toggle remains available when forced.
 | `UPLOAD_PUBLIC_BASE_URL` | Required (or default) | **Not used** |
 | `BLOB_READ_WRITE_TOKEN` | **Not used** | Legacy static credential, optional with Vercel OIDC |
 | `BLOB_STORE_ID` | **Not used** | Public Blob store ID when using Vercel OIDC |
+| `BLOB_PRIVATE_READ_WRITE_TOKEN` | **Not used** | Dedicated private store token for `UPLOAD_PROVIDER=vercel-blob-private` |
 | `UPLOAD_MAX_FILE_SIZE_BYTES` | Optional (default 5 MB) | Optional (default 5 MB) |
 
 ### Provider rules
 
 - `UPLOAD_PROVIDER=local` → files on disk, served via `/api/assets/[...path]`; no Blob token
+- `UPLOAD_PROVIDER=vercel-blob-private` enables private writes. Register a dedicated private store token. New private links use the app route, which serves published attachments and requires an admin session for unpublished attachments. Existing public URLs remain usable.
 - `UPLOAD_PROVIDER=vercel-blob` → files in Vercel Blob, public URLs from `put()`; configure `BLOB_READ_WRITE_TOKEN` or a public `BLOB_STORE_ID` with request-scoped Vercel OIDC
 - Provider is selected at runtime by `storage-provider-factory.ts` from `UPLOAD_PROVIDER`
 - Storage keys use shared convention: `posts/{postId}/{safeFilename}` via `buildPostAssetStorageKey()`
