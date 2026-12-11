@@ -1,13 +1,21 @@
-import { del, put } from "@vercel/blob";
+import { del, get, put } from "@vercel/blob";
 import { assertSafeStorageKey } from "@/modules/assets/assets.validation";
+import { buildAssetDeliveryUrl } from "./storage-keys";
 import type { StorageProvider, StorageUploadInput, StorageUploadResult } from "./storage-provider";
 
 export class VercelBlobStorageProvider implements StorageProvider {
-  readonly name = "vercel-blob";
+  readonly name: "vercel-blob" | "vercel-blob-private";
 
   private readonly credentials: { token: string } | { storeId: string };
 
-  constructor(credentials: string | { storeId: string }) {
+  constructor(
+    credentials: string | { storeId: string },
+    private readonly access: "public" | "private" = "public"
+  ) {
+    this.name = access === "private" ? "vercel-blob-private" : "vercel-blob";
+    if (access === "private" && typeof credentials !== "string") {
+      throw new Error("Private Blob requires a dedicated store token");
+    }
     if (typeof credentials === "string" && credentials.trim()) {
       this.credentials = { token: credentials.trim() };
     } else if (typeof credentials !== "string" && credentials.storeId.trim()) {
@@ -22,7 +30,7 @@ export class VercelBlobStorageProvider implements StorageProvider {
     assertSafeStorageKey(input.storageKey);
 
     const blob = await put(input.storageKey, input.buffer, {
-      access: "public",
+      access: this.access,
       contentType: input.mimeType,
       ...this.credentials,
       addRandomSuffix: false,
@@ -30,8 +38,16 @@ export class VercelBlobStorageProvider implements StorageProvider {
 
     return {
       storageKey: blob.pathname,
-      publicUrl: blob.url,
+      publicUrl: this.access === "private" ? buildAssetDeliveryUrl(blob.pathname) : blob.url,
     };
+  }
+
+  async read(storageKey: string): Promise<ReadableStream<Uint8Array>> {
+    assertSafeStorageKey(storageKey);
+    if (this.access !== "private") throw new Error("This route only serves private Blob objects");
+    const result = await get(storageKey, { ...this.credentials, access: "private", useCache: false });
+    if (!result?.stream) throw new Error("Blob not found");
+    return result.stream;
   }
 
   async delete(storageKey: string): Promise<void> {

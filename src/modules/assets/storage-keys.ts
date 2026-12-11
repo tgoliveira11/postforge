@@ -6,3 +6,9 @@ export function buildPostAssetStorageKey(postId: string, safeFilename: string): 
   assertSafeStorageKey(storageKey);
   return storageKey;
 }
+
+/** Stable editor and public reference. The route authorizes each request. */
+export function buildAssetDeliveryUrl(storageKey: string): string {
+  assertSafeStorageKey(storageKey);
+  return `/api/assets/${storageKey.split("/").map(encodeURIComponent).join("/")}`;
+}

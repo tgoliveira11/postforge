@@ -35,7 +35,7 @@ export function readUploadMaxFileSizeBytes(): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 5 * 1024 * 1024;
 }
 
-export type UploadProviderName = "local" | "vercel-blob";
+export type UploadProviderName = "local" | "vercel-blob" | "vercel-blob-private";
 
 export type EmailProviderName = "console" | "resend";
 

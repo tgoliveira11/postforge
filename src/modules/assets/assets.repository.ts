@@ -1,4 +1,5 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNotNull, lte } from "drizzle-orm";
+import { posts } from "@/modules/posts/posts.schema";
 import { db } from "@/db/get-db";
 import { assets } from "./assets.schema";
 import type { Asset, CreateAssetMetadataInput, NewAsset } from "./assets.types";
@@ -57,4 +58,21 @@ export async function createAssetMetadataRecord(
     hash: input.hash ?? null,
     createdBy: input.createdBy,
   });
+}
+
+export async function findAssetDeliveryRecord(storageKey: string, postId?: string) {
+  const [record, duplicate] = await db
+    .select({
+      asset: assets,
+      published: and(
+        eq(posts.status, "published"),
+        isNotNull(posts.publishedAt),
+        lte(posts.publishedAt, new Date())
+      )!,
+    })
+    .from(assets)
+    .innerJoin(posts, eq(assets.postId, posts.id))
+    .where(and(postId ? eq(assets.postId, postId) : undefined, eq(assets.storageKey, storageKey)))
+    .limit(2);
+  return duplicate ? undefined : record;
 }

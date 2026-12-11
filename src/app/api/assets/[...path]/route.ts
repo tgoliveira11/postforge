@@ -1,34 +1,35 @@
 import { NextResponse } from "next/server";
-import { assertSafeStorageKey } from "@/modules/assets/assets.validation";
-import * as assetsService from "@/modules/assets/assets.service";
-import { LocalStorageProvider } from "@/modules/assets/local-storage-provider";
+import { requireAdminApiSession } from "@/modules/admin/authorization";
+import { getAssetDeliveryRecord, readAssetForDelivery } from "@/modules/assets/assets.service";
 
 type RouteContext = {
   params: Promise<{ path: string[] }>;
 };
 
-export async function GET(_request: Request, context: RouteContext) {
+export const dynamic = "force-dynamic";
+
+const cacheControl = "private, no-store";
+
+export async function GET(_request: Request, { params }: RouteContext) {
   try {
-    const { path } = await context.params;
-    const storageKey = path.join("/");
-    assertSafeStorageKey(storageKey);
+    const record = await getAssetDeliveryRecord((await params).path);
+    if (record) {
+      if (!record.published) await requireAdminApiSession();
+      const content = await readAssetForDelivery(record.asset);
 
-    const provider = assetsService.getStorageProvider();
-    if (!(provider instanceof LocalStorageProvider)) {
-      return new NextResponse("Storage provider unavailable", { status: 404 });
+      return new NextResponse(Buffer.isBuffer(content) ? new Uint8Array(content) : content, {
+        headers: {
+          "Content-Type": record.asset.mimeType,
+          "Cache-Control": cacheControl,
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
     }
-
-    const buffer = await provider.read(storageKey);
-    const mimeType = assetsService.guessMimeTypeFromStorageKey(storageKey);
-
-    return new NextResponse(new Uint8Array(buffer), {
-      status: 200,
-      headers: {
-        "Content-Type": mimeType,
-        "Cache-Control": "public, max-age=31536000, immutable",
-      },
-    });
   } catch {
-    return new NextResponse("Not found", { status: 404 });
+    // Keep unpublished and missing asset responses indistinguishable.
   }
+  return new NextResponse("Not found", {
+    status: 404,
+    headers: { "Cache-Control": cacheControl },
+  });
 }
