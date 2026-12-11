@@ -8,7 +8,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ### Added
 
-- Optional private Vercel Blob delivery for attachments with a dedicated network credential.
+- Optional private Vercel Blob delivery for attachments with a dedicated store credential.
+
+### Changed
+
+- Use indexed cursor lookups for previous and next published posts without loading the complete archive.
 
 ## [0.1.4] - 2026-12-11
 

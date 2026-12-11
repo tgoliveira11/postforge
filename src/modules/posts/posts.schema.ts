@@ -1,3 +1,4 @@
+import { publicPostCursorKey } from "./public-post-cursor";
 import { users } from "@tgoliveira/secure-auth/drizzle/schema";
 import { sql } from "drizzle-orm";
 import {
@@ -78,6 +79,7 @@ export const posts = pgTable(
       table.publicOrder,
       table.publishedAt
     ),
+    index("posts_status_cursor_idx").on(table.status, ...publicPostCursorKey(table)),
     index("posts_category_id_idx").on(table.categoryId),
     index("posts_featured_idx").on(table.featured),
     index("posts_pinned_priority_idx").on(table.pinned, table.pinnedPriority),

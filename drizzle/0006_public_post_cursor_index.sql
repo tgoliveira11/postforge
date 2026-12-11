@@ -1,0 +1,1 @@
+CREATE INDEX "posts_status_cursor_idx" ON "posts" USING btree ("status",coalesce("public_order"::bigint, 2147483648),(-extract(epoch from "published_at" at time zone 'UTC')),(-extract(epoch from "updated_at" at time zone 'UTC')),"id");
