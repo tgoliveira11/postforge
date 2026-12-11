@@ -294,3 +294,26 @@ EMAIL_FROM="PostForge <noreply@localhost>"
 - [EMAIL_PROVIDERS.md](EMAIL_PROVIDERS.md) — console vs Resend setup
 - [CREATE_A_BLOG.md](CREATE_A_BLOG.md) — setup walkthrough
 - [DEPLOYMENT.md](DEPLOYMENT.md) — production checklist
+
+
+## Optional Outpost email queue
+
+Set `EMAIL_PROVIDER=outpost` after applying the Outpost email migration.
+Keep `RESEND_API_KEY` and `EMAIL_FROM` configured. Outpost does not apply
+`EMAIL_REPLY_TO`; keep `EMAIL_PROVIDER=resend` if you require a custom reply-to.
+
+Configure independent secrets in both the app and worker
+`OUTPOST_RECIPIENT_HMAC_KEY` (at least 32 characters) and
+`OUTPOST_ENCRYPTION_KEY` (32 random bytes encoded as 64 hexadecimal
+characters). Keep the same keys across restarts and instances. Plan key
+rotation before replacing them so pending messages remain readable and
+recipient-based suppression remains consistent.
+
+Schedule `npm run outpost:tick` on a trusted worker, typically once per
+minute. The command processes one send batch and one retention pass. Run it
+in the same environment as the app, using the same database. The worker
+needs access to the project dependencies, including `tsx`. Scheduling and
+delivery failures should be monitored. An accepted enqueue is asynchronous
+and does not guarantee delivery. The email subject remains visible in the
+outbox. Outpost agent actions, webhooks, and admin endpoints are outside
+this integration.

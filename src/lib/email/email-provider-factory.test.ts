@@ -17,6 +17,7 @@ import {
   createEmailProvider,
   resolveEmailProviderName,
 } from "@/lib/email/email-provider-factory";
+import { getOutpost } from "./outpost";
 import { createResendEmailProvider } from "@/lib/email/resend-email-provider";
 
 describe("email provider factory", () => {
@@ -150,5 +151,29 @@ describe("resend email provider", () => {
         replyTo: undefined,
       })
     );
+  });
+});
+
+describe("Outpost email configuration", () => {
+  it.each([
+    [{}, /RESEND_API_KEY and EMAIL_FROM/],
+    [{ RESEND_API_KEY: "fixture" }, /RESEND_API_KEY and EMAIL_FROM/],
+    [{ RESEND_API_KEY: "fixture", EMAIL_FROM: "sender@example.com" }, /OUTPOST_RECIPIENT_HMAC_KEY/],
+    [{
+      RESEND_API_KEY: "fixture",
+      EMAIL_FROM: "sender@example.com",
+      OUTPOST_RECIPIENT_HMAC_KEY: "a".repeat(32),
+      OUTPOST_ENCRYPTION_KEY: "invalid",
+    }, /OUTPOST_ENCRYPTION_KEY/],
+  ])("fails closed for an incomplete Outpost configuration", (env, expected) => {
+    for (const key of ["RESEND_API_KEY", "EMAIL_FROM", "OUTPOST_RECIPIENT_HMAC_KEY", "OUTPOST_ENCRYPTION_KEY"]) {
+      vi.stubEnv(key, undefined);
+    }
+    for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value);
+    try {
+      expect(() => getOutpost()).toThrow(expected);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

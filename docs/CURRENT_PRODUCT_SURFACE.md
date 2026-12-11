@@ -217,3 +217,7 @@ Dev/CI scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `test`, `validate`
 | Changelog | `CHANGELOG.md` |
 | CI validate | `.github/workflows/ci.yml` |
 | Manual release | `.github/workflows/release.yml` |
+
+## Optional Outpost email worker
+
+The `outpost` email provider queues mail in PostgreSQL for `npm run outpost:tick`. See [environment setup](ENVIRONMENT_VARIABLES.md#optional-outpost-email-queue).

@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Added
+
+- Optional encrypted Outpost email queue and a standalone delivery worker.
+
 ## [0.1.5] - 2026-12-11
 
 ### Added

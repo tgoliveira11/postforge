@@ -50,6 +50,13 @@
       "when": 1797019151034,
       "tag": "0006_public_post_cursor_index",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797020887738,
+      "tag": "0007_outpost_email",
+      "breakpoints": true
     }
   ]
 }
