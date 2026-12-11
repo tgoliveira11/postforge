@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Script from "next/script";
 import { useReportWebVitals } from "next/web-vitals";
+import { buildPublicAnalyticsContext } from "@/modules/public/analytics-context";
 
 type GtagArguments =
   | ["js", Date]
@@ -27,7 +28,7 @@ type GoogleAnalyticsProps = {
 };
 
 export function getGoogleAnalyticsInitScript(measurementId: string): string {
-  const encodedMeasurementId = JSON.stringify(measurementId);
+  const encodedMeasurementId = JSON.stringify(measurementId).replace(/</g, "\\u003c");
 
   return `
     window.dataLayer = window.dataLayer || [];
@@ -36,6 +37,10 @@ export function getGoogleAnalyticsInitScript(measurementId: string): string {
     if (!window.__postforgeGoogleAnalyticsInitialized[${encodedMeasurementId}]) {
       window.gtag("js", new Date());
       window.gtag("config", ${encodedMeasurementId}, {
+        page_location: window.location.origin + "/",
+        page_path: "/",
+        page_referrer: "",
+        page_title: "/",
         send_page_view: false,
         transport_type: "beacon"
       });
@@ -60,10 +65,19 @@ function ensureGoogleAnalytics(measurementId: string): void {
 
   window.gtag("js", new Date());
   window.gtag("config", measurementId, {
+    ...getPageContext(window.location.pathname),
     send_page_view: false,
     transport_type: "beacon",
   });
   window.__postforgeGoogleAnalyticsInitialized[measurementId] = true;
+}
+
+function getPageContext(pathname: string) {
+  return buildPublicAnalyticsContext(
+    pathname,
+    window.location.origin,
+    window.__postforgeGoogleAnalyticsPreviousLocation || document.referrer,
+  );
 }
 
 function GoogleAnalyticsRouteEvents({ measurementId }: { measurementId: string }) {
@@ -71,32 +85,20 @@ function GoogleAnalyticsRouteEvents({ measurementId }: { measurementId: string }
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    if (!pathname) {
-      return;
-    }
+    if (!pathname) return;
 
     ensureGoogleAnalytics(measurementId);
-
-    const queryString = searchParams.toString();
-    const pagePath = queryString ? `${pathname}?${queryString}` : pathname;
-    const pageLocation = `${window.location.origin}${pagePath}`;
-    const pageReferrer =
-      window.__postforgeGoogleAnalyticsPreviousLocation || document.referrer || undefined;
-
+    const context = getPageContext(pathname);
+    window.gtag?.("config", measurementId, { ...context, update: true, send_page_view: false });
     window.gtag?.("event", "page_view", {
-      page_location: pageLocation,
-      page_path: pagePath,
-      page_referrer: pageReferrer,
-      page_title: document.title,
+      ...context,
       send_to: measurementId,
     });
-    window.__postforgeGoogleAnalyticsPreviousLocation = pageLocation;
+    window.__postforgeGoogleAnalyticsPreviousLocation = context.page_location;
 
-    const searchTerm = searchParams.get("q")?.trim();
-    if (pathname === "/search" && searchTerm) {
+    if (pathname === "/search" && searchParams.get("q")?.trim()) {
       window.gtag?.("event", "view_search_results", {
-        page_location: pageLocation,
-        search_term: searchTerm,
+        ...context,
         send_to: measurementId,
       });
     }
@@ -111,6 +113,7 @@ function GoogleAnalyticsWebVitals({ measurementId }: { measurementId: string }) 
       ensureGoogleAnalytics(measurementId);
 
       window.gtag?.("event", metric.name, {
+        ...getPageContext(window.location.pathname),
         event_category: "Web Vitals",
         event_label: metric.id,
         metric_delta: metric.delta,

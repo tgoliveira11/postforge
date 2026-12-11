@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Changed
+
+- Omit URL queries, raw search terms and full external referrers from public Google Analytics events.
+
 ## [0.1.3] - 2026-12-11
 
 ### Added
