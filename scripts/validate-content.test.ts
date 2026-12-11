@@ -177,3 +177,51 @@ describe("content validation helpers", () => {
     expect(result.issues).toEqual([]);
   });
 });
+
+describe("configured public content checks", () => {
+  it("uses browser-relative resolution, recognizes robots.txt and ignores off-site URLs", () => {
+    const rows = makeRows({
+      posts: [makePost({
+        contentMarkdown: [
+          "[This article](./hello-world?source=ignored#top)",
+          "[Robots](../robots.txt)",
+          "[Same origin](//example.com/blog/hello-world)",
+          "[Elsewhere](//other.example/not-a-local-route)",
+          "[Missing same origin](//example.com/blog/absent)",
+        ].join("\n\n"),
+      })],
+    });
+    const result = validateContentRows(rows, { baseUrl: "https://example.com/path?ignored=1" });
+    expect(result.issues.map(({ message }) => message)).toEqual([
+      "Broken or non-public internal reference: //example.com/blog/absent",
+    ]);
+  });
+
+  it("flags disabled RSS and links to app-served media owned by a draft", () => {
+    const rows = makeRows({
+      assets: [{ ...asset, postId: "draft" }],
+      posts: [
+        makePost({ contentMarkdown: "[RSS](/rss.xml) ![Cover](/api/assets/posts/post-1/cover.png)" }),
+        makePost({ id: "draft", slug: "draft", status: "draft", publishedAt: null, coverAssetId: null }),
+      ],
+    });
+    const result = validateContentRows(rows, { baseUrl: "https://example.com", rssEnabled: false });
+    expect(result.issues.map(({ message }) => message)).toEqual([
+      "cover asset asset-1 belongs to a non-public post.",
+      "Broken or non-public internal reference: /rss.xml",
+      "Broken or non-public internal reference: /api/assets/posts/post-1/cover.png",
+    ]);
+  });
+
+  it("detects canonical duplicates after URL normalization and rejects credentials", () => {
+    const result = validateContentRows(makeRows({ posts: [
+      makePost({ canonicalUrl: "HTTPS://EXAMPLE.COM:443/blog/hello-world#intro" }),
+      makePost({ id: "second", slug: "second", canonicalUrl: "https://example.com/blog/hello-world#end" }),
+      makePost({ id: "third", slug: "third", canonicalUrl: "https://user@example.com/blog/third" }),
+    ] }), { baseUrl: "https://example.com" });
+    expect(result.issues.map(({ message }) => message)).toEqual([
+      'Duplicate canonical URL "https://example.com/blog/hello-world" also used by Hello World (hello-world).',
+      'Invalid canonical URL "https://user@example.com/blog/third".',
+    ]);
+  });
+});

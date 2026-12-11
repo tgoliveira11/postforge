@@ -16,6 +16,8 @@ import type { Redirect } from "@/modules/redirects/redirects.types";
 import { tags } from "@/modules/tags/tags.schema";
 import type { Tag } from "@/modules/tags/tags.types";
 import { loadEnvFiles } from "@/lib/load-env";
+import { getBlogConfig } from "@/modules/public/blog-config";
+import { parsePublicHttpUrl } from "@/modules/public/site-origin";
 
 export type ContentIssueLevel = "error" | "warning";
 
@@ -52,7 +54,7 @@ const STATIC_PUBLIC_PATHS = new Set([
   "/llms-full.txt",
   "/llms.txt",
   "/opengraph-image",
-  "/rss.xml",
+  "/robots.txt",
   "/search",
   "/sitemap.xml",
   "/tags",
@@ -79,52 +81,22 @@ function addIssue(
   issues.push({ level, message, post });
 }
 
-function normalizePath(path: string): string {
-  const withoutHash = path.split("#")[0] ?? path;
-  const withoutQuery = withoutHash.split("?")[0] ?? withoutHash;
-  return withoutQuery.replace(/\/$/, "") || "/";
-}
-
-function normalizeInternalPath(href: string, baseUrl: string): string | null {
+function normalizeInternalPath(href: string, baseUrl: string, fromPath = "/"): string | null {
   const trimmed = href.trim();
-  if (!trimmed || trimmed.startsWith("#")) {
+  if (!trimmed || trimmed.startsWith("#")) return null;
+
+  try {
+    const url = new URL(trimmed, baseUrl + fromPath);
+    if ((url.protocol !== "http:" && url.protocol !== "https:") ||
+      url.origin !== baseUrl || url.username || url.password) return null;
+    return url.pathname.replace(/\/$/, "") || "/";
+  } catch {
     return null;
   }
-
-  if (/^(mailto:|tel:|sms:|javascript:)/i.test(trimmed)) {
-    return null;
-  }
-
-  if (/^https?:\/\//i.test(trimmed)) {
-    try {
-      const url = new URL(trimmed);
-      if (url.origin !== baseUrl) {
-        return null;
-      }
-      return normalizePath(url.pathname);
-    } catch {
-      return null;
-    }
-  }
-
-  if (trimmed.startsWith("//")) {
-    return null;
-  }
-
-  return normalizePath(trimmed.startsWith("/") ? trimmed : `/${trimmed.replace(/^\.\//, "")}`);
 }
 
 function slugDatePrefix(slug: string): string | null {
   return /^\d{4}-\d{2}-\d{2}/.exec(slug)?.[0] ?? null;
-}
-
-function isValidCanonicalUrl(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
 }
 
 function collectHtmlReferences(
@@ -189,7 +161,11 @@ function postLabel(post: Post): string {
   return `${post.title} (${post.slug})`;
 }
 
-function buildValidInternalPaths(rows: ContentValidationRows, baseUrl: string): Set<string> {
+function buildValidInternalPaths(
+  rows: ContentValidationRows,
+  baseUrl: string,
+  rssEnabled: boolean,
+): { paths: Set<string>; publishedPostIds: Set<string> } {
   const now = new Date();
   const publishedPosts = rows.posts.filter(
     (post) => post.status === "published" && post.publishedAt && post.publishedAt <= now
@@ -202,6 +178,7 @@ function buildValidInternalPaths(rows: ContentValidationRows, baseUrl: string): 
       .map((row) => row.tagId)
   );
   const paths = new Set<string>(STATIC_PUBLIC_PATHS);
+  if (rssEnabled) paths.add("/rss.xml");
 
   for (const post of publishedPosts) {
     paths.add(publicPostPath(post.slug));
@@ -221,12 +198,12 @@ function buildValidInternalPaths(rows: ContentValidationRows, baseUrl: string): 
 
   for (const asset of rows.assets) {
     const normalized = normalizeInternalPath(asset.publicUrl, baseUrl);
-    if (normalized) {
+    if (normalized && (!normalized.startsWith("/api/assets/") || publishedPostIds.has(asset.postId))) {
       paths.add(normalized);
     }
   }
 
-  return paths;
+  return { paths, publishedPostIds };
 }
 
 function validatePost(
@@ -234,6 +211,7 @@ function validatePost(
   rows: ContentValidationRows,
   baseUrl: string,
   validInternalPaths: Set<string>,
+  publishedPostIds: Set<string>,
   issues: ContentIssue[]
 ) {
   const label = postLabel(post);
@@ -296,6 +274,10 @@ function validatePost(
     if (!asset.publicUrl.trim()) {
       addIssue(issues, "error", `${field} ${assetId} is missing publicUrl.`, label);
     }
+    if (isPublished && normalizeInternalPath(asset.publicUrl, baseUrl)?.startsWith("/api/assets/") &&
+      !publishedPostIds.has(asset.postId)) {
+      addIssue(issues, "error", `${field} ${assetId} belongs to a non-public post.`, label);
+    }
     if (isPublished && field === "cover asset" && !asset.altText?.trim()) {
       addIssue(issues, "warning", `Cover asset ${assetId} is missing alt text.`, label);
     }
@@ -322,7 +304,7 @@ function validatePost(
     }
 
     for (const href of references.links) {
-      const normalized = normalizeInternalPath(href, baseUrl);
+      const normalized = normalizeInternalPath(href, baseUrl, publicPostPath(post.slug));
       if (normalized && !validInternalPaths.has(normalized)) {
         addIssue(issues, "error", `Broken or non-public internal reference: ${href}`, label);
       }
@@ -332,12 +314,15 @@ function validatePost(
 
 export function validateContentRows(
   rows: ContentValidationRows,
-  options: { baseUrl: string }
+  options: { baseUrl: string; rssEnabled?: boolean }
 ): ContentValidationResult {
-  const baseUrl = options.baseUrl.replace(/\/$/, "");
+  const origin = parsePublicHttpUrl(options.baseUrl);
+  if (!origin) throw new Error("Content validation requires a valid public HTTP(S) origin.");
+  const baseUrl = origin.origin;
   const issues: ContentIssue[] = [];
   const canonicalUrls = new Map<string, string>();
-  const validInternalPaths = buildValidInternalPaths(rows, baseUrl);
+  const { paths: validInternalPaths, publishedPostIds } =
+    buildValidInternalPaths(rows, baseUrl, options.rssEnabled ?? true);
   const postIds = new Set(rows.posts.map((post) => post.id));
 
   for (const row of rows.postTags) {
@@ -349,30 +334,28 @@ export function validateContentRows(
   for (const post of rows.posts) {
     const canonicalUrl = post.canonicalUrl?.trim() || `${baseUrl}${publicPostPath(post.slug)}`;
     const label = postLabel(post);
-    if (!isValidCanonicalUrl(canonicalUrl)) {
+    const canonical = parsePublicHttpUrl(canonicalUrl);
+    if (!canonical) {
       addIssue(issues, "error", `Invalid canonical URL "${canonicalUrl}".`, label);
-    }
-
-    const existingCanonical = canonicalUrls.get(canonicalUrl);
-    if (existingCanonical) {
-      addIssue(
-        issues,
-        "error",
-        `Duplicate canonical URL "${canonicalUrl}" also used by ${existingCanonical}.`,
-        label
-      );
     } else {
-      canonicalUrls.set(canonicalUrl, label);
+      canonical.hash = "";
+      const existingCanonical = canonicalUrls.get(canonical.href);
+      if (existingCanonical) {
+        addIssue(
+          issues, "error", `Duplicate canonical URL "${canonical.href}" also used by ${existingCanonical}.`, label
+        );
+      } else {
+        canonicalUrls.set(canonical.href, label);
+      }
     }
-
-    validatePost(post, rows, baseUrl, validInternalPaths, issues);
+    validatePost(post, rows, baseUrl, validInternalPaths, publishedPostIds, issues);
   }
 
   for (const redirect of rows.redirects) {
     if (!redirect.sourcePath.startsWith("/")) {
       addIssue(issues, "error", `Redirect source must start with "/": ${redirect.sourcePath}.`);
     }
-    if (!redirect.targetPath.startsWith("/") && !isValidCanonicalUrl(redirect.targetPath)) {
+    if (!redirect.targetPath.startsWith("/") && !parsePublicHttpUrl(redirect.targetPath)) {
       addIssue(issues, "error", `Redirect target must be an internal path or URL: ${redirect.targetPath}.`);
     }
     if (redirect.sourcePath === redirect.targetPath) {
@@ -432,7 +415,7 @@ export async function main(): Promise<void> {
     return;
   }
 
-  const [postRows, categoryRows, tagRows, postTagRows, assetRows, redirectRows] =
+  const [postRows, categoryRows, tagRows, postTagRows, assetRows, redirectRows, config] =
     await Promise.all([
       db.select().from(posts),
       db.select().from(categories),
@@ -440,6 +423,7 @@ export async function main(): Promise<void> {
       db.select().from(postTags),
       db.select().from(assets),
       db.select().from(redirects),
+      getBlogConfig(),
     ]);
 
   const result = validateContentRows(
@@ -451,9 +435,7 @@ export async function main(): Promise<void> {
       assets: assetRows,
       redirects: redirectRows,
     },
-    {
-      baseUrl: process.env.APP_BASE_URL?.trim() || process.env.NEXTAUTH_URL?.trim() || "http://localhost:3000",
-    }
+    { baseUrl: config.baseUrl, rssEnabled: config.rssEnabled }
   );
 
   printResult(result);
