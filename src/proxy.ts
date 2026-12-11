@@ -7,10 +7,10 @@ import { secureAuth } from "@/lib/auth/secure-auth";
 const nextAuthSecret = process.env.NEXTAUTH_SECRET;
 
 if (!nextAuthSecret) {
-  throw new Error("NEXTAUTH_SECRET is required for secure-auth middleware");
+  throw new Error("NEXTAUTH_SECRET is required for secure-auth proxy");
 }
 
-export const middleware = createSecureAuthMiddleware({
+export const proxy = createSecureAuthMiddleware({
   ...buildMiddlewareConfigFromUi(secureAuth.uiConfig, nextAuthSecret),
 });
 

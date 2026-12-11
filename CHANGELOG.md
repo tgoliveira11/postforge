@@ -13,6 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ### Fixed
 
+- Update audited dependencies and run the Secure Auth request guard through the Next.js Node proxy.
 - Default to PostgreSQL rate limits and secure cookies when Secure Auth runs in production.
 
 ## [0.1.5] - 2026-12-11
