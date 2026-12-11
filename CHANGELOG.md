@@ -15,6 +15,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 - Normalize repeated public pagination parameters and keep query filters in page links.
 - Apply baseline HTTP headers without assuming HTTPS for consumer domains.
 - Store the referrer origin for new analytics events instead of the full URL.
+- Omit URL queries, raw search terms and full external referrers from public Google Analytics events.
 
 ## [0.1.3] - 2026-12-11
 
