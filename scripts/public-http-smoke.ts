@@ -102,6 +102,22 @@ async function main() {
       const listing = await html(route);
       assert(listing(`main a[href="${article}"]`).length > 0, route);
     }
+    for (const route of ["/categories/smoke-guides", "/tags/smoke-topic", "/search?q=smoke"]) {
+      const second = new URL(route, base);
+      second.searchParams.set("page", "2");
+      const secondPath = second.pathname + second.search;
+      const isSearch = second.pathname === "/search";
+      const first = await html(route, isSearch ? "/search" : route);
+      assert(first(`main a[href="${secondPath}"]`).length > 0, route);
+      const listing = await html(secondPath, isSearch ? "/search" : secondPath);
+      assert(listing('main a[href="/blog/smoke-one"]').length > 0, route);
+      assert.equal(listing(`main a[href="${article}"]`).length, 0, route);
+      second.searchParams.set("page", "99999");
+      const { response } = await request(second.pathname + second.search, 307);
+      const destination = new URL(response.headers.get("location") ?? "", base);
+      assert.equal(destination.pathname + destination.search, secondPath);
+    }
+
     const { response: legacy } = await request("/smoke-legacy", 308);
     assert.equal(new URL(legacy.headers.get("location") ?? "", base).pathname, article);
     await request(`/blog/${draft}`, 404);
