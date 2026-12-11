@@ -13,6 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ### Added
 
+- Measure article entries, reading depth, and completion when GA4 is enabled.
 - Optional encrypted Outpost email queue and a standalone delivery worker.
 - GA4 click events for public article cards and previous or next article links.
 - Honor author and RSS settings in the AI discovery index and preserve Markdown boundaries.
