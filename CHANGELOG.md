@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Changed
+
+- Show public navigation in a keyboard-accessible disclosure on narrow screens.
+
 ### Added
 
 - Optional encrypted Outpost email queue and a standalone delivery worker.
