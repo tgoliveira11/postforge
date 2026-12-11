@@ -137,12 +137,26 @@ describe("public posts repository", () => {
       makePost("post-b", { publicOrder: 1 }),
       makePost("post-c", { publicOrder: 2 }),
     ];
-    orderByMock.mockResolvedValueOnce(posts);
+    limitMock
+      .mockResolvedValueOnce([{ rank: "1", publishedEpoch: "-100", updatedEpoch: "-100", id: "post-b" }])
+      .mockResolvedValueOnce([posts[0]])
+      .mockResolvedValueOnce([posts[2]]);
+    whereMock.mockReturnValue({ limit: limitMock, orderBy: orderByMock });
+    orderByMock.mockReturnValue({ limit: limitMock });
 
     await expect(getPublishedNeighbors("post-b")).resolves.toEqual({
       previous: posts[0],
       next: posts[2],
     });
+  });
+
+  it("does not query neighbors for an unpublished or missing post", async () => {
+    limitMock.mockResolvedValueOnce([]);
+    whereMock.mockReturnValue({ limit: limitMock });
+
+    await expect(getPublishedNeighbors("missing")).resolves.toEqual({ previous: null, next: null });
+    expect(limitMock).toHaveBeenCalledTimes(1);
+    expect(orderByMock).not.toHaveBeenCalled();
   });
 
   it("listPublishedPostsForFeed returns hydrated bundles up to the limit", async () => {

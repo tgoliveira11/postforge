@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Changed
+
+- Use indexed cursor lookups for previous and next published posts without loading the complete archive.
+
 ## [0.1.4] - 2026-12-11
 
 ### Added

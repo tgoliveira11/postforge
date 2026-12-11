@@ -43,6 +43,13 @@
       "when": 1782842365346,
       "tag": "0005_bent_jasper_sitwell",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797019151034,
+      "tag": "0006_public_post_cursor_index",
+      "breakpoints": true
     }
   ]
 }
