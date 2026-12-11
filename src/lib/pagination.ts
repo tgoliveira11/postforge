@@ -8,8 +8,9 @@ export type PaginatedResult<T> = {
   hasNextPage: boolean;
 };
 
-export function normalizePage(page: number | string | undefined): number {
-  const parsed = typeof page === "string" ? Number(page) : page ?? 1;
+export function normalizePage(page: number | string | string[] | undefined): number {
+  const value = Array.isArray(page) ? page[0] : page;
+  const parsed = typeof value === "string" ? Number(value) : value ?? 1;
   if (!Number.isFinite(parsed) || parsed < 1) {
     return 1;
   }
@@ -32,4 +33,15 @@ export function buildPaginatedResult<T>(
     hasPreviousPage: page > 1,
     hasNextPage: page < totalPages,
   };
+}
+
+export function buildPublicPagePath(
+  basePath: string,
+  page: number,
+  query?: Record<string, string>
+): string {
+  const params = new URLSearchParams(query);
+  if (page > 1) params.set("page", String(page));
+  else params.delete("page");
+  return params.size ? `${basePath}?${params}` : basePath;
 }

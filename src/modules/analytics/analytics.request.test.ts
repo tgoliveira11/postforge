@@ -19,6 +19,7 @@ describe("analytics request extraction", () => {
 
     expect(extracted.ipHash).toBe(hashIpAddress("203.0.113.10"));
     expect(extracted.ipAddress).toBeNull();
+    expect(extracted.referrer).toBe("https://google.com");
     expect(extracted.referrerHost).toBe("google.com");
     expect(extracted.utmSource).toBe("newsletter");
     expect(extracted.country).toBe("US");

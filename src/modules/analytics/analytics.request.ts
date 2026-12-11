@@ -151,11 +151,22 @@ export function parseUserAgent(userAgent: string | null): ParsedUserAgent {
   };
 }
 
+function minimizeReferrer(referrer: string | null): string | null {
+  if (!referrer?.trim()) return null;
+  try {
+    const url = new URL(referrer);
+    if (url.protocol === "http:" || url.protocol === "https:") return url.origin;
+  } catch {
+    // Malformed referrers still count toward unknown attribution.
+  }
+  return "unknown";
+}
+
 export function extractPostViewRequest(
   request: Request,
   options: { postSlug?: string | null } = {}
 ): ExtractedPostViewRequest {
-  const referrer = request.headers.get("referer");
+  const referrer = minimizeReferrer(request.headers.get("referer"));
   const userAgent = request.headers.get("user-agent");
   const parsedUa = parseUserAgent(userAgent);
   const clientIp = readClientIp(request);

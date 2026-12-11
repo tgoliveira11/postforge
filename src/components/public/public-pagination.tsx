@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buildPublicPagePath } from "@/lib/pagination";
 
 export function PublicPagination({
   basePath,
@@ -13,16 +14,7 @@ export function PublicPagination({
 }) {
   if (totalPages <= 1) return null;
 
-  const buildHref = (targetPage: number) => {
-    const params = new URLSearchParams(query);
-    if (targetPage > 1) {
-      params.set("page", String(targetPage));
-    } else {
-      params.delete("page");
-    }
-    const qs = params.toString();
-    return qs ? `${basePath}?${qs}` : basePath;
-  };
+  const buildHref = (targetPage: number) => buildPublicPagePath(basePath, targetPage, query);
 
   const linkClass =
     "inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-2 text-sm font-medium transition hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]";
