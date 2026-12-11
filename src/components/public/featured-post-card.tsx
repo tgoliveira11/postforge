@@ -17,6 +17,7 @@ export function FeaturedPostCard({ bundle }: { bundle: PublicPostBundle }) {
         {coverAsset ? (
           <Link
             href={postHref}
+            data-analytics-article-link="featured_post_card"
             className="relative block aspect-[16/10] overflow-hidden bg-[var(--surface-subtle)] lg:aspect-auto lg:min-h-[20rem]"
             aria-label={`View cover image for ${post.title}`}
           >
@@ -47,7 +48,7 @@ export function FeaturedPostCard({ bundle }: { bundle: PublicPostBundle }) {
           </div>
 
           <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-            <Link href={postHref} className="hover:text-[var(--primary)]">
+            <Link href={postHref} data-analytics-article-link="featured_post_card" className="hover:text-[var(--primary)]">
               {post.title}
             </Link>
           </h2>
@@ -87,6 +88,7 @@ export function FeaturedPostCard({ bundle }: { bundle: PublicPostBundle }) {
           <div className="mt-6">
             <Link
               href={postHref}
+              data-analytics-article-link="featured_post_card"
               className="inline-flex items-center gap-2 text-sm font-medium text-[var(--primary)] hover:underline"
             >
               Read post

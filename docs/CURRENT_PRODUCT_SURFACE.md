@@ -221,3 +221,8 @@ Dev/CI scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `test`, `validate`
 ## Optional Outpost email worker
 
 The `outpost` email provider queues mail in PostgreSQL for `npm run outpost:tick`. See [environment setup](ENVIRONMENT_VARIABLES.md#optional-outpost-email-queue).
+
+## GA4 article discovery events
+
+See [Analytics events](analytics-events.md) for public article card and
+previous/next navigation click events and their privacy boundaries.

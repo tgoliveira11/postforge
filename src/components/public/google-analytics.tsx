@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Script from "next/script";
 import { useReportWebVitals } from "next/web-vitals";
+import { getArticleClick, listenForArticleClicks } from "@/modules/public/analytics-clicks";
 import { buildPublicAnalyticsContext } from "@/modules/public/analytics-context";
 
 type GtagArguments =
@@ -107,6 +108,30 @@ function GoogleAnalyticsRouteEvents({ measurementId }: { measurementId: string }
   return null;
 }
 
+export function trackGoogleAnalyticsArticleClick(
+  measurementId: string,
+  href: string,
+  component: string | undefined,
+) {
+  const click = getArticleClick(href, component, window.location);
+  if (!click) return;
+
+  ensureGoogleAnalytics(measurementId);
+  window.gtag?.("event", click.name, {
+    ...getPageContext(window.location.pathname),
+    ...click.fields,
+    send_to: measurementId,
+  });
+}
+
+function GoogleAnalyticsArticleClicks({ measurementId }: { measurementId: string }) {
+  useEffect(() => listenForArticleClicks(document, (anchor) => {
+    trackGoogleAnalyticsArticleClick(measurementId, anchor.href, anchor.dataset.analyticsArticleLink);
+  }), [measurementId]);
+
+  return null;
+}
+
 function GoogleAnalyticsWebVitals({ measurementId }: { measurementId: string }) {
   const reportWebVitals = useCallback(
     (metric: WebVitalsMetric) => {
@@ -159,6 +184,7 @@ export function GoogleAnalytics({ measurementId, enabled = true }: GoogleAnalyti
       <Suspense fallback={null}>
         <GoogleAnalyticsRouteEvents measurementId={normalizedMeasurementId} />
       </Suspense>
+      <GoogleAnalyticsArticleClicks measurementId={normalizedMeasurementId} />
       <GoogleAnalyticsWebVitals measurementId={normalizedMeasurementId} />
     </>
   );
