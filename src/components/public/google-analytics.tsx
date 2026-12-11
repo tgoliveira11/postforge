@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Script from "next/script";
 import { useReportWebVitals } from "next/web-vitals";
+import { articleMilestones, isEntryArticle, recordArticleEntry } from "@/modules/public/article-engagement";
 import { getArticleClick, listenForArticleClicks } from "@/modules/public/analytics-clicks";
 import { buildPublicAnalyticsContext } from "@/modules/public/analytics-context";
 
@@ -89,12 +90,19 @@ function GoogleAnalyticsRouteEvents({ measurementId }: { measurementId: string }
     if (!pathname) return;
 
     ensureGoogleAnalytics(measurementId);
+    const previous = window.__postforgeGoogleAnalyticsPreviousLocation || document.referrer;
     const context = getPageContext(pathname);
     window.gtag?.("config", measurementId, { ...context, update: true, send_page_view: false });
     window.gtag?.("event", "page_view", {
       ...context,
       send_to: measurementId,
     });
+    if (isEntryArticle(context.page_path, window.location.origin, previous) &&
+      recordArticleEntry(() => window.sessionStorage, `postforge:entry:${measurementId}`)) {
+      window.gtag?.("event", "entry_article", {
+        ...context, article_path: context.page_path, send_to: measurementId,
+      });
+    }
     window.__postforgeGoogleAnalyticsPreviousLocation = context.page_location;
 
     if (pathname === "/search" && searchParams.get("q")?.trim()) {
@@ -122,6 +130,42 @@ export function trackGoogleAnalyticsArticleClick(
     ...click.fields,
     send_to: measurementId,
   });
+}
+
+function GoogleAnalyticsReadingProgress({ measurementId }: { measurementId: string }) {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!pathname?.startsWith("/blog/")) return;
+    const context = getPageContext(pathname);
+    if (!context.page_path.startsWith("/blog/")) return;
+
+    const recorded = new Set<number>();
+    let previousScroll = window.scrollY;
+    function onScroll() {
+      const currentScroll = window.scrollY;
+      const scrollingDown = currentScroll > previousScroll;
+      previousScroll = currentScroll;
+      if (!scrollingDown) return;
+
+      const content = document.querySelector("[data-article-content]");
+      if (!content) return;
+      const { top, height } = content.getBoundingClientRect();
+      for (const threshold of articleMilestones(window.innerHeight, top, height, recorded)) {
+        ensureGoogleAnalytics(measurementId);
+        window.gtag?.("event", threshold === 90 ? "article_completion" : "article_scroll_depth", {
+          ...context,
+          article_slug: context.page_path.slice("/blog/".length),
+          scroll_depth: threshold,
+          send_to: measurementId,
+        });
+      }
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [measurementId, pathname]);
+
+  return null;
 }
 
 function GoogleAnalyticsArticleClicks({ measurementId }: { measurementId: string }) {
@@ -184,6 +228,7 @@ export function GoogleAnalytics({ measurementId, enabled = true }: GoogleAnalyti
       <Suspense fallback={null}>
         <GoogleAnalyticsRouteEvents measurementId={normalizedMeasurementId} />
       </Suspense>
+      <GoogleAnalyticsReadingProgress measurementId={normalizedMeasurementId} />
       <GoogleAnalyticsArticleClicks measurementId={normalizedMeasurementId} />
       <GoogleAnalyticsWebVitals measurementId={normalizedMeasurementId} />
     </>
