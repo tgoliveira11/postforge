@@ -24,10 +24,16 @@
   },
   "overrides": {
     "esbuild": "^0.28.1",
-    "postcss": "^8.5.10",
+    "postcss": "^8.5.23",
     "uuid": "^11.1.1",
     "drizzle-kit": {
       "@esbuild-kit/esm-loader": "npm:tsx@^4.22.4"
+    },
+    "@tgoliveira/secure-auth": {
+      "zod": "4.6.7"
+    },
+    "cheerio": {
+      "css-what": "8.1.0"
     }
   },
   "dependencies": {
@@ -36,9 +42,9 @@
     "@vercel/blob": "^2.4.0",
     "cheerio": "^1.2.0",
     "drizzle-orm": "^0.45.2",
-    "js-yaml": "^4.2.0",
-    "next": "16.2.9",
-    "next-auth": "^4.24.14",
+    "js-yaml": "^4.3.2",
+    "next": "16.5.1",
+    "next-auth": "^4.24.15",
     "postgres": "^3.4.9",
     "react": "19.2.4",
     "react-dom": "19.2.4",
@@ -63,13 +69,13 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/turndown": "^5.0.6",
-    "@vitest/coverage-v8": "^4.1.8",
+    "@vitest/coverage-v8": "4.1.12",
     "drizzle-kit": "^0.31.10",
     "eslint": "^9",
-    "eslint-config-next": "16.2.9",
+    "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
     "tsx": "^4.22.4",
     "typescript": "^5",
-    "vitest": "^4.1.8"
+    "vitest": "4.1.12"
   }
 }
