@@ -51,6 +51,15 @@ describe("storage provider factory", () => {
     expect(() => createStorageProvider("local")).not.toThrow();
   });
 
+  it("requires the dedicated private token and does not use public credentials", () => {
+    process.env.BLOB_READ_WRITE_TOKEN = "public-fixture-token";
+    delete process.env.BLOB_PRIVATE_READ_WRITE_TOKEN;
+    expect(() => createStorageProvider("vercel-blob-private")).toThrow(/BLOB_PRIVATE_READ_WRITE_TOKEN/);
+    process.env.BLOB_PRIVATE_READ_WRITE_TOKEN = "private-fixture-token";
+    process.env.UPLOAD_PROVIDER = "vercel-blob-private";
+    expect(createStorageProvider().name).toBe("vercel-blob-private");
+  });
+
   it("rejects unknown UPLOAD_PROVIDER values", () => {
     expect(() => resolveUploadProviderName("s3")).toThrow(/Unsupported UPLOAD_PROVIDER/);
   });

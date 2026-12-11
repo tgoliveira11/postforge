@@ -107,6 +107,15 @@ describe("VercelBlobStorageProvider", () => {
     expect(getMock).toHaveBeenCalledWith(storageKey, { access: "private", token: "private-fixture-token", useCache: false });
   });
 
+  it("fails closed if private credentials are missing or the blob has no stream", async () => {
+    expect(() => new VercelBlobStorageProvider({ storeId: "public-store" }, "private")).toThrow(/dedicated/);
+    await expect(new VercelBlobStorageProvider("public-token").read("posts/post-1/missing.png"))
+      .rejects.toThrow(/only serves private/);
+    const privateProvider = new VercelBlobStorageProvider("private-token", "private");
+    getMock.mockResolvedValue(null);
+    await expect(privateProvider.read("posts/post-1/missing.png")).rejects.toThrow(/not found/);
+  });
+
   it("does not derive public URLs from storage keys", () => {
     const provider = new VercelBlobStorageProvider("test-token");
     expect(() => provider.getPublicUrl("posts/post-1/photo.png")).toThrow(/upload time/);
