@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-11
+
 ### Added
 
 - Optional private Vercel Blob delivery for attachments with a dedicated store credential.
@@ -76,9 +78,10 @@ Initial versioned baseline for the PostForge template repository.
 - Shared public post ordering across `/blog`, home recent posts, previous/next navigation, and RSS.
 - Manual GitHub Release versioning infrastructure (`VERSION`, `CHANGELOG.md`, release workflow).
 
-[Unreleased]: https://github.com/tgoliveira11/postforge/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/tgoliveira11/postforge/compare/v0.1.5...HEAD
 [0.1.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.0
 [0.1.1]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.1
 [0.1.2]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.2
 [0.1.3]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.3
 [0.1.4]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.4
+[0.1.5]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.5
