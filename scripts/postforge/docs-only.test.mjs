@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { hasOnlyDocumentationChanges } from "./docs-only.mjs";
 
 const policy = { files: ["GUIDE.md"], markdownDirectories: ["handbook"] };
