@@ -22,7 +22,7 @@ export function ArticleNavigation({
       className="mt-12 grid gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2"
     >
       {previous ? (
-        <Link href={publicPostPath(previous.slug)} className={linkClass}>
+        <Link href={publicPostPath(previous.slug)} data-analytics-article-link="previous_post" className={linkClass}>
           <span className="text-xs font-medium uppercase tracking-wide text-[var(--muted)]">
             Previous
           </span>
@@ -34,7 +34,7 @@ export function ArticleNavigation({
         <span />
       )}
       {next ? (
-        <Link href={publicPostPath(next.slug)} className={`${linkClass} sm:text-right`}>
+        <Link href={publicPostPath(next.slug)} data-analytics-article-link="next_post" className={`${linkClass} sm:text-right`}>
           <span className="text-xs font-medium uppercase tracking-wide text-[var(--muted)]">
             Next
           </span>

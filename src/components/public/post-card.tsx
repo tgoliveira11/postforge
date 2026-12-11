@@ -30,6 +30,7 @@ export function PostCard({
       {coverAsset ? (
         <Link
           href={postHref}
+          data-analytics-article-link="post_card"
           className={`relative block overflow-hidden bg-[var(--surface-subtle)] ${
             isCompact ? "aspect-[16/9]" : "mb-4 aspect-[16/9] rounded-lg"
           }`}
@@ -72,7 +73,7 @@ export function PostCard({
             isCompact ? "mt-1.5 text-base leading-snug" : "mt-2 text-2xl"
           }`}
         >
-          <Link href={postHref} className="hover:text-[var(--primary)]">
+          <Link href={postHref} data-analytics-article-link="post_card" className="hover:text-[var(--primary)]">
             {post.title}
           </Link>
         </h2>
@@ -119,6 +120,7 @@ export function PostCard({
         <div className={isCompact ? "mt-auto pt-2" : "mt-auto pt-4"}>
           <Link
             href={postHref}
+            data-analytics-article-link="post_card"
             className={`font-medium text-[var(--primary)] hover:underline ${
               isCompact ? "text-xs" : "text-sm"
             }`}
