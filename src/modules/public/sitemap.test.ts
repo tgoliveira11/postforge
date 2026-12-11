@@ -28,12 +28,21 @@ describe("sitemap and robots helpers", () => {
     expect(urls).toContain("https://example.com/tags/news");
     expect(urls).toContain("https://example.com/categories/updates");
     expect(urls).not.toContain("https://example.com/admin");
+    expect(urls).not.toContain("https://example.com/search");
+    expect(entries.filter((entry) => entry.lastModified)).toEqual([
+      expect.objectContaining({
+        url: "https://example.com/blog/published-only",
+        lastModified: new Date("2026-06-01"),
+      }),
+    ]);
   });
 
   it("disallows admin routes in robots.txt", () => {
     const robots = buildRobotsTxt(config);
     expect(robots).toContain("Disallow: /admin");
     expect(robots).toContain("Disallow: /api/admin");
+    expect(robots).toContain("Disallow: /api/auth");
+    expect(robots).toContain("Disallow: /api/account");
     expect(robots).toContain("Sitemap: https://example.com/sitemap.xml");
     expect(robots).toContain("https://example.com/llms.txt");
     expect(robots).toContain("not a Google Search requirement");

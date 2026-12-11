@@ -45,6 +45,16 @@ describe("blog config", () => {
     selectMock.mockReturnValue({ from: fromMock });
   });
 
+  it("normalizes a configured public origin and falls back past invalid settings", async () => {
+    fromMock.mockResolvedValueOnce([{ key: "baseUrl", value: "https://example.net:8443/path?q=ignored#fragment" }]);
+    expect((await getBlogConfig()).baseUrl).toBe("https://example.net:8443");
+
+    for (const invalid of ["", "ftp://example.net", "https://user:pw@example.net", "not a URL"]) {
+      fromMock.mockResolvedValueOnce([{ key: "baseUrl", value: invalid }]);
+      expect((await getBlogConfig()).baseUrl).toBe("https://env.example.com");
+    }
+  });
+
   it("getBlogConfig merges db settings with env and defaults", async () => {
     fromMock.mockResolvedValueOnce([
       { key: "blogTitle", value: "DB Title" },

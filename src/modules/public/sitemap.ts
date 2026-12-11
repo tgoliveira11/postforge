@@ -11,14 +11,12 @@ export type SitemapSource = {
 
 export function buildSitemapEntries(source: SitemapSource): MetadataRoute.Sitemap {
   const baseUrl = source.config.baseUrl.replace(/\/$/, "");
-  const now = new Date();
 
   const staticEntries: MetadataRoute.Sitemap = [
-    { url: `${baseUrl}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
-    { url: `${baseUrl}/blog`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
-    { url: `${baseUrl}/tags`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
-    { url: `${baseUrl}/categories`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
-    { url: `${baseUrl}/search`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${baseUrl}/`, changeFrequency: "daily", priority: 1 },
+    { url: `${baseUrl}/blog`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/tags`, changeFrequency: "weekly", priority: 0.5 },
+    { url: `${baseUrl}/categories`, changeFrequency: "weekly", priority: 0.5 },
   ];
 
   const postEntries = source.posts.map((post) => ({
@@ -30,14 +28,14 @@ export function buildSitemapEntries(source: SitemapSource): MetadataRoute.Sitema
 
   const tagEntries = source.tags.map((tag) => ({
     url: `${baseUrl}/tags/${tag.slug}`,
-    lastModified: now,
+
     changeFrequency: "weekly" as const,
     priority: 0.6,
   }));
 
   const categoryEntries = source.categories.map((category) => ({
     url: `${baseUrl}/categories/${category.slug}`,
-    lastModified: now,
+
     changeFrequency: "weekly" as const,
     priority: 0.6,
   }));
@@ -51,6 +49,8 @@ export function buildRobotsTxt(config: BlogConfig): string {
 Allow: /
 Disallow: /admin
 Disallow: /api/admin
+Disallow: /api/auth
+Disallow: /api/account
 
 Sitemap: ${baseUrl}/sitemap.xml
 # AI-readable maps for LLM/browser-agent consumers, not a Google Search requirement.

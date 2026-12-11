@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { parsePublicHttpUrl } from "./site-origin";
 import type { BlogConfig } from "./blog-config";
 import type { PublicPostBundle } from "./public-posts.repository";
 import { findAssetById } from "./public-posts.repository";
@@ -105,7 +106,9 @@ export function resolvePostSeo(input: PostSeoInput): ResolvedPostSeo {
   const description = post.seoDescription?.trim() || post.excerpt?.trim() || getSiteDescription(input.config);
   const ogTitle = post.ogTitle?.trim() || title;
   const ogDescription = post.ogDescription?.trim() || description;
-  const canonicalUrl = post.canonicalUrl?.trim() || `${baseUrl}${publicPostPath(post.slug)}`;
+  const canonical = post.canonicalUrl ? parsePublicHttpUrl(post.canonicalUrl) : null;
+  if (canonical) canonical.hash = "";
+  const canonicalUrl = canonical?.href ?? `${baseUrl}${publicPostPath(post.slug)}`;
 
   return {
     title,
@@ -138,6 +141,11 @@ export async function resolvePostSeoWithImages(input: PostSeoInput): Promise<Res
       ogImageUrl = absoluteUrl(baseUrl, asset.publicUrl);
       ogImageAlt = asset.altText?.trim() || input.bundle.post.ogTitle?.trim() || input.bundle.post.title;
     }
+  }
+
+  if (!ogImageUrl && input.bundle.coverAsset?.publicUrl) {
+    ogImageUrl = absoluteUrl(baseUrl, input.bundle.coverAsset.publicUrl);
+    ogImageAlt = input.bundle.coverAsset.altText?.trim() || input.bundle.post.title;
   }
 
   if (!ogImageUrl) {

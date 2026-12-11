@@ -157,6 +157,10 @@ Delegates to `secureAuth.routes.*` in `src/lib/auth/secure-auth.ts`.
 
 ## 4. Static / special routes (Shipped)
 
+The sitemap lists indexable public URLs and uses modification dates for
+articles. Public search remains available with a noindex directive. The
+robots file also advises crawlers to skip authentication and account APIs.
+
 | URL | Implementation | Notes |
 |-----|----------------|-------|
 | `/rss.xml` | `src/app/rss.xml/route.ts` | Published posts; shared public order |

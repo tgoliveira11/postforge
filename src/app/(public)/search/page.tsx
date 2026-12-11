@@ -20,11 +20,12 @@ import { buildPublicPageMetadata } from "@/modules/public/seo";
 
 export async function generateMetadata() {
   const config = await getBlogConfig();
-  return buildPublicPageMetadata(config, {
+  const metadata = buildPublicPageMetadata(config, {
     title: "Search",
     description: "Search published articles.",
     canonicalPath: "/search",
   });
+  return { ...metadata, robots: { index: false, follow: true } };
 }
 
 export default async function SearchPage({
