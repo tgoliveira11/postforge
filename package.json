@@ -20,7 +20,8 @@
     "import:github-pages": "tsx scripts/import-github-pages.ts",
     "outpost:tick": "tsx scripts/outpost-tick.ts",
     "inspect:posts": "tsx scripts/inspect-posts.ts",
-    "content:validate": "tsx scripts/validate-content.ts"
+    "content:validate": "tsx scripts/validate-content.ts",
+    "smoke:public": "tsx scripts/public-http-smoke.ts"
   },
   "overrides": {
     "esbuild": "^0.28.1",
