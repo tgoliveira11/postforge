@@ -100,19 +100,18 @@ export function buildSecureAuthConfigFromEnv(
     "above"
   );
 
+  const serverEnvironment = resolveServerEnvironment(env);
   const rateLimitStore = readEnumEnv(
     env,
     ["AUTH_RATE_LIMIT_STORE", "RATE_LIMIT_STORE"],
     RATE_LIMIT_STORE_VALUES,
-    env.NODE_ENV === "production" ? "postgres" : "memory"
+    serverEnvironment === "production" ? "postgres" : "memory"
   );
-
-  const serverEnvironment = resolveServerEnvironment(env);
 
   const cookieSecureFromEnv = readFirstEnv(env, ["AUTH_COOKIE_SECURE", "COOKIE_SECURE"]);
   const cookieSecure =
     cookieSecureFromEnv === undefined
-      ? env.NODE_ENV === "production"
+      ? serverEnvironment === "production" || env.NODE_ENV === "production"
       : readBooleanEnv(env, ["AUTH_COOKIE_SECURE", "COOKIE_SECURE"], false);
 
   const microsoftOAuth = readOAuthPair(
