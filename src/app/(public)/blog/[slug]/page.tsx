@@ -1,3 +1,4 @@
+import { PostList } from "@/components/public/post-list";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ArticleHeader } from "@/components/public/article-header";
 import { ArticleNavigation } from "@/components/public/article-navigation";
@@ -8,6 +9,7 @@ import { getBlogConfig } from "@/modules/public/blog-config";
 import { getPostHtmlContent } from "@/modules/public/post-content";
 import {
   getPublishedNeighbors,
+  listRelatedPublishedPostBundles,
   getPublishedPostBundleBySlug,
 } from "@/modules/public/public-posts.service";
 import {
@@ -47,10 +49,11 @@ export default async function BlogPostPage({ params }: PageProps) {
   }
 
   const config = await getBlogConfig();
-  const [html, neighbors, seo] = await Promise.all([
+  const [html, neighbors, seo, related] = await Promise.all([
     getPostHtmlContent(bundle.post),
     getPublishedNeighbors(bundle.post.id),
     resolvePostSeoWithImages({ bundle, config }),
+    listRelatedPublishedPostBundles(bundle),
   ]);
 
   const jsonLd = [
@@ -75,6 +78,12 @@ export default async function BlogPostPage({ params }: PageProps) {
 
         <ArticleNavigation previous={neighbors.previous} next={neighbors.next} />
       </article>
+      {related.length > 0 ? (
+        <section className="mx-auto mt-12 max-w-3xl" aria-labelledby="related-articles">
+          <h2 id="related-articles" className="mb-4 text-2xl font-semibold">Related articles</h2>
+          <PostList posts={related} layout="grid" variant="compact" />
+        </section>
+      ) : null}
 
       <script
         type="application/ld+json"

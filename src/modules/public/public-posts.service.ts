@@ -70,6 +70,7 @@ export {
   listAllTags,
   listAllCategories,
   getPublishedNeighbors,
+  listRelatedPublishedPostBundles,
   listPublishedPostsForFeed,
   listPublishedSlugs,
   countPublishedPosts,
