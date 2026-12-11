@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, exists, isNotNull, ne, sql, type SQL } from "drizzle-orm";
 import { buildPaginatedResult, type PaginatedResult } from "@/lib/pagination";
 import { db } from "@/db/get-db";
 import { categories } from "@/modules/categories/categories.schema";
@@ -100,6 +100,13 @@ export async function getPublishedPostBundleBySlug(slug: string): Promise<Public
   return hydratePostBundle(post);
 }
 
+function searchPredicate(query: string): SQL {
+  return and(
+    publishedPostFilter(),
+    sql`to_tsvector('english', coalesce(${posts.title}, '') || ' ' || coalesce(${posts.excerpt}, '') || ' ' || coalesce(${posts.contentMarkdown}, '')) @@ plainto_tsquery('english', ${query})`
+  )!;
+}
+
 export async function searchPublishedPostBundles(
   query: string,
   options: { limit?: number; offset?: number } = {}
@@ -110,12 +117,7 @@ export async function searchPublishedPostBundles(
   const rows = await db
     .select()
     .from(posts)
-    .where(
-      and(
-        publishedPostFilter(),
-        sql`to_tsvector('english', coalesce(${posts.title}, '') || ' ' || coalesce(${posts.excerpt}, '') || ' ' || coalesce(${posts.contentMarkdown}, '')) @@ plainto_tsquery('english', ${trimmed})`
-      )
-    )
+    .where(searchPredicate(trimmed))
     .orderBy(desc(posts.publishedAt))
     .limit(options.limit ?? 12)
     .offset(options.offset ?? 0);
@@ -165,6 +167,44 @@ export async function listPublishedPostBundlesByTagSlug(
 
   const bundles = await Promise.all(rows.map((row) => hydratePostBundle(row.post)));
   return { tag, posts: bundles };
+}
+
+type PublicPageOptions = { page: number; pageSize: number };
+
+async function paginatePublicPosts(
+  where: SQL,
+  order: SQL[],
+  options: PublicPageOptions,
+): Promise<PaginatedResult<PublicPostBundle>> {
+  const [count] = await db.select({ total: sql<number>`count(*)::int` }).from(posts).where(where);
+  const result = buildPaginatedResult<PublicPostBundle>([], { ...options, totalItems: count?.total ?? 0 });
+  if (result.totalItems === 0) return result;
+
+  const rows = await db.select().from(posts).where(where).orderBy(...order)
+    .limit(result.pageSize).offset((result.page - 1) * result.pageSize);
+  return { ...result, items: await Promise.all(rows.map(hydratePostBundle)) };
+}
+
+export function searchPublicPostsPage(query: string, options: PublicPageOptions) {
+  const trimmed = query.trim();
+  if (!trimmed) return Promise.resolve(buildPaginatedResult<PublicPostBundle>([], { ...options, totalItems: 0 }));
+  return paginatePublicPosts(searchPredicate(trimmed), [desc(posts.publishedAt), asc(posts.id)], options);
+}
+
+export async function getPublicCategoryPage(slug: string, options: PublicPageOptions) {
+  const [category] = await db.select().from(categories).where(eq(categories.slug, slug)).limit(1);
+  if (!category) return null;
+  const where = and(eq(posts.categoryId, category.id), publishedPostFilter())!;
+  return { category, result: await paginatePublicPosts(where, getPublicPostOrderBy(), options) };
+}
+
+export async function getPublicTagPage(slug: string, options: PublicPageOptions) {
+  const [tag] = await db.select().from(tags).where(eq(tags.slug, slug)).limit(1);
+  if (!tag) return null;
+  const tagMatch = db.select({ tagId: postTags.tagId }).from(postTags)
+    .where(and(eq(postTags.postId, posts.id), eq(postTags.tagId, tag.id)));
+  const where = and(publishedPostFilter(), exists(tagMatch))!;
+  return { tag, result: await paginatePublicPosts(where, getPublicPostOrderBy(), options) };
 }
 
 export async function listPublicTags(): Promise<PopularTag[]> {
