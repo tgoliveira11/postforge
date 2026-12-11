@@ -163,7 +163,7 @@ robots file also advises crawlers to skip authentication and account APIs.
 
 | URL | Implementation | Notes |
 |-----|----------------|-------|
-| `/rss.xml` | `src/app/rss.xml/route.ts` | Published posts; shared public order |
+| `/rss.xml` | `src/app/rss.xml/route.ts` | Published posts, configured language and feed self link; shared public order |
 | `/sitemap.xml` | `src/app/sitemap.ts` | Published URLs |
 | `/robots.txt` | `src/app/robots.txt/route.ts` | Disallows `/admin`, `/api/admin` |
 | `/llms.txt` | `src/app/llms.txt/route.ts` | Concise AI-readable map for LLM/browser-agent consumers |

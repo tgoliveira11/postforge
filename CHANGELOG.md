@@ -13,6 +13,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ### Fixed
 
+- Emit the configured RSS language and feed identity, and omit invalid dates and XML characters.
+
 - Update audited dependencies and run the Secure Auth request guard through the Next.js Node proxy.
 - Default to PostgreSQL rate limits and secure cookies when Secure Auth runs in production.
 - Normalize the public origin and archive canonicals, preserve trustworthy sitemap dates, and fall back to the article cover for social previews.
