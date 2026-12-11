@@ -90,13 +90,13 @@ describe("rss builder", () => {
     expect(xml).toContain("<pubDate>Sat, 20 Jun 2026 12:00:00 GMT</pubDate>");
   });
 
-  it("leaves pubDate empty when publishedAt is missing", () => {
+  it("omits pubDate when publishedAt is missing", () => {
     const bundle = makeBundle("draft-like", "Draft Like");
     bundle.post.publishedAt = null;
 
     const xml = buildRssXml(config, [bundle]);
 
-    expect(xml).toContain("<pubDate></pubDate>");
+    expect(xml).not.toContain("<pubDate>");
   });
 
   it("includes category and tag names as RSS categories", () => {
@@ -121,4 +121,18 @@ describe("rss builder", () => {
     expect(xml).toContain("<category>Release</category>");
     expect(xml).toContain("<category>News &amp; Updates</category>");
   });
+});
+
+it("identifies the localized feed and keeps XML valid for imported text", () => {
+  const live = makeBundle("public-post", "Public\u0001 & useful 😀");
+  live.post.publishedAt = new Date(NaN);
+  const draft = makeBundle("private-draft", "Private draft");
+  draft.post.status = "draft";
+  const xml = buildRssXml({ ...config, language: "pt-BR" }, [live, draft]);
+
+  expect(xml).toContain('<atom:link href="https://example.com/rss.xml" rel="self"');
+  expect(xml).toContain("<language>pt-BR</language>");
+  expect(xml).toContain("Public &amp; useful 😀");
+  expect(xml).not.toMatch(/private-draft|Invalid Date|\u0001/);
+  expect(xml).not.toContain("<pubDate>");
 });
