@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Added
+
+- Optional request-scoped Vercel OIDC authentication for an existing public Blob store.
+
 ## [0.1.3] - 2026-12-11
 
 ### Added

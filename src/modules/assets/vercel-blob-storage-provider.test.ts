@@ -72,6 +72,23 @@ describe("VercelBlobStorageProvider", () => {
     });
   });
 
+  it("passes the configured OIDC store to upload and delete without a static token", async () => {
+    const storageKey = "posts/post-1/photo.png";
+    putMock.mockResolvedValue({ pathname: storageKey, url: "https://example.com/photo.png" });
+    const provider = new VercelBlobStorageProvider({ storeId: "store_demo" });
+    await provider.upload({ storageKey, buffer: Buffer.from("image"), mimeType: "image/png" });
+    await provider.delete(storageKey);
+
+    expect(putMock).toHaveBeenCalledWith(storageKey, expect.any(Buffer), {
+      access: "public",
+      addRandomSuffix: false,
+      contentType: "image/png",
+      storeId: "store_demo",
+    });
+    expect(delMock).toHaveBeenCalledWith(storageKey, { storeId: "store_demo" });
+    expect(() => new VercelBlobStorageProvider({ storeId: "" })).toThrow(/BLOB_STORE_ID/);
+  });
+
   it("does not derive public URLs from storage keys", () => {
     const provider = new VercelBlobStorageProvider("test-token");
     expect(() => provider.getPublicUrl("posts/post-1/photo.png")).toThrow(/upload time/);
