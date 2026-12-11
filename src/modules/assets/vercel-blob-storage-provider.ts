@@ -5,9 +5,16 @@ import type { StorageProvider, StorageUploadInput, StorageUploadResult } from ".
 export class VercelBlobStorageProvider implements StorageProvider {
   readonly name = "vercel-blob";
 
-  constructor(private readonly token: string) {
-    if (!token.trim()) {
-      throw new Error("BLOB_READ_WRITE_TOKEN is required when UPLOAD_PROVIDER=vercel-blob");
+  private readonly credentials: { token: string } | { storeId: string };
+
+  constructor(credentials: string | { storeId: string }) {
+    if (typeof credentials === "string" && credentials.trim()) {
+      this.credentials = { token: credentials.trim() };
+    } else if (typeof credentials !== "string" && credentials.storeId.trim()) {
+      // Resolve the OIDC token in the Blob SDK at request time.
+      this.credentials = { storeId: credentials.storeId.trim() };
+    } else {
+      throw new Error("BLOB_READ_WRITE_TOKEN or BLOB_STORE_ID with Vercel OIDC is required for vercel-blob");
     }
   }
 
@@ -17,7 +24,7 @@ export class VercelBlobStorageProvider implements StorageProvider {
     const blob = await put(input.storageKey, input.buffer, {
       access: "public",
       contentType: input.mimeType,
-      token: this.token,
+      ...this.credentials,
       addRandomSuffix: false,
     });
 
@@ -29,7 +36,7 @@ export class VercelBlobStorageProvider implements StorageProvider {
 
   async delete(storageKey: string): Promise<void> {
     assertSafeStorageKey(storageKey);
-    await del(storageKey, { token: this.token });
+    await del(storageKey, this.credentials);
   }
 
   getPublicUrl(): string {

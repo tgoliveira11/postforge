@@ -1,5 +1,6 @@
 import {
   readBlobReadWriteToken,
+  readBlobStoreId,
   readUploadProvider,
   type UploadProviderName,
 } from "@/lib/env";
@@ -27,9 +28,10 @@ export function createStorageProvider(providerName?: UploadProviderName): Storag
   }
 
   const token = readBlobReadWriteToken();
-  if (!token) {
-    throw new Error("BLOB_READ_WRITE_TOKEN is required when UPLOAD_PROVIDER=vercel-blob");
-  }
+  if (token) return new VercelBlobStorageProvider(token);
 
-  return new VercelBlobStorageProvider(token);
+  const storeId = readBlobStoreId();
+  if (storeId) return new VercelBlobStorageProvider({ storeId });
+
+  throw new Error("BLOB_READ_WRITE_TOKEN or BLOB_STORE_ID with Vercel OIDC is required for vercel-blob");
 }

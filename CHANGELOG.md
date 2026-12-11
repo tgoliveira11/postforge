@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Added
+
+- Optional request-scoped Vercel OIDC authentication for an existing public Blob store.
+
 ### Changed
 
 - Normalize repeated public pagination parameters and keep query filters in page links.
