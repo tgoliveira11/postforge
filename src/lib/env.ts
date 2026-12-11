@@ -83,6 +83,10 @@ export function readBlobReadWriteToken(): string | undefined {
   return readEnv("BLOB_READ_WRITE_TOKEN");
 }
 
+export function readBlobStoreId(): string | undefined {
+  return readEnv("BLOB_STORE_ID");
+}
+
 const DEFAULT_PUBLIC_POSTS_PAGE_SIZE = 5;
 const MAX_PUBLIC_POSTS_PAGE_SIZE = 50;
 

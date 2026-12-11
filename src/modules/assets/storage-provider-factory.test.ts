@@ -38,7 +38,14 @@ describe("storage provider factory", () => {
     expect(provider.name).toBe("vercel-blob");
   });
 
-  it("requires BLOB_READ_WRITE_TOKEN only for vercel-blob", () => {
+  it("accepts a Blob store ID for request-scoped OIDC", () => {
+    delete process.env.BLOB_READ_WRITE_TOKEN;
+    process.env.BLOB_STORE_ID = "store_demo";
+    expect(createStorageProvider("vercel-blob")).toBeInstanceOf(VercelBlobStorageProvider);
+  });
+
+  it("requires credentials only for vercel-blob", () => {
+    delete process.env.BLOB_STORE_ID;
     delete process.env.BLOB_READ_WRITE_TOKEN;
     expect(() => createStorageProvider("vercel-blob")).toThrow(/BLOB_READ_WRITE_TOKEN/);
     expect(() => createStorageProvider("local")).not.toThrow();
