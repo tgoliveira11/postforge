@@ -8,6 +8,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ### Security
 
+- Adopt the patched Secure Auth npm package and add its required database structures.
+
 - Keep database diagnostics out of the public Secure Auth package health response.
 
 ## [0.1.6] - 2026-12-11

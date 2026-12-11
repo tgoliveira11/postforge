@@ -57,6 +57,13 @@
       "when": 1797020887738,
       "tag": "0007_outpost_email",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797028259607,
+      "tag": "0008_secure_auth_upgrade",
+      "breakpoints": true
     }
   ]
 }

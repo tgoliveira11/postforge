@@ -114,6 +114,13 @@ npm run build
 
 Follow secure-auth release notes for breaking changes.
 
+PostForge's upgrade from Secure Auth 0.5.x to 0.13.x includes the app's
+`0008_secure_auth_upgrade` migration. Apply it to the target database before
+starting the upgraded app. The migration adds a passkey counter revision and
+creates the package's new tables. Existing bcrypt password hashes remain valid
+and upgrade to Argon2id after successful password login.
+
+
 ---
 
 ## Adopting Vercel Blob storage (upstream feature)
