@@ -44,6 +44,7 @@ jobs:
           --health-retries 5
     env:
       DATABASE_URL: postgres://postforge:postforge@localhost:5432/postforge
+      TEST_OUTPOST_DATABASE: "1"
       NEXTAUTH_URL: http://localhost:3000
       APP_BASE_URL: http://localhost:3000
       NEXTAUTH_SECRET: ci-test-secret-at-least-32-characters-long
