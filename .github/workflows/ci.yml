@@ -45,8 +45,9 @@ jobs:
     env:
       DATABASE_URL: postgres://postforge:postforge@localhost:5432/postforge
       TEST_OUTPOST_DATABASE: "1"
-      NEXTAUTH_URL: http://localhost:3000
-      APP_BASE_URL: http://localhost:3000
+      PUBLIC_POSTS_PAGE_SIZE: "2"
+      NEXTAUTH_URL: http://127.0.0.1:3011
+      APP_BASE_URL: http://127.0.0.1:3011
       NEXTAUTH_SECRET: ci-test-secret-at-least-32-characters-long
       TWO_FACTOR_SECRET_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     steps:
@@ -63,5 +64,25 @@ jobs:
       - name: Apply database migrations
         run: npm run db:migrate
 
+      - name: Seed public smoke fixtures
+        run: |
+          docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U postforge -d postforge \
+            < scripts/fixtures/public-http-smoke.sql
+
       - name: Validate
         run: npm run validate
+
+      - name: Smoke test public routes on loopback
+        run: |
+          ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3011 > "$RUNNER_TEMP/postforge-smoke.log" 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true; cat "$RUNNER_TEMP/postforge-smoke.log"' EXIT
+          for _ in {1..30}; do
+            if curl --silent --fail --max-time 2 "$APP_BASE_URL/" > /dev/null; then
+              npm run smoke:public -- "$APP_BASE_URL" --seeded
+              exit
+            fi
+            kill -0 "$app_pid" || exit 1
+            sleep 1
+          done
+          exit 1

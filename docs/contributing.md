@@ -107,3 +107,22 @@ Releases are **manual only**. See **[docs/releasing.md](releasing.md)**.
 | [repo-settings.md](repo-settings.md) | GitHub branch protection |
 | [CURRENT_PRODUCT_SURFACE.md](CURRENT_PRODUCT_SURFACE.md) | Live inventory of routes and integrations |
 | [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md) | Env reference |
+
+
+## Public HTTP smoke test
+
+CI migrates and seeds a disposable PostgreSQL service, builds PostForge,
+and checks the production build on HTTP loopback. The smoke test checks
+public metadata, search indexing policy, discovery routes, seeded article
+and taxonomy pages, pagination, the legacy redirect, draft visibility,
+and the anonymous admin redirect. Fixtures disable Google Analytics.
+
+For a local run, configure `DATABASE_URL` for a disposable database,
+set `APP_BASE_URL` and `NEXTAUTH_URL` to `http://127.0.0.1:3011`, and
+set `PUBLIC_POSTS_PAGE_SIZE=2`. Run the migrations, load
+`scripts/fixtures/public-http-smoke.sql` with `psql -v ON_ERROR_STOP=1`,
+and run `npm run build`. Start the server with
+`npm run start -- --hostname 127.0.0.1 --port 3011`, then run
+`npm run smoke:public -- http://127.0.0.1:3011 --seeded`. Omit
+`--seeded` for baseline assertions without the sample records.
+The command only accepts loopback HTTP origins and follows no redirects.
