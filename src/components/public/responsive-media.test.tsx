@@ -42,9 +42,19 @@ describe("responsive public images", () => {
   it("defers compact grids and all but the first stacked cover", () => {
     const posts = [bundle, { ...bundle, post: { ...bundle.post, id: "post-2" } }];
     const stack = load(renderToStaticMarkup(<PostList posts={posts} />));
-    expect(stack("img").first().attr("loading")).toBe("eager");
+    const hint = stack('link[rel="preload"][as="image"]');
+    expect(hint).toHaveLength(1);
+    expect(hint.attr("href")).toBeUndefined();
+    expect(hint.attr("media")).toBe("(max-width: 60rem), (min-width: 72rem)");
+    expect(hint.attr("imagesrcset")).toBe(stack("source").first().attr("srcset"));
+    expect(hint.attr("imagesizes")).toBe(stack("source").first().attr("sizes"));
+    expect(hint.attr("fetchpriority")).toBe("high");
+    expect(stack("img").first().attr("loading")).toBe("lazy");
+    expect(stack("img").first().attr("fetchpriority")).toBe("high");
+    expect(stack("img").last().attr("fetchpriority")).toBe("auto");
     expect(stack("img").last().attr("loading")).toBe("lazy");
     const grid = load(renderToStaticMarkup(<PostList posts={posts} layout="grid" variant="compact" />));
+    expect(grid('link[as="image"]')).toHaveLength(0);
     expect(grid('img[loading="lazy"]')).toHaveLength(2);
     expect(grid("source").attr("sizes")).toContain("25vw");
     const featured = load(renderToStaticMarkup(<FeaturedPostCard bundle={bundle} />));
