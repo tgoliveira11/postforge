@@ -3,7 +3,7 @@ import type { BlogConfig } from "@/modules/public/blog-config";
 import { POSTFORGE_REPO_URL } from "@/modules/public/postforge-meta";
 import { PUBLIC_CONTENT_MAX_WIDTH_CLASS } from "./public-layout-constants";
 
-export function SiteFooter({ config }: { config: BlogConfig }) {
+export function SiteFooter({ config, showRss = true }: { config: BlogConfig; showRss?: boolean }) {
   return (
     <footer className="mt-auto border-t border-[var(--border)] bg-[var(--card)]">
       <div
@@ -41,16 +41,18 @@ export function SiteFooter({ config }: { config: BlogConfig }) {
                   Search
                 </Link>
               </li>
-              <li>
-                <a
-                  href="/rss.xml"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[var(--primary)]"
-                >
-                  RSS
-                </a>
-              </li>
+              {showRss && (
+                <li>
+                  <a
+                    href="/rss.xml"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[var(--primary)]"
+                  >
+                    RSS
+                  </a>
+                </li>
+              )}
             </ul>
           </nav>
         </div>

@@ -148,7 +148,7 @@ See `.env.example` for:
 
 | Variable | Purpose | Default | Server-only | Notes |
 |----------|---------|---------|-------------|-------|
-| `POSTFORGE_THEME` | [Public layout and views](themes.md) | `default` | No (safe to document) | Registered name, case-sensitive. Blank or unknown names use `default`. |
+| `POSTFORGE_THEME` | [Public layout and views](themes.md) | `default` | No (safe to document) | Bundled names are `default` and `showcase` (case-sensitive). Blank or unknown names use `default`. |
 | `PUBLIC_SITE_THEME` | Force public site theme | unset | No (safe to document) | `light` or `dark` hides the public theme toggle; empty = visitor choice |
 
 Examples:

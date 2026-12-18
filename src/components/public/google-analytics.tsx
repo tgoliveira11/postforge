@@ -56,9 +56,11 @@ function ensureGoogleAnalytics(measurementId: string): void {
   window.dataLayer = window.dataLayer || [];
   window.gtag =
     window.gtag ||
-    ((...args: GtagArguments) => {
-      window.dataLayer?.push(args);
-    });
+    function gtag() {
+      // The Google tag queue consumes Arguments objects even before gtag.js loads.
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer?.push(arguments);
+    };
   window.__postforgeGoogleAnalyticsInitialized =
     window.__postforgeGoogleAnalyticsInitialized || {};
 
@@ -167,6 +169,17 @@ function GoogleAnalyticsReadingProgress({ measurementId }: { measurementId: stri
   }, [measurementId, pathname]);
 
   return null;
+}
+
+export function trackPublicInteraction(measurementId: string, name: string, component?: string) {
+  const context = getPageContext(window.location.pathname);
+  if (context.page_path === "/404") return;
+  ensureGoogleAnalytics(measurementId);
+  window.gtag?.("event", name, {
+    ...context,
+    ...(component ? { component } : {}),
+    send_to: measurementId,
+  });
 }
 
 function GoogleAnalyticsArticleClicks({ measurementId }: { measurementId: string }) {

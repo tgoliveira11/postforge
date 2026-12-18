@@ -1,4 +1,4 @@
-const INDEX_PATHS = new Set(["/", "/blog", "/categories", "/tags", "/search"]);
+const INDEX_PATHS = new Set(["/", "/blog", "/categories", "/tags", "/search", "/mcp/postforge-publisher"]);
 const DETAIL_PATH = /^\/(blog|categories|tags)\/[a-z0-9-]{1,200}$/;
 
 export function buildPublicAnalyticsContext(pathname: string, origin: string, referrer?: string) {

@@ -7,7 +7,7 @@ type Data<T extends (...args: never[]) => unknown> = Awaited<ReturnType<T>>;
 type Site = { config: BlogConfig };
 
 export type ThemeProps = {
-  Layout: Site & { children: ReactNode };
+  Layout: Site & { children: ReactNode; home?: boolean };
   Home: Data<typeof posts.getHomePagePosts> & {
     topics: Data<typeof posts.getHomePageTopics> | null;
   };

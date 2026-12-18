@@ -18,7 +18,7 @@ export default async function HomePage() {
   const { Layout, Home } = getPublicTheme();
 
   return (
-    <Layout config={config}>
+    <Layout config={config} home>
       <Home config={config} featuredPost={featuredPost} recent={recent} topics={topics} />
     </Layout>
   );
