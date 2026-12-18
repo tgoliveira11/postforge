@@ -27,8 +27,8 @@ function worker() {
   });
   return {
     fetch, valid, advance: (ms: number) => { now += ms; },
-    hint(path = cover, from = index) {
-      listeners.message({ source: { type: "window", url: from }, data: { cover: path } });
+    hint(path = cover, from = index, sender = origin) {
+      listeners.message({ origin: sender, source: { type: "window", url: from }, data: { cover: path } });
     },
     visit(client = "a", target = index, cache = "default") {
       listeners.fetch({ request: { method: "GET", mode: "navigate", url: target, cache },
@@ -59,6 +59,15 @@ describe("blog cover navigation preload", () => {
     w.visit("b");
     expect(w.fetch).toHaveBeenCalledTimes(2);
     await expect(w.image("b")).resolves.toBe(w.valid);
+  });
+
+  it("requires the sender origin even when the window URL matches", () => {
+    const w = worker();
+    for (const sender of ["https://other.test", "null", ""]) {
+      w.hint(cover, index, sender);
+      w.visit();
+    }
+    expect(w.fetch).not.toHaveBeenCalled();
   });
 
   it("rejects unrelated senders, paths, query strings and stale predictions", () => {
