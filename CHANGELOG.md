@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Added
+
+- Public pages now use a typed theme registry. The existing design remains the default. Sites can register a [custom theme](docs/themes.md) and select it with the optional `POSTFORGE_THEME` setting.
+
 ## [0.3.4] - 2026-12-18
 
 ### Fixed

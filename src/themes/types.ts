@@ -1,0 +1,36 @@
+import type { ComponentType, ReactNode } from "react";
+import type { BlogConfig } from "@/modules/public/blog-config";
+import type * as posts from "@/modules/public/public-posts.service";
+
+type Data<T extends (...args: never[]) => unknown> = Awaited<ReturnType<T>>;
+
+type Site = { config: BlogConfig };
+
+export type ThemeProps = {
+  Layout: Site & { children: ReactNode };
+  Home: Data<typeof posts.getHomePagePosts> & {
+    topics: Data<typeof posts.getHomePageTopics> | null;
+  };
+  Blog: Data<typeof posts.getBlogListingPage>;
+  Article: Site & {
+    bundle: posts.PublicPostBundle;
+    html: string;
+    neighbors: Data<typeof posts.getPublishedNeighbors>;
+    related: Data<typeof posts.listRelatedPublishedPostBundles>;
+  };
+  Search: Site & {
+    query: string;
+    results: Data<typeof posts.searchPublicPostsPage> | null;
+    recentPosts: Data<typeof posts.listPublishedPostBundles>;
+  };
+  Categories: Site & { categories: Data<typeof posts.listPublicCategories> };
+  Category: Site & { basePath: string; result: NonNullable<Data<typeof posts.getPublicCategoryPage>> };
+  Tags: Site & { tags: Data<typeof posts.listPublicTags> };
+  Tag: Site & { basePath: string; result: NonNullable<Data<typeof posts.getPublicTagPage>> };
+  Guide: Site & { title: string; guide: { html: string; sections: string[] } };
+  NotFound: Site;
+};
+
+export type PublicTheme = {
+  [K in keyof ThemeProps]: ComponentType<ThemeProps[K]>;
+};
