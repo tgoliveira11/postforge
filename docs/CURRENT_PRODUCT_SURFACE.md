@@ -17,6 +17,8 @@
 
 ## 1. Public app routes (Shipped)
 
+[Public themes](themes.md) control the layout and page views. The bundled `default` theme preserves the original design. Color mode remains independent.
+
 Route group `(public)` does not affect URLs. The public header shows direct links on wide screens and a keyboard-accessible menu on narrow screens.
 
 | Route | Purpose |
