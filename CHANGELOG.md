@@ -6,6 +6,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Added
+
+- Add PostForge Publisher MCP with Markdown authoring, private image uploads, taxonomy, revision history, admin review, scheduling and a public tool reference.
+
+### Security
+
+- Require scoped Secure Auth machine keys and default to human approval. Apply migrations 0009 through 0011 before enabling the endpoint.
+
+
 ### Changed
 
 - Update Secure Auth to the official npm release 0.13.2.

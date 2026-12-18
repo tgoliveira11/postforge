@@ -32,6 +32,11 @@ export function SiteFooter({ config }: { config: BlogConfig }) {
                 </Link>
               </li>
               <li>
+                <Link href="/mcp/postforge-publisher" className="hover:text-[var(--primary)]">
+                  PostForge Publisher MCP
+                </Link>
+              </li>
+              <li>
                 <Link href="/search" className="hover:text-[var(--primary)]">
                   Search
                 </Link>

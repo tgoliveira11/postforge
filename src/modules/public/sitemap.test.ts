@@ -23,6 +23,7 @@ describe("sitemap and robots helpers", () => {
 
     const urls = entries.map((entry) => entry.url);
     expect(urls).toContain("https://example.com/");
+    expect(urls).toContain("https://example.com/mcp/postforge-publisher");
     expect(urls).toContain("https://example.com/blog");
     expect(urls).toContain("https://example.com/blog/published-only");
     expect(urls).toContain("https://example.com/tags/news");

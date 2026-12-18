@@ -17,8 +17,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Require feature/fix/docs/chore prefix
+        env:
+          BRANCH: ${{ github.head_ref }}
         run: |
-          BRANCH="${{ github.head_ref }}"
           if [[ ! "$BRANCH" =~ ^(feature|fix|docs|chore)/ ]]; then
             echo "::error::Branch '$BRANCH' must start with feature/, fix/, docs/, or chore/"
             exit 1
@@ -68,6 +69,14 @@ jobs:
         run: |
           docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U postforge -d postforge \
             < scripts/fixtures/public-http-smoke.sql
+
+      - name: Prepare isolated article MCP database
+        env:
+          DATABASE_URL: postgres://postforge:postforge@127.0.0.1:5432/article_mcp_test
+        run: |
+          docker exec "${{ job.services.postgres.id }}" createdb -U postforge article_mcp_test
+          npm run db:migrate
+          echo "ARTICLE_MCP_TEST_DATABASE_URL=$DATABASE_URL" >> "$GITHUB_ENV"
 
       - name: Validate
         run: npm run validate

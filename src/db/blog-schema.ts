@@ -1,3 +1,5 @@
+export * from "@/modules/article-mcp/schema";
+import { articleImageParts, articleMcpReviews } from "@/modules/article-mcp/schema";
 export * from "@/modules/categories/categories.schema";
 export * from "@/modules/tags/tags.schema";
 export * from "@/modules/posts/posts.schema";
@@ -15,6 +17,8 @@ import { blogSettings } from "@/modules/settings/blog-settings.schema";
 import { tags } from "@/modules/tags/tags.schema";
 
 export const blogSchema = {
+  articleImageParts,
+  articleMcpReviews,
   categories,
   tags,
   posts,

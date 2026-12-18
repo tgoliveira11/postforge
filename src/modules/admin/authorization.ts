@@ -13,11 +13,23 @@ type AdminUser = {
   email: string | null;
 };
 
+// Secure Auth can provide a user ID while a second factor or email challenge is pending.
+// Match its session callback defaults for sessions that predate the optional flags.
+function hasPendingVerification(session: object): boolean {
+  const flags = session as {
+    twoFactorVerified?: boolean;
+    twoFactorPending?: boolean;
+    emailVerificationRequired?: boolean;
+  };
+  return flags.twoFactorVerified === false || flags.twoFactorPending === true ||
+    flags.emailVerificationRequired === true;
+}
+
 async function getAuthenticatedAdminUser(): Promise<AdminUser | null> {
   const services = await secureAuth.getServices();
   const session = await getServerSession(services.getAuthOptions());
 
-  if (!session?.user) {
+  if (!session?.user || hasPendingVerification(session)) {
     return null;
   }
 
@@ -40,6 +52,7 @@ export async function requireAdminSession() {
   if (!session?.user) {
     redirect("/login?callbackUrl=/admin");
   }
+  if (hasPendingVerification(session)) forbidden();
 
   const user = session.user as { id?: string; email?: string | null };
 

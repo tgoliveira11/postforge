@@ -21,6 +21,12 @@ describe("action error constants", () => {
 });
 
 describe("mapActionError", () => {
+  it("guides editors to the review queue without exposing database details", () => {
+    const error = new Error("Query with confidential draft content", { cause: { code: "PF001" } });
+    expect(mapActionError(error)).toContain("Article MCP");
+    expect(mapActionError(error)).not.toContain("confidential");
+  });
+
   it("returns the first Zod issue message", () => {
     const error = new ZodError([
       { code: "custom", message: "Title is required", path: ["title"] },

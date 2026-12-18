@@ -228,7 +228,7 @@ function validatePost(
   if (isPublished) {
     if (!post.publishedAt) {
       addIssue(issues, "error", "Published post is missing publishedAt.", label);
-    } else if (post.publishedAt > now) {
+    } else if (post.publishedAt > now && post.scheduledAt?.getTime() !== post.publishedAt.getTime()) {
       addIssue(issues, "error", "Published post has a future publishedAt date.", label);
     }
 
