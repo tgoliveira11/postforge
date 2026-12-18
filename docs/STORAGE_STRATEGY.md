@@ -221,3 +221,7 @@ Not implemented yet. Vercel Blob is the production default for Vercel deployment
 - [DEPLOYMENT.md](DEPLOYMENT.md)
 - [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md)
 - [FAQ.md](FAQ.md)
+
+## Responsive article images
+
+REQUIRE_OPTIMIZED_IMAGES, RESPONSIVE_MEDIA_ENABLED and READER_CACHE_ENABLED default to true. See [automatic optimization, publication checks, public delivery and rollback](image-delivery.md) and [transfer reporting](media-report.md).

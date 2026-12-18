@@ -1,7 +1,9 @@
+import { invalidateReaderCache } from "@/modules/public/reader-cache";
 import { revalidatePath } from "next/cache";
 import { publicPostPath } from "@/modules/posts/slug";
 
 export function revalidatePublicPaths(slug?: string) {
+  invalidateReaderCache();
   revalidatePath("/");
   revalidatePath("/blog");
   revalidatePath("/tags");

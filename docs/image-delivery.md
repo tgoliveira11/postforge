@@ -1,0 +1,26 @@
+# Article images
+
+Upload a still JPEG, PNG, WebP or GIF in the editor or via the article MCP. Use the returned relative Markdown reference on that same post. Set a separate social image when needed. Managed social previews use a separate JPEG up to 1200 pixels wide. Feeds retain the original URL. The original, private storage location and historical Markdown remain unchanged.
+
+The server generates three private WebP files on upload with Sharp at quality 80, preserving proportions and orientation. Widths are capped at 480, 768 and 1200 pixels without enlarging smaller sources. Each key includes the encoder version, asset identity, source digest when available and width. Separate asset identities keep deletion independent. Upload and publication add storage operations and CPU time. Test text-heavy diagrams at mobile size and use an original link for close inspection.
+
+## Publication policy
+
+REQUIRE_OPTIMIZED_IMAGES defaults to true. Before publishing, scheduling, submitting an MCP request or approving it, the server checks the cover, social image and rendered inline references. It checks original integrity and decodes every size, rebuilding missing files. Drafts can be saved while repairs are needed. Live and scheduled edits validate newly referenced images. Re-upload external, cross-post, static or legacy images to this post before republishing. Replace animated, corrupt or oversized files with a supported still image within the upload limit, 16 MiB and 16 megapixels. No external images are downloaded by the optimizer.
+
+Only the literal value false disables the publication check. It leaves automatic generation and MCP approval settings intact. Change server variables in the intended environment and redeploy. Test with a draft before enabling a new storage provider. Use private Blob or local storage outside the public tree with the default /api/assets base.
+
+## Delivery and rollback
+
+Public pictures use /api/media/v1/{width}/posts/{postId}/{filename}. Every request checks the current published timestamp and active reference before returning bytes or a conditional 304. Private browser revalidation and bounded per-instance memory reuse avoid shared CDN copies. Unsupported historical images fall back to original bytes without caching. Set RESPONSIVE_MEDIA_ENABLED=false to restore original delivery. READER_CACHE_ENABLED=false disables the 30-second per-instance related metadata cache. Public content and visibility still come from live queries. Authenticated pages, admin, MCP and original asset routes receive no new shared caching.
+
+## Backfill
+
+Run from a trusted workstation with a known HTTPS origin. Review discovery before adding --apply. Each batch reads the home page and public article pages listed in the sitemap, starting at the zero-based offset. Run on a stable sitemap and repeat a batch after errors. Each apply fetches three WebP sizes and one JPEG serially for each distinct managed image. Existing stored files are reused. Missing files are generated on demand. A generated response alone does not guarantee persistence. Check for stored responses on a cold instance and review storage permissions if generation repeats.
+
+```sh
+npx tsx scripts/warm-media.ts --origin https://example.org --offset 0 --limit 100
+npx tsx scripts/warm-media.ts --origin https://example.org --offset 0 --limit 100 --apply
+```
+
+Verify X-Media-Cache, ETag and Server-Timing on a published image. Repeat with If-None-Match, then remove the reference in staging and expect 404 with the same validator. Run the integration suite with ARTICLE_MCP_TEST_DATABASE_URL pointing to a migrated disposable loopback database ending in _test. Compare five cold and repeat mobile loads per route. Review [transfer and billing](media-report.md) after seven full days and mobile LCP and CLS after 28 days. Keep DNS and storage on Vercel pending evidence of significant additional savings.

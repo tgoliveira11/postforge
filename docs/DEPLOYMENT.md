@@ -262,3 +262,7 @@ Run locally against the same commit you deployed.
 ## PostForge Publisher MCP
 
 Keep machine access disabled until migrations 0009 through 0011, private image storage, TLS, proxy limits and administrator access are verified. The public reference ships independently of endpoint activation. See the [operator guide and tool reference](article-mcp.md).
+
+## Responsive article images
+
+REQUIRE_OPTIMIZED_IMAGES, RESPONSIVE_MEDIA_ENABLED and READER_CACHE_ENABLED default to true. See [automatic optimization, publication checks, public delivery and rollback](image-delivery.md) and [transfer reporting](media-report.md).

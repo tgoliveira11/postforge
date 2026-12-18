@@ -27,6 +27,7 @@ export default async function ArticleMcpPage({ searchParams }: Props) {
         <p>Article MCP is disabled. Enable ARTICLE_MCP_ENABLED and AUTH_API_KEYS_ENABLED to accept submissions.</p>
       ) : (
         <section className="space-y-3">
+          {decision === "images" && <p role="alert">Image optimization failed. Verify the attachments and private storage before approving again.</p>}
           {decision === "conflict" && <p role="alert">Decision not saved. Review the latest draft, schedule and permissions before trying again.</p>}
           <h2 className="text-lg font-semibold">Pending review</h2>
           <p className="text-sm text-[var(--muted)]">

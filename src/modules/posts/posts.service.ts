@@ -1,3 +1,4 @@
+import { requirePublicationImages } from "@/modules/assets/publication-images";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { assertAssetBelongsToPost } from "@/modules/assets/assets.service";
 import { renderMarkdownToHtml } from "@/modules/markdown/markdown-renderer";
@@ -143,7 +144,11 @@ export async function updateDraft(
     updates.readingTimeMinutes = rendered.readingTimeMinutes;
   }
 
-  const updated = await repo.updatePostById(id, updates);
+  if ((existing.status === "published" || existing.status === "scheduled") &&
+    (updates.contentMarkdown !== undefined || updates.coverAssetId !== undefined || updates.ogAssetId !== undefined)) {
+    await requirePublicationImages({ ...existing, ...updates }, undefined, updates.contentHtmlCache ?? undefined, existing);
+  }
+  const updated = await repo.updatePostById(id, updates, existing);
   if (!updated) {
     throw new NotFoundError("Post not found");
   }
@@ -267,6 +272,7 @@ export async function publishPost(
   }
 
   const rendered = await renderAndMeasure(existing.contentMarkdown);
+  await requirePublicationImages(existing, undefined, rendered.contentHtmlCache);
   const publishedAt = parsed.publishedAt ?? new Date();
 
   const updated = await repo.updatePostById(id, {
@@ -277,7 +283,7 @@ export async function publishPost(
     contentHtmlCache: rendered.contentHtmlCache,
     readingTimeMinutes: rendered.readingTimeMinutes,
     updatedBy: userId,
-  });
+  }, existing);
 
   if (!updated) {
     throw new NotFoundError("Post not found");
@@ -353,11 +359,12 @@ export async function schedulePost(
     throw new ValidationError(error instanceof Error ? error.message : "Invalid post");
   }
 
+  await requirePublicationImages(existing);
   const updated = await repo.updatePostById(id, {
     status: "scheduled",
     scheduledAt: parsed.scheduledAt,
     updatedBy: userId,
-  });
+  }, existing);
 
   if (!updated) {
     throw new NotFoundError("Post not found");

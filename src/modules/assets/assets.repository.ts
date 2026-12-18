@@ -1,4 +1,4 @@
-import { and, desc, eq, isNotNull, lte } from "drizzle-orm";
+import { and, desc, eq, isNotNull, lte, sql } from "drizzle-orm";
 import { posts } from "@/modules/posts/posts.schema";
 import { db } from "@/db/get-db";
 import { assets } from "./assets.schema";
@@ -64,6 +64,9 @@ export async function findAssetDeliveryRecord(storageKey: string, postId?: strin
   const [record, duplicate] = await db
     .select({
       asset: assets,
+      referenced: sql<boolean>`coalesce(${posts.coverAssetId} = ${assets.id}
+        or ${posts.ogAssetId} = ${assets.id}
+        or (length(${assets.publicUrl}) > 0 and strpos(${posts.contentHtmlCache}, 'src="' || ${assets.publicUrl} || '"') > 0), false)`,
       published: and(
         eq(posts.status, "published"),
         isNotNull(posts.publishedAt),

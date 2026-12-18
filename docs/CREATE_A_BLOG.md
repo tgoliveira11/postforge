@@ -7,7 +7,7 @@ Step-by-step guide to go from the GitHub template to a running blog.
 ## Prerequisites
 
 - GitHub account
-- Node.js 20+ and npm
+- Node.js 26.x LTS and npm
 - Docker (recommended for local PostgreSQL)
 - A code editor
 

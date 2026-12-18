@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createHash, randomUUID } from "node:crypto";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { assets } from "@/modules/assets/assets.schema";
+import { deleteVariants, ensureVariants, stillImage } from "@/modules/assets/derivatives";
 import { buildPostAssetStorageKey } from "@/modules/assets/storage-keys";
 import { getStorageProvider, buildImageMarkdown } from "@/modules/assets/assets.service";
 import { updateAssetMetadataSchema } from "@/modules/assets/assets.validation";
@@ -175,7 +176,7 @@ export function registerArticleTools(server: McpServer, actor: workflow.Actor) {
         base64.length * 0.75 >= readUploadMaxFileSizeBytes()) throw new ToolError("Invalid first image part.");
       return workflow.stageImage(actor, postId, version, filename, base64);
     }
-    const asset = await workflow.withArticleDraft(actor, postId, version, async (tx, snapshot) => {
+    const { asset, source } = await workflow.withArticleDraft(actor, postId, version, async (tx, snapshot) => {
       if (snapshot.assets.length >= 100) throw new ToolError("Image limit reached.");
       const prefix = uploadId ? await workflow.consumeImage(tx, actor, postId, version, filename, uploadId) : "";
       const {buffer, mimeType} = await cleanImage(filename, prefix + base64);
@@ -183,16 +184,17 @@ export function registerArticleTools(server: McpServer, actor: workflow.Actor) {
       const uploaded = await provider.upload({ storageKey: buildPostAssetStorageKey(postId, safeFilename), buffer, mimeType });
       try {
         const [row] = await tx.insert(assets).values({
-          postId, originalFilename: filename, safeFilename, ...uploaded, mimeType,
+          postId, originalFilename: filename, safeFilename, ...uploaded, mimeType, ...await stillImage(buffer),
           hash: createHash("sha256").update(buffer).digest("hex"), fileSizeBytes: buffer.length,
           createdBy: actor.userId, storageProvider: provider.name, altText, caption,
         }).returning();
-        return row;
+        return { asset: row, source: buffer };
       } catch (error) {
         await provider.delete(uploaded.storageKey);
         throw error;
       }
     });
+    await ensureVariants(provider, asset, source).catch(() => undefined);
     return {assetId: asset.id, markdown: buildImageMarkdown(asset), ...summary(await workflow.getArticle(actor, postId))};
   });
   tool(server, "articles_edit_image", "Edit alt text or caption on an attached image.", {
@@ -217,6 +219,7 @@ export function registerArticleTools(server: McpServer, actor: workflow.Actor) {
       return asset;
     });
     await provider.delete(removed.storageKey);
+    await deleteVariants(provider, removed).catch(() => undefined);
     return summary(await workflow.getArticle(actor, postId));
   });
 }

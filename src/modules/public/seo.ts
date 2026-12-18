@@ -1,3 +1,4 @@
+import { socialImage } from "./responsive-media";
 import type { Metadata } from "next";
 import { parsePublicHttpUrl } from "./site-origin";
 import type { BlogConfig } from "./blog-config";
@@ -138,13 +139,13 @@ export async function resolvePostSeoWithImages(input: PostSeoInput): Promise<Res
   if (ogAssetId) {
     const asset = await findAssetById(ogAssetId);
     if (asset?.publicUrl) {
-      ogImageUrl = absoluteUrl(baseUrl, asset.publicUrl);
+      ogImageUrl = absoluteUrl(baseUrl, socialImage(asset.publicUrl, input.bundle.post.id));
       ogImageAlt = asset.altText?.trim() || input.bundle.post.ogTitle?.trim() || input.bundle.post.title;
     }
   }
 
   if (!ogImageUrl && input.bundle.coverAsset?.publicUrl) {
-    ogImageUrl = absoluteUrl(baseUrl, input.bundle.coverAsset.publicUrl);
+    ogImageUrl = absoluteUrl(baseUrl, socialImage(input.bundle.coverAsset.publicUrl, input.bundle.post.id));
     ogImageAlt = input.bundle.coverAsset.altText?.trim() || input.bundle.post.title;
   }
 

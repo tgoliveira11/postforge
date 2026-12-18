@@ -1,5 +1,6 @@
 "use server";
 
+import { IMAGE_POLICY_ERROR } from "@/modules/assets/publication-images";
 import { headers } from "next/headers";
 import { redirect, forbidden } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -24,7 +25,8 @@ export async function decideArticle(form: FormData) {
     if (!current || current.version !== version) throw new Error();
     slug = current.post.slug;
     await reviewArticle(user.id, id, version, decision);
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message === IMAGE_POLICY_ERROR) redirect("/admin/article-mcp?decision=images");
     redirect("/admin/article-mcp?decision=conflict");
   }
   revalidatePath("/admin/article-mcp", "layout");

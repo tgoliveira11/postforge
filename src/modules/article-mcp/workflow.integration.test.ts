@@ -118,6 +118,9 @@ describe.skipIf(!testUrl)("article MCP workflow on disposable PostgreSQL", () =>
     }).returning());
     let current = await getArticle(actor, id);
     current = await updateArticle(actor, id, current.version, { coverAssetId: asset.id, ogAssetId: asset.id });
+    await expect(submitArticle(actor, id, current.version)).rejects.toThrow("Image optimization required");
+    // This fixture intentionally uses an unavailable legacy file to exercise stale-review checks.
+    vi.stubEnv("REQUIRE_OPTIMIZED_IMAGES", "false");
     for (const mutate of [
       () => db.update(assets).set({ caption: "changed" }).where(eq(assets.id, asset.id)),
       () => db.delete(postTags).where(eq(postTags.postId, id)),
@@ -132,6 +135,7 @@ describe.skipIf(!testUrl)("article MCP workflow on disposable PostgreSQL", () =>
       current = await getArticle(actor, id);
       expect(current.state).toBe("rejected");
     }
+    vi.stubEnv("REQUIRE_OPTIMIZED_IMAGES", undefined);
   });
 
   it("rechecks revocation, expiry, status, creator and scopes at write time", async () => {

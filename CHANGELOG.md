@@ -6,6 +6,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-18
+
+### Added
+
+- Generate private responsive WebP images for editor and MCP uploads. Verify and repair images before publication by default.
+- Revalidate public images with ETags after checking visibility. Add a resumable backfill, aggregate analytics and Vercel transfer reporting.
+
+### Changed
+
+- Reuse short-lived public presentation metadata and avoid redundant editor refreshes on autosave.
+- Standardize builds, project workflows and server runtimes on Node.js 26.x LTS.
+
+### Security
+
+- Keep theme configuration in data attributes outside executable code. Grant read-only repository access only to the CI validation job.
+
 ## [0.2.0] - 2026-12-18
 
 ### Added
@@ -125,7 +141,7 @@ Initial versioned baseline for the PostForge template repository.
 - Shared public post ordering across `/blog`, home recent posts, previous/next navigation, and RSS.
 - Manual GitHub Release versioning infrastructure (`VERSION`, `CHANGELOG.md`, release workflow).
 
-[Unreleased]: https://github.com/tgoliveira11/postforge/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/tgoliveira11/postforge/compare/v0.3.0...HEAD
 [0.1.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.0
 [0.1.1]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.1
 [0.1.2]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.2
@@ -135,3 +151,4 @@ Initial versioned baseline for the PostForge template repository.
 [0.1.6]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.6
 [0.1.7]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.7
 [0.2.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.2.0
+[0.3.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.3.0

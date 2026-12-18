@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import sharp from "sharp";
+import { variantKey, VARIANTS } from "./derivatives";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { LocalStorageProvider } from "@/modules/assets/local-storage-provider";
+
+const requireImages = vi.hoisted(() => vi.fn());
+vi.mock("@/modules/assets/publication-images", () => ({ requirePublicationImages: requireImages }));
 
 const postId = "00000000-0000-4000-8000-000000000001";
 const assetId = "00000000-0000-4000-8000-000000000002";
@@ -161,6 +166,9 @@ describe("assets service", () => {
     await deleteAssetMetadata(assetId);
 
     expect(mockProvider.delete).toHaveBeenCalledWith(sampleAsset.storageKey);
+    for (const width of VARIANTS) {
+      expect(mockProvider.delete).toHaveBeenCalledWith(variantKey(sampleAsset, width));
+    }
   });
 
   it("deleteAssetMetadata throws when asset is missing", async () => {
@@ -202,6 +210,15 @@ describe("assets service", () => {
     expect(asset).toEqual(sampleAsset);
   });
 
+  it("preserves the original when a derivative write fails", async () => {
+    const buffer = await sharp({ create: { width: 20, height: 10, channels: 3, background: "red" } }).png().toBuffer();
+    mockProvider.upload.mockResolvedValueOnce(sampleAsset).mockRejectedValueOnce(new Error("temporary outage"));
+    const asset = await uploadPostAsset({ postId, userId, buffer, originalFilename: "photo.png", mimeType: "image/png" });
+    expect(asset).toEqual(sampleAsset);
+    expect(mockProvider.upload).toHaveBeenCalledTimes(1 + VARIANTS.length);
+    expect(mockProvider.delete).not.toHaveBeenCalled();
+  });
+
   it("uploadPostAsset throws when post is missing", async () => {
     findPostByIdMock.mockResolvedValueOnce(undefined);
 
@@ -214,6 +231,28 @@ describe("assets service", () => {
         userId,
       })
     ).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it.each(["published", "scheduled"])("protects %s inline images before any removal", async status => {
+    findPostByIdMock.mockResolvedValue({
+      id: postId, status, coverAssetId: assetId, ogAssetId: assetId,
+      contentMarkdown: `![Diagram][diagram]\n\n[diagram]: ${sampleAsset.publicUrl}?w=480`,
+    });
+    await expect(deletePostAsset(assetId, userId)).rejects.toThrow("article body");
+    await expect(deleteAssetMetadata(assetId)).rejects.toThrow("article body");
+    expect(mockProvider.delete).not.toHaveBeenCalled();
+    expect(updatePostByIdMock).not.toHaveBeenCalled();
+    expect(deleteAssetByIdMock).not.toHaveBeenCalled();
+  });
+
+  it("allows removal after the inline image becomes a code example", async () => {
+    findPostByIdMock.mockResolvedValue({
+      id: postId, status: "published", coverAssetId: assetId,
+      contentMarkdown: "`![Diagram](" + sampleAsset.publicUrl + ")`",
+    });
+    await deletePostAsset(assetId, userId);
+    expect(mockProvider.delete).toHaveBeenCalledWith(sampleAsset.storageKey);
+    expect(deleteAssetByIdMock).toHaveBeenCalledWith(assetId);
   });
 
   it("deletePostAsset clears cover and og references", async () => {
@@ -232,12 +271,25 @@ describe("assets service", () => {
     expect(deleteAssetByIdMock).toHaveBeenCalledWith(assetId);
   });
 
+  it.each(["published", "scheduled"])("validates %s image changes against a post snapshot", async status => {
+    const post = { id: postId, status, ogAssetId: null, coverAssetId: null };
+    findPostByIdMock.mockResolvedValue(post);
+    requireImages.mockRejectedValueOnce(new Error("Image missing"));
+    await expect(setPostCoverAsset(postId, assetId, userId)).rejects.toThrow("Image missing");
+    expect(requireImages).toHaveBeenCalledWith({ ...post, coverAssetId: assetId }, undefined, undefined, post);
+    expect(updatePostByIdMock).not.toHaveBeenCalled();
+    await setPostOgAsset(postId, assetId, userId);
+    expect(requireImages).toHaveBeenCalledWith({ ...post, ogAssetId: assetId }, undefined, undefined, post);
+    expect(updatePostByIdMock).toHaveBeenCalledWith(postId, { ogAssetId: assetId, updatedBy: userId }, post);
+  });
+
   it("setPostCoverAsset validates ownership when assetId is set", async () => {
     await setPostCoverAsset(postId, assetId, userId);
 
     expect(updatePostByIdMock).toHaveBeenCalledWith(
       postId,
-      expect.objectContaining({ coverAssetId: assetId })
+      expect.objectContaining({ coverAssetId: assetId }),
+      expect.objectContaining({ id: postId })
     );
   });
 
@@ -252,7 +304,8 @@ describe("assets service", () => {
 
     expect(updatePostByIdMock).toHaveBeenCalledWith(
       postId,
-      expect.objectContaining({ ogAssetId: null })
+      expect.objectContaining({ ogAssetId: null }),
+      expect.objectContaining({ id: postId })
     );
   });
 
@@ -312,7 +365,8 @@ describe("assets service", () => {
 
     expect(updatePostByIdMock).toHaveBeenCalledWith(
       postId,
-      expect.objectContaining({ ogAssetId: assetId })
+      expect.objectContaining({ ogAssetId: assetId }),
+      expect.objectContaining({ id: postId })
     );
   });
 

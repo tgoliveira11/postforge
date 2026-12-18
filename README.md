@@ -59,7 +59,7 @@ Each is a separate Git repository — not a branch of PostForge.
 
 ## Local development
 
-**Prerequisites:** Node.js 20+, npm, Docker (for local PostgreSQL)
+**Prerequisites:** Node.js 26.x LTS, npm, Docker (for local PostgreSQL)
 
 ```bash
 git clone https://github.com/<you>/<your-blog-repo>.git
@@ -227,3 +227,5 @@ Work on `feature/`, `fix/`, `docs/`, or `chore/` branches; merge to `main` via P
 MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Thiago Oliveira.
 
 Public sites built with PostForge may show a subtle **“Powered by PostForge”** footer attribution linking to the [official repository](https://github.com/tgoliveira11/postforge). You may customize or remove it in your own blog repo if you prefer.
+
+See [article image optimization and publication requirements](docs/image-delivery.md).

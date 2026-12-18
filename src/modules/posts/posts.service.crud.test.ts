@@ -194,7 +194,7 @@ describe("posts service CRUD", () => {
 
       expect(updatePostByIdMock).toHaveBeenCalledWith(
         postId,
-        expect.objectContaining({ status: "published" })
+        expect.objectContaining({ status: "published" }), expect.objectContaining({ id: postId })
       );
       expect(insertPostRevisionMock).toHaveBeenCalledWith(
         expect.objectContaining({ postId, revisionType: "publish", createdBy: userId })
@@ -299,7 +299,7 @@ describe("posts service CRUD", () => {
 
       expect(updatePostByIdMock).toHaveBeenCalledWith(
         postId,
-        expect.objectContaining({ pinned: false, pinnedPriority: 0 })
+        expect.objectContaining({ pinned: false, pinnedPriority: 0 }), expect.objectContaining({ id: postId })
       );
     });
 

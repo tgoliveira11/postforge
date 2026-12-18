@@ -25,12 +25,19 @@ export async function insertPost(values: NewPost): Promise<Post> {
 
 export async function updatePostById(
   id: string,
-  values: Partial<NewPost>
+  values: Partial<NewPost>,
+  expected?: Post
 ): Promise<Post | undefined> {
   const [row] = await db
     .update(posts)
     .set({ ...values, updatedAt: new Date() })
-    .where(eq(posts.id, id))
+    // Never publish or edit a different media snapshot after asynchronous optimization.
+    .where(and(eq(posts.id, id), expected ? and(
+      eq(posts.status, expected.status),
+      eq(posts.contentMarkdown, expected.contentMarkdown),
+      sql`${posts.coverAssetId} is not distinct from ${expected.coverAssetId}`,
+      sql`${posts.ogAssetId} is not distinct from ${expected.ogAssetId}`,
+    ) : undefined))
     .returning();
   return row;
 }

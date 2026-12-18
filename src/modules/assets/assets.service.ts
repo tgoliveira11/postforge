@@ -16,6 +16,7 @@ import {
 } from "./assets.validation";
 import { buildPostAssetStorageKey } from "./storage-keys";
 import { createStorageProvider } from "./storage-provider-factory";
+import { deleteVariants, ensureVariants, stillImage } from "./derivatives";
 import type { StorageProvider } from "./storage-provider";
 
 export { buildImageMarkdown } from "./assets.utils";
@@ -80,7 +81,27 @@ export async function updateAssetMetadata(
   return updated;
 }
 
+async function checkInlineUsage(asset: Asset) {
+  const post = await postsRepo.findPostById(asset.postId);
+  if (post?.status === "published" || post?.status === "scheduled") {
+    const { renderMarkdownToHtml } = await import("@/modules/markdown/markdown-renderer");
+    const { load } = await import("cheerio");
+    const $ = load(await renderMarkdownToHtml(post.contentMarkdown), null, false);
+    const inUse = $("img").toArray().some(image => {
+      const src = $(image).attr("src");
+      return src && src.split(/[?#]/, 1)[0] === asset.publicUrl.split(/[?#]/, 1)[0];
+    });
+    if (inUse) throw new ValidationError("Remove this image from the article body before deleting it.");
+  }
+  return post;
+}
+
 export async function deleteAssetMetadata(id: string): Promise<void> {
+  await checkInlineUsage(await getAssetById(id));
+  await removeAsset(id);
+}
+
+async function removeAsset(id: string): Promise<void> {
   const asset = await repo.deleteAssetById(id);
   if (!asset) {
     throw new NotFoundError("Asset not found");
@@ -89,6 +110,7 @@ export async function deleteAssetMetadata(id: string): Promise<void> {
   const provider = getStorageProvider();
   if (provider.name === asset.storageProvider) {
     await provider.delete(asset.storageKey);
+    await deleteVariants(provider, asset).catch(() => undefined);
   }
 }
 
@@ -143,9 +165,10 @@ export async function uploadPostAsset(input: UploadPostAssetInput): Promise<Asse
 
   const hash = createHash("sha256").update(input.buffer).digest("hex");
 
-  return createAssetMetadata({
+  const asset = await createAssetMetadata({
     postId: input.postId,
     storageProvider: provider.name,
+    ...await stillImage(input.buffer).catch(() => null),
     storageKey: uploaded.storageKey,
     publicUrl: uploaded.publicUrl,
     originalFilename: input.originalFilename,
@@ -157,11 +180,13 @@ export async function uploadPostAsset(input: UploadPostAssetInput): Promise<Asse
     hash,
     createdBy: input.userId,
   });
+  await ensureVariants(provider, asset, input.buffer).catch(() => undefined);
+  return asset;
 }
 
 export async function deletePostAsset(assetId: string, userId: string): Promise<void> {
   const asset = await getAssetById(assetId);
-  const post = await postsRepo.findPostById(asset.postId);
+  const post = await checkInlineUsage(asset);
 
   if (post) {
     const updates: Partial<{ coverAssetId: null; ogAssetId: null; updatedBy: string }> = {
@@ -175,45 +200,35 @@ export async function deletePostAsset(assetId: string, userId: string): Promise<
     }
   }
 
-  await deleteAssetMetadata(assetId);
+  await removeAsset(assetId);
 }
 
-export async function setPostCoverAsset(
+async function setPostImage(
   postId: string,
   assetId: string | null,
-  userId: string
+  userId: string,
+  field: "coverAssetId" | "ogAssetId"
 ): Promise<void> {
-  if (assetId) {
-    await assertAssetBelongsToPost(assetId, postId);
+  if (assetId) await assertAssetBelongsToPost(assetId, postId);
+  const post = await postsRepo.findPostById(postId);
+  if (!post) throw new NotFoundError("Post not found");
+  if (post.status === "published" || post.status === "scheduled") {
+    const { requirePublicationImages } = await import("./publication-images");
+    await requirePublicationImages({ ...post, [field]: assetId }, undefined, undefined, post);
   }
-
   const updated = await postsRepo.updatePostById(postId, {
-    coverAssetId: assetId,
+    [field]: assetId,
     updatedBy: userId,
-  });
-
-  if (!updated) {
-    throw new NotFoundError("Post not found");
-  }
+  }, post);
+  if (!updated) throw new NotFoundError("Post not found or changed");
 }
 
-export async function setPostOgAsset(
-  postId: string,
-  assetId: string | null,
-  userId: string
-): Promise<void> {
-  if (assetId) {
-    await assertAssetBelongsToPost(assetId, postId);
-  }
+export function setPostCoverAsset(postId: string, assetId: string | null, userId: string) {
+  return setPostImage(postId, assetId, userId, "coverAssetId");
+}
 
-  const updated = await postsRepo.updatePostById(postId, {
-    ogAssetId: assetId,
-    updatedBy: userId,
-  });
-
-  if (!updated) {
-    throw new NotFoundError("Post not found");
-  }
+export function setPostOgAsset(postId: string, assetId: string | null, userId: string) {
+  return setPostImage(postId, assetId, userId, "ogAssetId");
 }
 
 export async function readAssetFile(asset: Asset): Promise<Buffer> {
@@ -237,6 +252,13 @@ export function guessMimeTypeFromStorageKey(storageKey: string): string {
   return "image/jpeg";
 }
 
+export function getAssetStorageProvider(name: string): StorageProvider | undefined {
+  if (storageProvider?.name === name) return storageProvider;
+  if (name === "local" || name === "vercel-blob-private" || name === "vercel-blob") {
+    return createStorageProvider(name);
+  }
+}
+
 /** Only deliver known local or private assets, with the owning post's visibility. */
 export async function getAssetDeliveryRecord(path: string[]) {
   const [namespace, postId] = path;
@@ -254,9 +276,7 @@ export async function readAssetForDelivery(asset: Asset): Promise<Buffer | Reada
   if (asset.storageProvider !== "local" && asset.storageProvider !== "vercel-blob-private") {
     throw new NotFoundError("Asset storage is unavailable through this route");
   }
-  const provider = storageProvider?.name === asset.storageProvider
-    ? storageProvider
-    : createStorageProvider(asset.storageProvider);
-  if (!provider.read) throw new NotFoundError("Asset storage provider unavailable");
+  const provider = getAssetStorageProvider(asset.storageProvider);
+  if (!provider?.read) throw new NotFoundError("Asset storage provider unavailable");
   return provider.read(asset.storageKey);
 }

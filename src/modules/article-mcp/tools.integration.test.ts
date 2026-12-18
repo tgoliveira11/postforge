@@ -13,7 +13,8 @@ import { closeDb, db } from "@/db/get-db";
 import { posts } from "@/modules/posts/posts.schema";
 import { tags } from "@/modules/tags/tags.schema";
 import { categories } from "@/modules/categories/categories.schema";
-import { resetStorageProvider } from "@/modules/assets/assets.service";
+import { variantKey } from "@/modules/assets/derivatives";
+import { getAssetById, resetStorageProvider } from "@/modules/assets/assets.service";
 import { registerArticleTools } from "./tools";
 
 const url = process.env.ARTICLE_MCP_TEST_DATABASE_URL;
@@ -94,6 +95,8 @@ describe.skipIf(!url)("MCP authoring tools with PostgreSQL", () => {
       await call("upload_image", {...finish, version: ref.version}, true);
       const image = await call("upload_image", {...ref, filename: "cover.png", base64, altText: "Red"});
       const assetId = image.assetId;
+      const derivative = join(dir, variantKey(await getAssetById(assetId), 480));
+      expect((await sharp(await readFile(derivative)).metadata()).format).toBe("webp");
       await call("edit_image", {...ref, assetId, altText: "Stale"}, true);
       const edited = await call("edit_image", {postId, version: image.version, assetId, caption: "Caption"});
       const post = await call("update", {postId, version: edited.version, fields: {
@@ -107,6 +110,7 @@ describe.skipIf(!url)("MCP authoring tools with PostgreSQL", () => {
       const revisions = await call("revisions", {postId});
       const restored = await call("restore", {postId, version: post.version, revisionId: revisions[1].id});
       await call("remove_image", {postId, version: restored.version, assetId});
+      await expect(readFile(derivative)).rejects.toMatchObject({ code: "ENOENT" });
       const current = await call("get", {postId});
       expect(current.assets).toHaveLength(0);
       const copy = await call("duplicate", {postId, slug: randomUUID()});
