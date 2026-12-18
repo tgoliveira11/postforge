@@ -138,7 +138,7 @@ describe("posts service lifecycle helpers", () => {
     expect(post.status).toBe("scheduled");
     expect(repoMocks.updatePostByIdMock).toHaveBeenCalledWith(
       postId,
-      expect.objectContaining({ status: "scheduled", scheduledAt })
+      expect.objectContaining({ status: "scheduled", scheduledAt }), expect.objectContaining({ id: postId })
     );
   });
 

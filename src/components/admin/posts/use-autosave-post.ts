@@ -36,14 +36,12 @@ export function useAutosavePost({
   formId,
   debounceMs = DEFAULT_DEBOUNCE_MS,
   paused = false,
-  onSaved,
 }: {
   postId: string;
   postStatus: PostStatus;
   formId: string;
   debounceMs?: number;
   paused?: boolean;
-  onSaved?: () => void;
 }): AutosaveState & {
   syncBaseline: () => void;
 } {
@@ -117,27 +115,29 @@ export function useAutosavePost({
     }
 
     lastSavedPayloadRef.current = payload;
-    userEditedRef.current = false;
+    // The response only acknowledges the snapshot sent before the await.
+    const latest = needsResaveRef.current && collectPostEditorFormData(formId);
+    const changed = Boolean(latest && serializePostEditorPayload(latest) !== payload);
+    userEditedRef.current = changed;
+    needsResaveRef.current = false;
 
     const savedAt = result.savedAt ? new Date(result.savedAt) : new Date();
     setLastSavedAt(savedAt);
     setMessage(result.message ?? getAutosaveSuccessMessage(postStatus));
-    setStatus("saved");
+    setStatus(changed ? "unsaved" : "saved");
     setError(null);
-    onSaved?.();
 
-    if (needsResaveRef.current) {
+    if (changed) {
       const lastDirtyAt = lastDirtyAtRef.current ?? Date.now();
       const elapsed = Date.now() - lastDirtyAt;
       const delay = Math.max(0, debounceMs - elapsed);
-      needsResaveRef.current = false;
 
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = setTimeout(() => {
         runAutosaveRef.current();
       }, delay);
     }
-  }, [debounceMs, formId, onSaved, paused, pausedInternal, postId, postStatus]);
+  }, [debounceMs, formId, paused, pausedInternal, postId, postStatus]);
 
   useEffect(() => {
     runAutosaveRef.current = () => {

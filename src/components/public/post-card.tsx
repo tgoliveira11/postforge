@@ -8,10 +8,12 @@ import { publicPostPath } from "@/modules/posts/slug";
 export function PostCard({
   bundle,
   variant = "default",
+  priority = false,
   maxTags = DEFAULT_VISIBLE_TAGS,
   showPromotionBadges = true,
 }: {
   bundle: PublicPostBundle;
+  priority?: boolean;
   variant?: "default" | "compact";
   maxTags?: number;
   showPromotionBadges?: boolean;
@@ -36,7 +38,8 @@ export function PostCard({
           }`}
           aria-label={`View cover image for ${post.title}`}
         >
-          <PostImage
+          <PostImage placement={isCompact ? "compact" : "stack"}
+            priority={priority}
             src={coverAsset.publicUrl}
             alt={coverAsset.altText ?? post.title}
             width={coverAsset.width}

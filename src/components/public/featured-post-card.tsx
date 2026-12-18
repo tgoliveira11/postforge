@@ -21,7 +21,7 @@ export function FeaturedPostCard({ bundle }: { bundle: PublicPostBundle }) {
             className="relative block aspect-[16/10] overflow-hidden bg-[var(--surface-subtle)] lg:aspect-auto lg:min-h-[20rem]"
             aria-label={`View cover image for ${post.title}`}
           >
-            <PostImage
+            <PostImage placement="featured"
               src={coverAsset.publicUrl}
               alt={coverAsset.altText ?? post.title}
               width={coverAsset.width}

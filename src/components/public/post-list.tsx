@@ -31,9 +31,9 @@ export function PostList({
 
   return (
     <ul className={listClassName}>
-      {posts.map((bundle) => (
+      {posts.map((bundle, index) => (
         <li key={bundle.post.id} className="h-full">
-          <PostCard bundle={bundle} variant={variant} showPromotionBadges={variant === "default"} />
+          <PostCard priority={layout === "stack" && index === 0} bundle={bundle} variant={variant} showPromotionBadges={variant === "default"} />
         </li>
       ))}
     </ul>

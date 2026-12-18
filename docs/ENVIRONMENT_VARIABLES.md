@@ -321,3 +321,7 @@ this integration.
 ## PostForge Publisher MCP
 
 Both `ARTICLE_MCP_ENABLED` and `AUTH_API_KEYS_ENABLED` must be `true` to enable machine access. Keep `ARTICLE_MCP_REQUIRE_APPROVAL=true` (default). Only literal `false` permits direct publication with the additional `articles:publish` scope. Set `APP_BASE_URL` to the canonical HTTPS origin. Use `ARTICLE_MCP_TEST_DATABASE_URL` only with a disposable migrated loopback database ending in `_test`. See the [operator guide and tool reference](article-mcp.md).
+
+## Responsive article images
+
+REQUIRE_OPTIMIZED_IMAGES, RESPONSIVE_MEDIA_ENABLED and READER_CACHE_ENABLED default to true. See [automatic optimization, publication checks, public delivery and rollback](image-delivery.md) and [transfer reporting](media-report.md).

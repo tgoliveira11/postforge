@@ -23,3 +23,22 @@ counter continues to use its existing endpoint and database.
 Run `npm test -- src/components/public/analytics-clicks.test.tsx` to render
 article links and exercise click tracking using an in-memory collector.
 This test does not contact Google or use a production Measurement ID.
+
+## Public media delivery
+
+The existing GA4 opt-in also gates `media_delivery`. On the first `pagehide`
+of a public document with managed image timings, the browser sends at most
+one non-interaction event. It covers SPA navigation within that document.
+The event uses the site root and an empty referrer. No resource names, article
+paths, query strings, raw timing descriptions or identifiers are included.
+
+- `media_count` counts same-origin managed image requests in the Resource Timing buffer.
+- `media_transfer_bytes` sums transfer sizes including response headers. `media_encoded_bytes` sums encoded body sizes.
+- `media_local` counts zero-transfer entries with a nonempty encoded body, a browser cache indicator.
+- `media_stored`, `media_generated`, `media_memory`, `media_revalidated` and `media_original` count the corresponding `media` Server-Timing descriptions. `media_unknown` covers missing or unrecognized descriptions.
+
+Sum these numeric parameters as event-scoped custom metrics. Divide the sum
+of `media_local` by the sum of `media_count` for an approximate local reuse
+rate. Cached responses can repeat earlier timing labels. Buffer limits,
+browser support and dropped page exits can reduce coverage. Use provider
+metrics for billing and origin traffic.

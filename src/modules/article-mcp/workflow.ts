@@ -1,4 +1,5 @@
 import "server-only";
+import { IMAGE_POLICY_ERROR, requirePublicationImages } from "@/modules/assets/publication-images";
 import { createHash, randomUUID } from "node:crypto";
 import { apiKeys, users } from "@tgoliveira/secure-auth/drizzle/schema";
 import { and, asc, desc, eq, gt, inArray, lte, type SQL } from "drizzle-orm";
@@ -276,6 +277,10 @@ async function approve(tx: Tx, article: Snapshot, reviewer: string | null) {
   publishable(article, article.scheduledAt);
   const { post, scheduledAt } = article;
   const contentHtmlCache = await renderMarkdownToHtml(post.contentMarkdown);
+  await requirePublicationImages(post, article.assets, contentHtmlCache).catch(() => {
+    throw new WorkflowError(IMAGE_POLICY_ERROR);
+  });
+  if (scheduledAt && scheduledAt.getTime() <= Date.now()) throw new WorkflowError("Choose a future publication date.");
   const now = new Date();
   const userId = reviewer ?? post.createdBy;
   // The database rejects native publish or schedule transitions before approval.
@@ -292,11 +297,15 @@ export function submitArticle(actor: Actor, postId: string, version: string, sch
     const article = await load(tx, postId, actor, "write");
     editable(article, version);
     publishable(article, scheduledAt);
+    const direct = process.env.ARTICLE_MCP_REQUIRE_APPROVAL === "false" && actor.scopes.includes("articles:publish");
+    if (!direct) await requirePublicationImages(article.post, article.assets).catch(() => {
+      throw new WorkflowError(IMAGE_POLICY_ERROR);
+    });
     await changeReview(tx, postId, {
       ...reset, state: "pending", requestedAt: new Date(), scheduledAt: scheduledAt ?? null,
       submittedDigest: article.digest,
     });
-    if (process.env.ARTICLE_MCP_REQUIRE_APPROVAL === "false" && actor.scopes.includes("articles:publish")) {
+    if (direct) {
       await approve(tx, await load(tx, postId, actor), null);
     }
     return load(tx, postId, actor);

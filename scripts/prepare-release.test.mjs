@@ -274,9 +274,9 @@ describe("prepare-release.mjs", () => {
     });
 
     it("accepts an explicit next semver greater than the current version", () => {
-      const { result } = runMainInProcess(["--dry-run", "--bump", "0.2.5"]);
+      const { result } = runMainInProcess(["--dry-run", "--bump", bumpSemver(currentParsed, "minor")]);
 
-      expect(result.version).toBe("0.2.5");
+      expect(result.version).toBe(bumpSemver(currentParsed, "minor"));
     });
 
     it("writes release files when dry-run is not set", () => {

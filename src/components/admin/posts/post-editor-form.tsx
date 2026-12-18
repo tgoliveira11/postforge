@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import type { Asset } from "@/modules/assets/assets.types";
 import type { AdminPostBundle } from "@/modules/posts/posts.types";
 import type { Category } from "@/modules/categories/categories.types";
@@ -41,7 +40,6 @@ export function PostEditorForm({
   uploadMaxFileSizeBytes?: number;
 }) {
   const { post, tagIds } = bundle;
-  const router = useRouter();
   const boundAction = updatePostAction.bind(null, post.id);
   const [state, formAction, pending] = useActionState(boundAction, initialState);
   const [insertMarkdown, setInsertMarkdown] = useState<((markdown: string) => void) | null>(null);
@@ -58,22 +56,21 @@ export function PostEditorForm({
     postStatus: post.status,
     formId: POST_EDITOR_FORM_ID,
     paused: pending || autosavePaused,
-    onSaved: () => router.refresh(),
   });
 
-  const editorKey = `${post.id}:${post.updatedAt.toISOString()}`;
-  const fieldKey = editorKey;
+  // The save actions revalidate this route. Keep input state across those
+  // responses so an older server snapshot cannot replace edits in flight.
+  const { syncBaseline } = autosave;
 
   useEffect(() => {
     if (state.ok && state.message && !state.error) {
-      autosave.syncBaseline();
-      router.refresh();
+      syncBaseline();
     }
-  }, [autosave, router, state.error, state.message, state.ok]);
+  }, [state, syncBaseline]);
 
   useEffect(() => {
     slugTouchedRef.current = Boolean(post.slug.trim());
-  }, [fieldKey, post.slug]);
+  }, [post.id, post.slug]);
 
   function handleTitleChange(event: React.ChangeEvent<HTMLInputElement>) {
     if (!slugTouchedRef.current && slugInputRef.current) {
@@ -154,7 +151,7 @@ export function PostEditorForm({
           <label className="block text-sm">
             <span className="mb-1 block text-base font-semibold">Title</span>
             <input
-              key={fieldKey}
+              key={post.id}
               name="title"
               defaultValue={post.title}
               onChange={handleTitleChange}
@@ -166,7 +163,7 @@ export function PostEditorForm({
           <label className="block text-sm">
             <span className="mb-1 block font-medium">Slug</span>
             <input
-              key={fieldKey}
+              key={post.id}
               ref={slugInputRef}
               name="slug"
               defaultValue={post.slug}
@@ -189,7 +186,7 @@ export function PostEditorForm({
 
           <div className="flex min-h-0 flex-1 flex-col">
             <MarkdownEditor
-              key={editorKey}
+              key={post.id}
               name="contentMarkdown"
               defaultValue={post.contentMarkdown}
               onRegisterInsert={registerInsert}

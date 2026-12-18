@@ -7,6 +7,7 @@ const { findPostByIdMock, updatePostByIdMock, insertPostMock, insertPostRevision
   insertPostRevisionMock: vi.fn(),
 }));
 
+vi.mock("@/modules/assets/publication-images", () => ({ requirePublicationImages: vi.fn() }));
 vi.mock("@/modules/posts/posts.repository", () => ({
   findPostById: findPostByIdMock,
   updatePostById: updatePostByIdMock,
@@ -82,7 +83,8 @@ describe("posts service publish flow", () => {
       postId,
       expect.objectContaining({
         status: "published",
-      })
+      }),
+      expect.objectContaining({ id: postId })
     );
   });
 
@@ -94,14 +96,16 @@ describe("posts service publish flow", () => {
       expect.objectContaining({
         title: "Updated title",
         contentMarkdown: "Updated body",
-      })
+      }),
+      expect.objectContaining({ id: postId })
     );
     expect(updatePostByIdMock).toHaveBeenCalledWith(
       postId,
       expect.not.objectContaining({
         coverAssetId: null,
         ogAssetId: null,
-      })
+      }),
+      expect.objectContaining({ id: postId })
     );
   });
 
