@@ -14,15 +14,16 @@ describe("public media telemetry", () => {
     }));
     expect(summarizeMedia([
       ...entries,
+      { ...image, initiatorType: "link", workerStart: 20, transferSize: 0 },
       { ...image, transferSize: 0, name: origin + "/api/assets/posts/secret/image.jpg" },
       { ...image, name: image.name.replace(origin, origin + ".evil") },
       { ...image, name: image.name.replace("/api/media", "/admin/media") },
       { ...image, name: image.name + "&token=secret" },
       { ...image, initiatorType: "fetch" },
     ], origin)).toEqual({
-      media_count: 7, media_transfer_bytes: 600, media_encoded_bytes: 560, media_local: 1,
+      media_worker: 1, media_count: 8, media_transfer_bytes: 600, media_encoded_bytes: 640, media_local: 1,
       media_stored: 1, media_generated: 1, media_memory: 1, media_revalidated: 1,
-      media_original: 1, media_unknown: 2,
+      media_original: 1, media_unknown: 3,
     });
     expect(summarizeMedia([], origin)).toBeNull();
   });

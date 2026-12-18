@@ -242,3 +242,5 @@ REQUIRE_OPTIMIZED_IMAGES, RESPONSIVE_MEDIA_ENABLED and READER_CACHE_ENABLED defa
 Node.js 26.x LTS runs project scripts, builds and functions. The dynamic sitemap includes posts published since the last build for image discovery.
 
 The first managed cover on a stacked listing receives one high-priority responsive preload. Blog settings are reused within a server render and fetched in parallel with the listing. See [image delivery](image-delivery.md).
+
+The optional /blog-cover-worker.js service worker uses scope /blog to overlap a single same-origin image revalidation with a repeat navigation to the public blog index. See [image delivery](image-delivery.md).
