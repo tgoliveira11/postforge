@@ -35,6 +35,8 @@ Verify that the responsive link appears inside the initial document head, before
 
 ## Returning to the blog index
 
+The first cover loads through the normal responsive preload. Worker setup waits for a successful image load and two animation frame callbacks, allowing a paint between them. A failed image or an unmount cancels pending setup. Disabling the feature still allows immediate unregistration. A visitor who leaves before setup finishes uses normal delivery on the next visit.
+
 On HTTPS or localhost, after the first managed cover decodes at /blog, the page can register /blog-cover-worker.js with scope /blog. It defers to existing service workers. The worker remembers only the same-origin path of the last selected variant in memory for up to one minute. A worker restart forgets it. No URL is written to cookies, local storage, IndexedDB or Cache Storage.
 
 On a subsequent full navigation to exactly /blog, the worker starts one anonymous conditional GET alongside the document. The browser HTTP cache still revalidates with the server. The server checks the current publication time and active reference before any ETag match. Only an exact WebP with the private revalidation policy and a validator can satisfy the matching image request from that new document. The preload is single-use, expires after 1.5 seconds and cannot be shared between tabs. Four pending navigations are allowed. HTML, API calls, other pages, explicit range requests and authenticated content are never served by the worker. There is no offline image fallback.
