@@ -1,3 +1,4 @@
+import { load } from "cheerio";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { PublicLayout } from "@/components/public/public-layout";
@@ -21,15 +22,13 @@ async function readGuide() {
   const markdown = await readFile(join(process.cwd(), "docs/article-mcp.md"), "utf8");
   const rendered = await renderMarkdownToHtml(markdown.replace(/^# [^\n]*\n/, ""));
   const sections: string[] = [];
-  // Only static markup and generated numeric IDs are added after sanitization.
-  const html = rendered
-    .replace(/<h2>(.*?)<\/h2>/g, (_, label: string) => {
-      sections.push(label.replace(/<[^>]+>/g, ""));
-      return `<h2 id="section-${sections.length}">${label}</h2>`;
-    })
-    .replaceAll("<table>", '<div role="region" aria-label="Scrollable reference table" tabindex="0" class="overflow-x-auto"><table>')
-    .replaceAll("</table>", "</table></div>");
-  return { html, sections };
+  const $ = load(rendered, null, false);
+  $("h2").each((index, heading) => {
+    sections.push($(heading).text());
+    $(heading).attr("id", "section-" + (index + 1));
+  });
+  $("table").wrap('<div role="region" aria-label="Scrollable reference table" tabindex="0" class="overflow-x-auto"></div>');
+  return { html: $.html(), sections };
 }
 
 export default async function PublisherGuide() {
