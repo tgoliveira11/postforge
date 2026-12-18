@@ -1,3 +1,4 @@
+import { CoverPreload } from "./cover-preload";
 import { mediaSizes, publicImageCandidates } from "@/modules/public/responsive-media";
 import Image from "next/image";
 import { isRemoteAssetUrl } from "@/modules/assets/assets.utils";
@@ -33,16 +34,7 @@ export function PostImage({
     const sizes = mediaSizes[placement];
     return (
       <>
-        {lead && (
-          <link
-            rel="preload"
-            as="image"
-            media="(max-width: 60rem), (min-width: 72rem)"
-            imageSrcSet={candidates}
-            imageSizes={sizes}
-            fetchPriority="high"
-          />
-        )}
+        {lead && <CoverPreload src={src} candidates={candidates} sizes={sizes} />}
         <picture className="contents">
           <source srcSet={candidates} sizes={sizes} />
           <img
