@@ -6,6 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-18
+
+### Fixed
+
+- Register the lead blog cover preload in the document head so the browser can start it before blocking body scripts.
+
 ## [0.3.1] - 2026-12-18
 
 ### Fixed
@@ -147,7 +153,7 @@ Initial versioned baseline for the PostForge template repository.
 - Shared public post ordering across `/blog`, home recent posts, previous/next navigation, and RSS.
 - Manual GitHub Release versioning infrastructure (`VERSION`, `CHANGELOG.md`, release workflow).
 
-[Unreleased]: https://github.com/tgoliveira11/postforge/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/tgoliveira11/postforge/compare/v0.3.2...HEAD
 [0.1.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.0
 [0.1.1]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.1
 [0.1.2]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.2
@@ -159,3 +165,4 @@ Initial versioned baseline for the PostForge template repository.
 [0.2.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.2.0
 [0.3.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.3.0
 [0.3.1]: https://github.com/tgoliveira11/postforge/releases/tag/v0.3.1
+[0.3.2]: https://github.com/tgoliveira11/postforge/releases/tag/v0.3.2

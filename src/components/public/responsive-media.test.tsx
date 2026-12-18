@@ -41,8 +41,11 @@ describe("responsive public images", () => {
 
   it("defers compact grids and all but the first stacked cover", () => {
     const posts = [bundle, { ...bundle, post: { ...bundle.post, id: "post-2" } }];
-    const stack = load(renderToStaticMarkup(<PostList posts={posts} />));
-    const hint = stack('link[rel="preload"][as="image"]');
+    const stack = load(renderToStaticMarkup(
+      <html><head /><body><main><PostList posts={posts} /></main></body></html>
+    ));
+    const hint = stack('head link[rel="preload"][as="image"]');
+    expect(stack('body link[as="image"]')).toHaveLength(0);
     expect(hint).toHaveLength(1);
     expect(hint.attr("href")).toBeUndefined();
     expect(hint.attr("media")).toBe("(max-width: 60rem), (min-width: 72rem)");
