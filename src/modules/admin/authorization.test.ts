@@ -70,6 +70,30 @@ describe("admin authorization", () => {
     });
   });
 
+  it.each([
+    { twoFactorVerified: false },
+    { twoFactorPending: true },
+    { emailVerificationRequired: true },
+  ])("blocks dashboard actions and API access while verification is pending (%j)", async (flags) => {
+    getServerSessionMock.mockResolvedValue({
+      user: { id: "u1", email: "admin@postforge.test", role: "admin" },
+      ...flags,
+    });
+    await expect(requireAdminSession()).rejects.toThrow("forbidden");
+    await expect(requireAdminApiSession()).rejects.toBeInstanceOf(ForbiddenError);
+  });
+
+  it("allows a fully verified administrator through both guards", async () => {
+    getServerSessionMock.mockResolvedValue({
+      user: { id: "u1", email: "admin@postforge.test" },
+      twoFactorVerified: true,
+      twoFactorPending: false,
+      emailVerificationRequired: false,
+    });
+    expect((await requireAdminSession()).user.id).toBe("u1");
+    expect((await requireAdminApiSession()).user.id).toBe("u1");
+  });
+
   describe("requireAdminSession", () => {
     it("redirects to login when session is missing", async () => {
       getServerSessionMock.mockResolvedValue(null);

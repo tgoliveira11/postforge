@@ -258,3 +258,7 @@ Run locally against the same commit you deployed.
 - [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md)
 - [CREATE_A_BLOG.md](CREATE_A_BLOG.md)
 - [UPGRADING_FROM_POSTFORGE.md](UPGRADING_FROM_POSTFORGE.md)
+
+## PostForge Publisher MCP
+
+Keep machine access disabled until migrations 0009 through 0011, private image storage, TLS, proxy limits and administrator access are verified. The public reference ships independently of endpoint activation. See the [operator guide and tool reference](article-mcp.md).

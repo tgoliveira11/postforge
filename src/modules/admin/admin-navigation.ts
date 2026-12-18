@@ -8,6 +8,7 @@ export const adminNavItems: AdminNavItem[] = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/posts", label: "Posts" },
   { href: "/admin/posts/new", label: "New Post" },
+  { href: "/admin/article-mcp", label: "Article MCP" },
   { href: "/admin/tags", label: "Tags" },
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/analytics", label: "Analytics" },

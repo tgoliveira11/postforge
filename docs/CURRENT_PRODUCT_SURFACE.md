@@ -230,3 +230,7 @@ The `outpost` email provider queues mail in PostgreSQL for `npm run outpost:tick
 
 See [Analytics events](analytics-events.md) for public article card and
 previous/next navigation click events and their privacy boundaries.
+
+## PostForge Publisher MCP
+
+Public reference `/mcp/postforge-publisher`. Machine clients use `POST /api/mcp`. Administrators use `/admin/article-mcp`, `/admin/article-mcp/[id]` and the session-protected `/api/admin/article-mcp/keys` endpoint. See the [operator guide and tool reference](article-mcp.md).

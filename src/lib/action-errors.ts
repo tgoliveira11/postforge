@@ -17,6 +17,11 @@ export const AUTOSAVE_FAILED_MESSAGE =
   "Autosave failed. Your changes are still in the editor.";
 
 export function mapActionError(error: unknown, fallback = "Something went wrong"): string {
+  // Drizzle wraps the PostgreSQL trigger exception. Never echo the query or its values.
+  if (error instanceof Error && error.cause && typeof error.cause === "object" &&
+    "code" in error.cause && error.cause.code === "PF001") {
+    return "Review this request in Article MCP, or duplicate the post and review the independent draft before publishing.";
+  }
   if (error instanceof ZodError) {
     return error.issues[0]?.message ?? "Validation failed";
   }

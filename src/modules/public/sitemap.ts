@@ -15,6 +15,7 @@ export function buildSitemapEntries(source: SitemapSource): MetadataRoute.Sitema
   const staticEntries: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/`, changeFrequency: "daily", priority: 1 },
     { url: `${baseUrl}/blog`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/mcp/postforge-publisher`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${baseUrl}/tags`, changeFrequency: "weekly", priority: 0.5 },
     { url: `${baseUrl}/categories`, changeFrequency: "weekly", priority: 0.5 },
   ];

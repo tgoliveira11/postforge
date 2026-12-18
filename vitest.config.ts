@@ -4,6 +4,8 @@ import path from "node:path";
 export default defineConfig({
   test: {
     environment: "node",
+    // Resolve Next.js subpaths and the server-only test shim inside Secure Auth.
+    server: { deps: { inline: ["@tgoliveira/secure-auth"] } },
     // prepare-release tests mutate repo-root files; avoid cross-file races.
     fileParallelism: false,
     include: [

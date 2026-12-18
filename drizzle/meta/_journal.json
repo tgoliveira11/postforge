@@ -64,6 +64,27 @@
       "when": 1797028259607,
       "tag": "0008_secure_auth_upgrade",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797626750961,
+      "tag": "0009_article_mcp_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797627319740,
+      "tag": "0010_article_publication_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797627742374,
+      "tag": "0011_article_image_parts",
+      "breakpoints": true
     }
   ]
 }

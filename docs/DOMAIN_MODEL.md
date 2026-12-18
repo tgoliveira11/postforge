@@ -438,3 +438,7 @@ No status filter by default; apply filters from query params.
 - [POSTFORGE_TDR.md](./POSTFORGE_TDR.md) — product requirements
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — module layout
 - [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) — Phase 1 tasks
+
+## PostForge Publisher MCP
+
+Each machine draft has one `article_mcp_reviews` record linking a Secure Auth key and a post. Draft, pending, rejected and approved states are independent of post visibility. A database trigger prevents premature publication. Approved schedules use matching future publication and schedule timestamps. See the [operator guide and tool reference](article-mcp.md).

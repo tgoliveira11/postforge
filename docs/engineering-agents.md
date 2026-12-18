@@ -35,3 +35,7 @@ locked worktrees, and worktrees with changes or unrecognized ignored files.
 It retains branch references. Revisit skipped worktrees once local work
 or configuration is safely preserved. GitHub's remote cleanup does not
 remove local worktrees.
+
+## PostForge Publisher MCP
+
+Use the [article authoring skill](../.agents/skills/postforge-article/SKILL.md) for client tasks. The existing platform and integration roles cover editor and transport changes. Use independent security and quality review for changes to scopes, approval, storage or visibility. No additional permanent agent role is needed. See the [operator guide and tool reference](article-mcp.md).

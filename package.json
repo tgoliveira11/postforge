@@ -38,6 +38,7 @@
     }
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@tgoliveira/outpost": "2.1.1",
     "@tgoliveira/secure-auth": "0.13.2",
     "@vercel/blob": "^2.4.0",
@@ -57,6 +58,7 @@
     "remark-rehype": "^11.1.2",
     "resend": "^6.12.4",
     "server-only": "^0.0.1",
+    "sharp": "0.35.6",
     "turndown": "^7.2.4",
     "turndown-plugin-gfm": "^1.0.2",
     "unified": "^11.0.5",
