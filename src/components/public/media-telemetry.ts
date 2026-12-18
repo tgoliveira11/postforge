@@ -2,17 +2,18 @@ const managedImage = /^\/api\/(?:assets|media\/v1\/(?:480|768|1200))\/posts\/[\w
 const observed = new WeakSet<Window>();
 
 type Resource = Pick<PerformanceResourceTiming, "name" | "initiatorType" | "transferSize" | "encodedBodySize"> & {
+  workerStart?: number;
   serverTiming?: readonly Pick<PerformanceServerTiming, "name" | "description">[];
 };
 
 export function summarizeMedia(entries: Resource[], origin: string) {
   const totals = {
-    media_count: 0, media_transfer_bytes: 0, media_encoded_bytes: 0, media_local: 0,
+    media_worker: 0, media_count: 0, media_transfer_bytes: 0, media_encoded_bytes: 0, media_local: 0,
     media_stored: 0, media_generated: 0, media_memory: 0, media_revalidated: 0,
     media_original: 0, media_unknown: 0,
   };
   for (const entry of entries) {
-    if (entry.initiatorType !== "img" || !entry.name.startsWith(origin + "/api/")) continue;
+    if ((entry.initiatorType !== "img" && entry.initiatorType !== "link") || !entry.name.startsWith(origin + "/api/")) continue;
     const url = new URL(entry.name);
     if (!managedImage.test(url.pathname) || (url.search && !/^\?dpl=[\w-]+$/.test(url.search))) continue;
     totals.media_count++;
@@ -20,7 +21,10 @@ export function summarizeMedia(entries: Resource[], origin: string) {
     if (Number.isSafeInteger(transferSize) && transferSize > 0) totals.media_transfer_bytes += transferSize;
     if (Number.isSafeInteger(encodedBodySize) && encodedBodySize > 0) {
       totals.media_encoded_bytes += encodedBodySize;
-      if (transferSize === 0) totals.media_local++;
+      if (transferSize === 0) {
+        if (entry.workerStart && entry.workerStart > 0) totals.media_worker++;
+        else totals.media_local++;
+      }
     }
 
     const path = entry.serverTiming?.find(metric => metric.name === "media")?.description;

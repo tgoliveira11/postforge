@@ -35,6 +35,7 @@ paths, query strings, raw timing descriptions or identifiers are included.
 - `media_count` counts same-origin managed image requests in the Resource Timing buffer.
 - `media_transfer_bytes` sums transfer sizes including response headers. `media_encoded_bytes` sums encoded body sizes.
 - `media_local` counts zero-transfer entries with a nonempty encoded body, a browser cache indicator.
+- `media_worker` counts zero-transfer entries with a worker start and nonempty body separately. These may involve a network revalidation. Include managed image preload links when calculating totals. Page-level transfer sizes omit requests made by the worker itself.
 - `media_stored`, `media_generated`, `media_memory`, `media_revalidated` and `media_original` count the corresponding `media` Server-Timing descriptions. `media_unknown` covers missing or unrecognized descriptions.
 
 Sum these numeric parameters as event-scoped custom metrics. Divide the sum

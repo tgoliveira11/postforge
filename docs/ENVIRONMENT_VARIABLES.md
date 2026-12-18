@@ -325,3 +325,7 @@ Both `ARTICLE_MCP_ENABLED` and `AUTH_API_KEYS_ENABLED` must be `true` to enable 
 ## Responsive article images
 
 REQUIRE_OPTIMIZED_IMAGES, RESPONSIVE_MEDIA_ENABLED and READER_CACHE_ENABLED default to true. See [automatic optimization, publication checks, public delivery and rollback](image-delivery.md) and [transfer reporting](media-report.md).
+
+## Blog cover revalidation
+
+`NEXT_PUBLIC_BLOG_COVER_REVISITS` defaults to true at build time. Set it to false to disable the scoped worker. See [image delivery](image-delivery.md) for rollback and browser support.
