@@ -59,7 +59,7 @@ Each is a separate Git repository — not a branch of PostForge.
 
 ## Local development
 
-**Prerequisites:** Node.js 20+, npm, Docker (for local PostgreSQL)
+**Prerequisites:** Node.js 26.x LTS, npm, Docker (for local PostgreSQL)
 
 ```bash
 git clone https://github.com/<you>/<your-blog-repo>.git

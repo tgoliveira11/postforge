@@ -16,6 +16,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ### Changed
 
 - Reuse short-lived public presentation metadata and avoid redundant editor refreshes on autosave.
+- Standardize builds, project workflows and server runtimes on Node.js 26.x LTS.
 
 ### Security
 
