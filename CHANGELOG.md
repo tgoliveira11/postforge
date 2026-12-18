@@ -6,6 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Added
+
+- Public pages now use a typed theme registry. The existing design remains the default. Sites can register a [custom theme](docs/themes.md) and select it with the optional `POSTFORGE_THEME` setting.
+
+- Add the opt-in `showcase` public theme with a live Markdown workshop, local typography, published articles and [GA4 interactions](docs/analytics-events.md). The public GA4 tracker now recognizes the Publisher guide and queues early commands in the Google tag format.
+
 ## [0.3.4] - 2026-12-18
 
 ### Fixed

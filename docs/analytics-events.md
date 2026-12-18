@@ -43,3 +43,37 @@ of `media_local` by the sum of `media_count` for an approximate local reuse
 rate. Cached responses can repeat earlier timing labels. Buffer limits,
 browser support and dropped page exits can reduce coverage. Use provider
 metrics for billing and origin traffic.
+
+## Showcase event map
+
+These additional events are enabled only for `POSTFORGE_THEME=showcase`
+when analytics is enabled and a measurement ID is present. Use your own GA4 web stream. Set `GOOGLE_ANALYTICS_MEASUREMENT_ID`
+in production only. The public layout loads one Google tag. Keep enhanced
+history changes, site search, form interactions and outbound clicks off in
+this stream. The site handles these explicitly. Never install another tag
+for the same destination alongside this one.
+
+| Event | Trigger |
+| --- | --- |
+| `template_click` | Use template in the hero or closing section. Suggested key event per click, no monetary value. GitHub repository creation is outside the site. |
+| `repository_click`, `documentation_click`, `outbound_click` | Repository, project documentation or another external HTTP destination |
+| `features_click`, `feature_open` | Jump to Features or expand a closed panel |
+| `editor_click`, `editor_start`, `editor_reset` | Jump to the demo, first edit per mounted editor, or reset |
+| `mcp_guide_click`, `mcp_guide_view`, `mcp_section_click` | Open the Publisher guide, view the guide, or follow its contents links |
+| `navigation_click`, `pagination_click` | Public index link or pagination link |
+| `category_click`, `tag_click` | Select a category or tag |
+| `article_link_click` | Internal article link outside the instrumented cards and previous/next links |
+| `search_submit` | Submit the search form. Results use the separate event above. |
+| `rss_click`, `sitemap_click`, `llms_click` | Follow a feed, sitemap or plain text index link |
+
+The interaction parameter `component` identifies a fixed placement or feature
+name. The guide view uses page context only. Editor text, form values and
+raw link destinations are excluded from these events. GA4 receives events
+directly from the code. Do not add duplicate derived events for the same actions.
+
+In your own property, mark `template_click` as a key event if desired. Register
+`component`, `article_slug` and `scroll_depth` as event-scoped dimensions for
+reporting. These settings belong to the property and are never provisioned by
+the template. Confirm receipt in Realtime after opening a feature, editing the
+demo and following the Publisher link. The editor sends only its first edit per
+mount and explicit resets. The default theme keeps its existing event set.

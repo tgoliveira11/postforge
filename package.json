@@ -38,6 +38,9 @@
     }
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@modelcontextprotocol/sdk": "1.32.3",
     "@tgoliveira/outpost": "2.1.1",
     "@tgoliveira/secure-auth": "0.13.2",
