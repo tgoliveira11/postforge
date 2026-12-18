@@ -17,6 +17,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 - Reuse short-lived public presentation metadata and avoid redundant editor refreshes on autosave.
 
+### Security
+
+- Keep theme configuration in data attributes outside executable code. Grant read-only repository access only to the CI validation job.
+
 ## [0.2.0] - 2026-12-18
 
 ### Added
