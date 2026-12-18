@@ -18,25 +18,50 @@ export function CoverPreload({ src, candidates, sizes }: {
     fetchPriority: "high",
   });
   useEffect(() => {
-    void rememberCover(src).catch(() => undefined);
+    if (!("serviceWorker" in navigator) || location.pathname !== "/blog" || location.search) return;
+    if (process.env.NEXT_PUBLIC_BLOG_COVER_REVISITS === "false") {
+      void rememberCover().catch(() => undefined);
+      return;
+    }
+    const image = Array.from(document.images).find(img => img.getAttribute("src") === src);
+    if (image) return afterCoverPaint(image, () => void rememberCover(image).catch(() => undefined));
   }, [src]);
   return null;
 }
 
-async function rememberCover(src: string) {
-  if (!("serviceWorker" in navigator) || location.pathname !== "/blog" || location.search) return;
+// A decoded image can still be waiting for its first paint. Give the browser
+// a rendering opportunity before even looking up the worker registration.
+export function afterCoverPaint(image: HTMLImageElement, run: () => void) {
+  let frame = 0;
+  function loaded() {
+    if (!image.naturalWidth) return;
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        if (image.isConnected && image.complete && image.naturalWidth) run();
+      });
+    });
+  }
+  if (image.complete) loaded();
+  else image.addEventListener("load", loaded, { once: true });
+  return () => {
+    image.removeEventListener("load", loaded);
+    cancelAnimationFrame(frame);
+  };
+}
+
+async function rememberCover(image?: HTMLImageElement) {
+  if (location.pathname !== "/blog" || location.search) return;
   const workers = navigator.serviceWorker;
   const script = new URL("/blog-cover-worker.js", location.origin).href;
   const previous = await workers.getRegistration("/blog");
   if (previous && [previous.active, previous.waiting, previous.installing].some(w => w && w.scriptURL !== script)) return;
-  if (process.env.NEXT_PUBLIC_BLOG_COVER_REVISITS === "false") {
+  if (!image) {
     if (previous?.active?.scriptURL === script) await previous.unregister();
     return;
   }
 
-  const image = Array.from(document.images).find(img => img.getAttribute("src") === src);
-  if (!image) return;
   await image.decode();
+  if (!image.isConnected || location.pathname !== "/blog" || location.search) return;
   const selected = new URL(image.currentSrc);
   if (selected.origin !== location.origin || selected.search || !selected.pathname.startsWith("/api/media/v1/")) return;
   if (!previous) await workers.register(script, { scope: "/blog", updateViaCache: "none" });
