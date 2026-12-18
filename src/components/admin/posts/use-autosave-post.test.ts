@@ -31,8 +31,9 @@ it("resaves newer input received while the previous snapshot is being saved", as
       this.set("contentMarkdown", markdown);
     }
   });
-  const first = Promise.withResolvers<{ ok: boolean }>();
-  const save = vi.mocked(autosavePostAction).mockResolvedValue({ ok: true }).mockReturnValueOnce(first.promise);
+  let finishFirst!: (result: { ok: boolean }) => void;
+  const first = new Promise<{ ok: boolean }>(resolve => { finishFirst = resolve; });
+  const save = vi.mocked(autosavePostAction).mockResolvedValue({ ok: true }).mockReturnValueOnce(first);
   useAutosavePost({ postId: "post", postStatus: "draft", formId: "form", debounceMs: 100 });
   await vi.advanceTimersByTimeAsync(0);
 
@@ -43,7 +44,7 @@ it("resaves newer input received while the previous snapshot is being saved", as
 
   markdown = "Second";
   form.dispatchEvent(new Event("input"));
-  first.resolve({ ok: true });
+  finishFirst({ ok: true });
   await vi.advanceTimersByTimeAsync(500);
   expect(save.mock.calls.map(([, data]) => data.get("contentMarkdown"))).toEqual(["First", "Second"]);
 });
