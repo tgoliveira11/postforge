@@ -240,3 +240,5 @@ Public reference `/mcp/postforge-publisher`. Machine clients use `POST /api/mcp`
 REQUIRE_OPTIMIZED_IMAGES, RESPONSIVE_MEDIA_ENABLED and READER_CACHE_ENABLED default to true. See [automatic optimization, publication checks, public delivery and rollback](image-delivery.md) and [transfer reporting](media-report.md).
 
 Node.js 26.x LTS runs project scripts, builds and functions. The dynamic sitemap includes posts published since the last build for image discovery.
+
+The first managed cover on a stacked listing receives one high-priority responsive preload. Blog settings are reused within a server render and fetched in parallel with the listing. See [image delivery](image-delivery.md).

@@ -27,20 +27,36 @@ export function PostImage({
   // Public placements opt in. Editor previews keep their original delivery path.
   const candidates = placement && publicImageCandidates(src);
   if (placement && candidates) {
+    // Mobile preload scanners can use a provisional desktop viewport. Let the
+    // media-qualified hint start the request, then reuse it after layout.
+    const lead = priority && placement === "stack";
+    const sizes = mediaSizes[placement];
     return (
-      <picture className="contents">
-        <source srcSet={candidates} sizes={mediaSizes[placement]} />
-        <img
-          src={src}
-          alt={alt}
-          width={resolvedWidth}
-          height={resolvedHeight}
-          className={className}
-          loading={priority ? "eager" : "lazy"}
-          fetchPriority={priority ? "high" : "auto"}
-          decoding="async"
-        />
-      </picture>
+      <>
+        {lead && (
+          <link
+            rel="preload"
+            as="image"
+            media="(max-width: 60rem), (min-width: 72rem)"
+            imageSrcSet={candidates}
+            imageSizes={sizes}
+            fetchPriority="high"
+          />
+        )}
+        <picture className="contents">
+          <source srcSet={candidates} sizes={sizes} />
+          <img
+            src={src}
+            alt={alt}
+            width={resolvedWidth}
+            height={resolvedHeight}
+            className={className}
+            loading={priority && !lead ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
+            decoding="async"
+          />
+        </picture>
+      </>
     );
   }
 

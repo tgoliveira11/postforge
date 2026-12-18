@@ -24,3 +24,9 @@ npx tsx scripts/warm-media.ts --origin https://example.org --offset 0 --limit 10
 ```
 
 Verify X-Media-Cache, ETag and Server-Timing on a published image. Repeat with If-None-Match, then remove the reference in staging and expect 404 with the same validator. Run the integration suite with ARTICLE_MCP_TEST_DATABASE_URL pointing to a migrated disposable loopback database ending in _test. Compare five cold and repeat mobile loads per route. Review [transfer and billing](media-report.md) after seven full days and mobile LCP and CLS after 28 days. Keep DNS and storage on Vercel pending evidence of significant additional savings.
+
+## First listing cover
+
+The lead managed cover uses a high-priority preload with the same candidates and sizing as its picture. There is no fixed preload URL. The image waits for layout to avoid selecting a second resource against a temporary mobile viewport. Between 60 and 72 rem, where provisional desktop widths can fall, the browser selects the image directly at high priority after layout. Other cards stay lazy. Article headers and original URLs are unchanged.
+
+To verify, use a fresh mobile browser context at 390 × 844 CSS pixels and DPR 2. Record the network before visiting /blog. Match requests by the first cover's post ID and filename. Expect one 768 px WebP and no request for the original or 1200 px variant. Repeat at DPR 3 expecting 1200 px, then at 1024 and 1440 CSS pixels. Check the rendered image, record LCP before scrolling and compare at least five cold and repeat visits. Revalidation on a later navigation is expected.

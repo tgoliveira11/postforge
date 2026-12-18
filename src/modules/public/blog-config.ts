@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/get-db";
 import { blogSettings } from "@/modules/settings/blog-settings.schema";
@@ -58,7 +59,7 @@ function readSettingOrEnv(
   return null;
 }
 
-export async function getBlogConfig(): Promise<BlogConfig> {
+export const getBlogConfig = cache(async (): Promise<BlogConfig> => {
   const rows = await db.select().from(blogSettings);
   const map = new Map(rows.map((row) => [row.key, row.value]));
   const analyticsEnabled = readBoolean(
@@ -89,7 +90,7 @@ export async function getBlogConfig(): Promise<BlogConfig> {
     authorName: readSettingOrEnv(map, "authorName", ["PUBLIC_SITE_AUTHOR_NAME"]),
     publisherName: readSettingOrEnv(map, "publisherName", ["PUBLIC_SITE_PUBLISHER_NAME"]),
   };
-}
+});
 
 export async function getBlogSetting(key: string): Promise<string | undefined> {
   const [row] = await db.select().from(blogSettings).where(eq(blogSettings.key, key)).limit(1);

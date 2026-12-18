@@ -24,13 +24,11 @@ export async function getHomePagePosts() {
 }
 
 export async function getBlogListingPage(page: number) {
-  const config = await getBlogConfig();
   const pageSize = readPublicPostsPageSize();
-  const normalizedPage = normalizePage(page);
-  const paginated = await repo.listPublishedPostBundlesPaginated({
-    page: normalizedPage,
-    pageSize,
-  });
+  const [config, paginated] = await Promise.all([
+    getBlogConfig(),
+    repo.listPublishedPostBundlesPaginated({ page: normalizePage(page), pageSize }),
+  ]);
 
   return {
     config,
