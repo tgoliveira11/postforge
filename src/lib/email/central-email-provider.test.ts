@@ -92,3 +92,26 @@ it("binds HTML-only links and rejects inconsistent or unkeyed tokens before subm
   await expect(provider.send({ ...mail, html })).rejects.toThrow();
   expect(request).toHaveBeenCalledOnce();
 });
+
+it("fails closed for malformed credentials and mismatched admission receipts", async () => {
+  const provider = createEmailProvider();
+  for (const invalid of ["", "bad-format"]) {
+    vi.stubEnv("OUTPOST_SERVER_KEY", invalid);
+    await expect(provider.send(mail)).rejects.toThrow(/unavailable/);
+  }
+  vi.stubEnv("OUTPOST_SERVER_KEY", key);
+  vi.stubEnv("OUTPOST_EVENT_KEY", "too-short");
+  await expect(provider.send(mail)).rejects.toThrow(/unavailable/);
+  expect(request).not.toHaveBeenCalled();
+  vi.stubEnv("OUTPOST_EVENT_KEY", "e".repeat(43));
+  for (const result of [
+    Response.json({ ...receipt, correlationId: "invalid", state: "queued" }, { status: 202 }),
+    Response.json({ ...receipt, state: "sent" }, { status: 202 }),
+    Response.json({ ...receipt, deduplicated: false }),
+    new Response(null, { status: 503 }),
+  ]) {
+    request.mockResolvedValueOnce(result);
+    await expect(provider.send(mail)).rejects.toThrow(/unavailable/);
+  }
+  expect(request).toHaveBeenCalledTimes(4);
+});
