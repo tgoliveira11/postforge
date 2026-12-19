@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+- Add opt-in Outpost Server delivery and an admin-only canary for account email. See [migration](docs/central-mail.md).
+
 ## [0.3.6] - 2026-12-19
 
 ### Added

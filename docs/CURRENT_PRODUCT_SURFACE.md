@@ -250,3 +250,7 @@ Node.js 26.x LTS runs project scripts, builds and functions. The dynamic sitemap
 The first managed cover on a stacked listing receives one high-priority responsive preload. Blog settings are reused within a server render and fetched in parallel with the listing. See [image delivery](image-delivery.md).
 
 The optional /blog-cover-worker.js service worker uses scope /blog to overlap a single same-origin image revalidation with a repeat navigation to the public blog index. See [image delivery](image-delivery.md).
+
+## Account email routing
+
+The [central mail adapter](central-mail.md) supports a production-only administrator canary and a full Outpost Server profile. The provider is selected before submission and cannot fall back after a central failure.
