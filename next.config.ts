@@ -1,7 +1,22 @@
 import type { NextConfig } from "next";
 import { getSecurityHeaders } from "./src/lib/security/http-security-headers";
 
+const hostedShowcase = process.env.POSTFORGE_SHOWCASE_DEPLOYMENT === "1";
+
 const nextConfig: NextConfig = {
+  ...(hostedShowcase && {
+    outputFileTracingIncludes: { "/api/**": ["./showcase/media/**/*"] },
+  }),
+  async redirects() {
+    if (!hostedShowcase) return [];
+    return [
+      { source: "/categories/automacao", destination: "/categories/automation", permanent: true },
+      { source: "/categories/escrita", destination: "/categories/writing", permanent: true },
+      { source: "/categories/migracao", destination: "/categories/migration", permanent: true },
+      { source: "/categories/distribuicao", destination: "/categories/distribution", permanent: true },
+      { source: "/tags/imagens", destination: "/tags/images", permanent: true },
+    ];
+  },
   transpilePackages: ["next-auth"],
   serverExternalPackages: ["postgres", "bcryptjs", "@simplewebauthn/server"],
   images: {

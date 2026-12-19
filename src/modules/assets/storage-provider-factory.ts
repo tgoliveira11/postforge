@@ -29,7 +29,13 @@ export function createStorageProvider(providerName?: UploadProviderName): Storag
   }
 
   if (name === "vercel-blob-private") {
-    const privateToken = readEnv("BLOB_PRIVATE_READ_WRITE_TOKEN");
+    // The Vercel integration binds its token under the generic Blob name.
+    // Accept it only when the store matches the explicitly pinned private store.
+    const storeId = readEnv("POSTFORGE_PRIVATE_STORE_ID");
+    const linked = readBlobReadWriteToken();
+    const match = linked?.match(/^vercel_blob_rw_([a-zA-Z0-9]+)_/);
+    const pinned = match && "store_" + match[1] === storeId;
+    const privateToken = readEnv("BLOB_PRIVATE_READ_WRITE_TOKEN") ?? (pinned ? linked : undefined);
     if (!privateToken) throw new Error("BLOB_PRIVATE_READ_WRITE_TOKEN is required for vercel-blob-private");
     return new VercelBlobStorageProvider(privateToken, "private");
   }

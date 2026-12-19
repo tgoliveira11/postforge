@@ -148,6 +148,7 @@ See `.env.example` for:
 
 | Variable | Purpose | Default | Server-only | Notes |
 |----------|---------|---------|-------------|-------|
+| `POSTFORGE_SHOWCASE_DEPLOYMENT` | [Hosted Showcase operations](showcase-vercel.md) | unset | No | Only `1` enables the registration restriction, Outpost recovery, legacy media and redirects. Independent of theme selection. |
 | `POSTFORGE_THEME` | [Public layout and views](themes.md) | `default` | No (safe to document) | Bundled names are `default` and `showcase` (case-sensitive). Blank or unknown names use `default`. |
 | `PUBLIC_SITE_THEME` | Force public site theme | unset | No (safe to document) | `light` or `dark` hides the public theme toggle; empty = visitor choice |
 
@@ -170,7 +171,7 @@ Applies to public pages only. Admin theme toggle remains available when forced.
 | `UPLOAD_PROVIDER` | Storage backend selector | `local` | Always — `local` or `vercel-blob` |
 | `UPLOAD_LOCAL_DIR` | Local upload directory | `./storage/uploads` | **`local` only** — ignored for `vercel-blob` |
 | `UPLOAD_PUBLIC_BASE_URL` | Public URL prefix for assets | `/api/assets` | **`local` only** — ignored for `vercel-blob` |
-| `BLOB_READ_WRITE_TOKEN` | Vercel Blob read-write token | — | **`vercel-blob` only** — auto-set when Blob store is connected |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob read-write token | — | Auto-set for a linked store. Private storage also requires an explicit matching store ID. |
 | `UPLOAD_MAX_FILE_SIZE_BYTES` | Max upload size in bytes | `5242880` (5 MB) | Both providers |
 | `UPLOAD_MAX_FILE_SIZE` | Alias for max size | — | Same as above |
 | `STORAGE_MAX_UPLOAD_BYTES` | Another alias | — | Supported in code |
@@ -184,6 +185,7 @@ Applies to public pages only. Admin theme toggle remains available when forced.
 | `UPLOAD_PUBLIC_BASE_URL` | Required (or default) | **Not used** |
 | `BLOB_READ_WRITE_TOKEN` | **Not used** | Legacy static credential, optional with Vercel OIDC |
 | `BLOB_STORE_ID` | **Not used** | Public Blob store ID when using Vercel OIDC |
+| `POSTFORGE_PRIVATE_STORE_ID` | Optional | Explicit private store ID required to use a matching linked Blob token instead of the dedicated token |
 | `BLOB_PRIVATE_READ_WRITE_TOKEN` | **Not used** | Dedicated private store token for `UPLOAD_PROVIDER=vercel-blob-private` |
 | `UPLOAD_MAX_FILE_SIZE_BYTES` | Optional (default 5 MB) | Optional (default 5 MB) |
 
