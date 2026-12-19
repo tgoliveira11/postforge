@@ -6,6 +6,8 @@
 
 ---
 
+[Local Showcase demo](../examples/showcase/README.md) — optional `demo:seed` and `demo:restore` commands for a disposable database.
+
 ## Status legend
 
 | Label | Meaning |
