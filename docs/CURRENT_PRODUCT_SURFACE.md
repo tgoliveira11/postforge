@@ -237,6 +237,8 @@ previous/next navigation click events and their privacy boundaries.
 
 ## PostForge Publisher MCP
 
+New API keys default to 30 days. Administrators can choose 1–365 days or **Never expires** and revoke either type at any time.
+
 Public reference `/mcp/postforge-publisher`. Machine clients use `POST /api/mcp`. Administrators use `/admin/article-mcp`, `/admin/article-mcp/[id]` and the session-protected `/api/admin/article-mcp/keys` endpoint. See the [operator guide and tool reference](article-mcp.md).
 
 ## Responsive article images

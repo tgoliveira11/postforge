@@ -82,7 +82,17 @@ describe("Article MCP key administration", () => {
       scopes: ["articles:write", "articles:publish", "articles:assets", "articles:taxonomy"],
     }));
   });
-  it("blocks arbitrary scopes, unbounded lifetimes, spoofed owners, disabled issuance and suspended admins", async () => {
+  it("passes an explicit no-expiry choice to Secure Auth without expanding permissions", async () => {
+    const response = await POST(request({ ...issue, expiryDays: "never" }));
+    expect(response.status).toBe(201);
+    expect(mock.createKey).toHaveBeenCalledExactlyOnceWith({
+      name: "Agent", expiryDays: null, createdBy: "admin", scopes: ["articles:write"],
+    });
+  });
+  it("blocks arbitrary scopes, invalid lifetimes, spoofed owners, disabled issuance and suspended admins", async () => {
+    for (const expiryDays of [undefined, null, false, "", "30", "Never", -1, 1.5]) {
+      expect((await POST(request({ ...issue, expiryDays }))).status).toBe(400);
+    }
     for (const extra of [{ scopes: ["*"] }, { expiryDays: 0 }, { expiryDays: 366 }, { createdBy: "other" }]) {
       expect((await POST(request({ ...issue, ...extra }))).status).toBe(400);
     }
