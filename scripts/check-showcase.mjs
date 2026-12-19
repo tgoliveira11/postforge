@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 
 // Only the official Vercel project uses this build entry point. Never print values.
+const central = process.env.EMAIL_PROVIDER === "outpost-server";
 const required = [
   "DATABASE_URL",
   "ADMIN_EMAIL",
@@ -9,10 +10,8 @@ const required = [
   "NEXTAUTH_SECRET",
   "TWO_FACTOR_SECRET_ENCRYPTION_KEY",
   "EMAIL_FROM",
-  "RESEND_API_KEY",
-  "CRON_SECRET",
-  "OUTPOST_RECIPIENT_HMAC_KEY",
-  "OUTPOST_ENCRYPTION_KEY",
+  ...(central ? ["OUTPOST_SERVER_KEY", "OUTPOST_EVENT_KEY"] : []),
+  ...(!central ? ["RESEND_API_KEY", "CRON_SECRET", "OUTPOST_RECIPIENT_HMAC_KEY", "OUTPOST_ENCRYPTION_KEY"] : []),
   "GOOGLE_ANALYTICS_MEASUREMENT_ID",
 ];
 const expected = {
@@ -20,7 +19,7 @@ const expected = {
   VERCEL_GIT_COMMIT_REF: "main",
   POSTFORGE_THEME: "showcase",
   POSTFORGE_SHOWCASE_DEPLOYMENT: "1",
-  EMAIL_PROVIDER: "outpost",
+  EMAIL_PROVIDER: central ? "outpost-server" : "outpost",
   EMAIL_VERIFICATION_SEND_ON_REGISTER: "true",
   EMAIL_VERIFICATION_REQUIRE_BEFORE_SIGN_IN: "true",
   UPLOAD_PROVIDER: "vercel-blob-private",
