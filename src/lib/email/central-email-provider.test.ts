@@ -51,3 +51,26 @@ it("does not submit with missing credentials or preview environment", async () =
   await expect(createEmailProvider().send(mail)).rejects.toThrow();
   expect(request).not.toHaveBeenCalled();
 });
+
+const legacy = vi.hoisted(() => vi.fn());
+vi.mock("./outpost-email-provider", () => ({
+  createOutpostEmailProvider: () => ({ send: legacy }),
+}));
+
+it("routes only the admin through the central canary and never retries a rejection locally", async () => {
+  vi.stubEnv("OUTPOST_ACCOUNT_CANARY", "admin");
+  expect(() => createEmailProvider()).toThrow(/Invalid central account cohort/);
+  vi.stubEnv("EMAIL_PROVIDER", "outpost");
+  vi.stubEnv("RESEND_API_KEY", "test");
+  vi.stubEnv("ADMIN_EMAIL", "");
+  expect(() => createEmailProvider()).toThrow(/Invalid central account cohort/);
+  vi.stubEnv("ADMIN_EMAIL", mail.to.toUpperCase());
+  const provider = createEmailProvider();
+  request.mockResolvedValueOnce(new Response(null, { status: 403 }));
+  await expect(provider.send(mail)).rejects.toThrow(/unavailable/);
+  expect(legacy).not.toHaveBeenCalled();
+  const other = { ...mail, to: "user+other@example.invalid" };
+  await provider.send(other);
+  expect(legacy).toHaveBeenCalledWith(other);
+  expect(request).toHaveBeenCalledTimes(1);
+});

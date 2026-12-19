@@ -16,3 +16,7 @@ The provider interface supplies no durable event ID. Token links use a keyed dig
 ## Project-specific checks
 
 Preserve ordinary PostForge installs and the optional embedded provider. The production showcase keeps its publisher allowlist and registration policy. Verify reset and verification links to the showcase origin. Run `npm run build:showcase` with its production configuration. After retirement ensure /api/cron/outpost is absent and no schedule remains.
+
+## Account canary
+
+Keep EMAIL_PROVIDER=outpost and set OUTPOST_ACCOUNT_CANARY=admin only in production after checking ADMIN_EMAIL against the authorized account. Only that exact address (case insensitive) uses central delivery. A rejected or uncertain central submission never falls back. Other accounts keep the configured route. Unset the canary on rollback or when switching EMAIL_PROVIDER to outpost-server. Keep previous submissions frozen during rollback and reconcile uncertain outcomes separately.
