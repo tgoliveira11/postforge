@@ -50,6 +50,23 @@ describe.skipIf(!testUrl)("article MCP HTTP and Secure Auth on disposable Postgr
     }
   });
 
+  it("stores no expiry in Secure Auth and still honors revocation", async () => {
+    const { secureAuth } = await import("@/lib/auth/secure-auth");
+    const { apiKeyService } = await secureAuth.getServices();
+    const { rawKey, apiKey } = await apiKeyService.createKey({
+      name: "No expiry", createdBy: userId, scopes: ["articles:write"], expiryDays: null,
+    });
+    try {
+      const [stored] = await db.select({ expiresAt: apiKeys.expiresAt }).from(apiKeys).where(eq(apiKeys.id, apiKey.id));
+      expect(stored.expiresAt).toBeNull();
+      expect((await apiKeyService.validateKey(rawKey))?.keyId).toBe(apiKey.id);
+      await apiKeyService.revokeKey(apiKey.id, userId);
+      expect(await apiKeyService.validateKey(rawKey)).toBeFalsy();
+    } finally {
+      await db.delete(apiKeys).where(eq(apiKeys.id, apiKey.id));
+    }
+  });
+
   it("publishes only an approved draft and denies a revoked API key", async () => {
     // Import after configuring the isolated environment, before constructing the auth service.
     const { secureAuth } = await import("@/lib/auth/secure-auth");

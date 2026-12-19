@@ -8,6 +8,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ### Added
 
+- Let admins choose **Never expires** for new Publisher MCP keys. The default remains 30 days.
+
 - Add optional local Showcase commands for Publisher MCP seeding and restoring the four original demo articles.
 - Support the [official Showcase deployment](docs/showcase-vercel.md) from main with a production configuration check, invited publisher registration, protected Outpost recovery, linked private Blob storage and the original public covers. Ordinary installations keep their current deployment settings.
 
