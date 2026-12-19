@@ -10,6 +10,10 @@ Licensed under the [MIT License](LICENSE).
 
 ---
 
+## Try the Showcase
+
+[Run a local edition](examples/showcase/README.md) with four illustrated articles, or explore the [feature guide](docs/showcase.md).
+
 ## PostForge Publisher MCP
 
 [Connect an MCP client and explore the tool parameters](docs/article-mcp.md). The public guide lives at `/mcp/postforge-publisher`. Machine access is off by default. Publication requires administrator approval by default.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "PostForge Showcase"
+  short_description: "Maintain the Showcase theme and local demo edition"
+  default_prompt: "Use $postforge-showcase to update and verify the official PostForge Showcase."

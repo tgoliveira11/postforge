@@ -3,6 +3,8 @@
   "version": "0.3.5",
   "private": true,
   "scripts": {
+    "demo:seed": "vitest run --config examples/showcase/vitest.config.ts",
+    "demo:restore": "tsx examples/showcase/restore.ts",
     "dev": "next dev",
     "build": "next build",
     "build:showcase": "node scripts/check-showcase.mjs && next build",

@@ -120,6 +120,15 @@ describe("content validation helpers", () => {
     expect(references.imageAltIssues).toHaveLength(2);
   });
 
+  it("allows the public Publisher guide but rejects the MCP API", () => {
+    const contentMarkdown = "[Guide](/mcp/postforge-publisher) and [API](/api/mcp)";
+    const rows = makeRows({ posts: [makePost({ contentMarkdown })] });
+    const result = validateContentRows(rows, { baseUrl: "https://example.com" });
+    expect(result.issues.map(issue => issue.message)).toEqual([
+      "Broken or non-public internal reference: /api/mcp",
+    ]);
+  });
+
   it("passes valid published content", () => {
     const result = validateContentRows(makeRows(), { baseUrl: "https://example.com" });
 

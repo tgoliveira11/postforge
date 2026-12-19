@@ -56,6 +56,7 @@ const STATIC_PUBLIC_PATHS = new Set([
   "/opengraph-image",
   "/robots.txt",
   "/search",
+  "/mcp/postforge-publisher",
   "/sitemap.xml",
   "/tags",
 ]);
