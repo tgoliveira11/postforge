@@ -75,6 +75,9 @@ if (hosted) {
   const backup = "node_modules/.hosted-source-backup";
   assert(!existsSync(backup));
   renameSync("src", backup);
+  for (const file of readdirSync("scripts")) {
+    if (/^outpost-.*\.ts$/.test(file)) renameSync(join("scripts", file), join(backup, file));
+  }
   cpSync(join(target, "src"), "src", { recursive: true });
   console.log("Hosted central mail profile selected");
 } else {
