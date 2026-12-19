@@ -151,9 +151,9 @@ Delegates to `secureAuth.routes.*` in `src/lib/auth/secure-auth.ts`.
 |--------|-------|---------|
 | GET | `/api/assets/[...path]` | Serve local uploads only (`UPLOAD_PROVIDER=local`) |
 
-### Cron — `/api/cron/*` (Planned)
+### Cron — `/api/cron/*`
 
-**Not implemented.** No routes under `src/app/api/cron/`.
+The [hosted Showcase](showcase-vercel.md) enables `GET /api/cron/outpost` with bearer authentication for Outpost delivery retries and retention. It returns 404 in other deployments. Scheduled publishing remains planned.
 
 ---
 
@@ -209,7 +209,7 @@ Dev/CI scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `test`, `validate`
 | Item | Status |
 |------|--------|
 | `/api/cron/publish-scheduled` | **Planned** — auto-publish scheduled posts |
-| `vercel.json` cron | **Planned** |
+| `vercel.ts` Outpost recovery | **Shipped** — hosted Showcase only, every 30 minutes |
 | Scheduled posts UI + schema | **Shipped** — manual publish until cron exists |
 | `CRON_SECRET` env | Documented; no runtime consumer yet |
 

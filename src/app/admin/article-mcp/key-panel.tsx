@@ -5,7 +5,13 @@ import { useRouter } from "next/navigation";
 
 type Key = { name: string; id: string; scopes: string[]; expires: string; lastUsed: string };
 
-export function KeyPanel({ keys, enabled }: { keys: Key[]; enabled: boolean }) {
+type Props = {
+  keys: Key[];
+  enabled: boolean;
+  hostedShowcase: boolean;
+};
+
+export function KeyPanel({ keys, enabled, hostedShowcase }: Props) {
   const router = useRouter();
   const [secret, setSecret] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,7 +42,9 @@ export function KeyPanel({ keys, enabled }: { keys: Key[]; enabled: boolean }) {
   }
   return (
     <section className="space-y-4 rounded-lg border border-[var(--border)] bg-[var(--card)] p-5">
-      <h2 className="text-lg font-semibold">Secure Auth API keys</h2>
+      <h2 className="text-lg font-semibold">
+        {hostedShowcase ? "Machine-to-machine API keys" : "Secure Auth API keys"}
+      </h2>
       <p>Connect to <code>/api/mcp</code> using a bearer key. Create a separate key for each client.</p>
       {error && <p role="alert">Key management failed. Refresh the page and check your access.</p>}
       {secret ? (
@@ -55,7 +63,7 @@ export function KeyPanel({ keys, enabled }: { keys: Key[]; enabled: boolean }) {
             <legend>Includes article writing and submission. Optional permissions</legend>
             <label className="block"><input type="checkbox" name="scope" value="articles:assets" /> Manage article files</label>
             <label className="block"><input type="checkbox" name="scope" value="articles:taxonomy" /> Create categories and tags</label>
-            <label className="block"><input type="checkbox" name="scope" value="articles:publish" /> Publish without review when server policy allows</label>
+            {!hostedShowcase && <label className="block"><input type="checkbox" name="scope" value="articles:publish" /> Publish without review when server policy allows</label>}
           </fieldset>
           <button disabled={busy} className="rounded bg-[var(--primary)] px-4 py-2 text-white">Create key</button>
         </form>

@@ -26,6 +26,8 @@ For optional analytics, use your own measurement ID and follow the
 [Showcase event map](analytics-events.md#showcase-event-map). To return to the
 original blog, unset `POSTFORGE_THEME` and redeploy.
 
+See the [hosted Showcase runbook](showcase-vercel.md) for the official deployment only.
+
 ## Customize one view
 
 Create `src/themes/journal/index.tsx` with a small home page override.

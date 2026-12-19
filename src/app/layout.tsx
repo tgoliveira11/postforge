@@ -6,6 +6,7 @@ import { secureAuth } from "@/lib/auth/secure-auth";
 import { readPublicSiteTheme } from "@/lib/env";
 
 export const metadata: Metadata = {
+  ...(process.env.POSTFORGE_THEME === "showcase" && { icons: { icon: "/themes/showcase/icon.svg" } }),
   title: "PostForge",
   description: "Markdown-based blog publishing platform",
 };

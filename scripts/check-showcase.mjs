@@ -1,0 +1,46 @@
+import { resolve } from "node:path";
+
+// Only the official Vercel project uses this build entry point. Never print values.
+const required = [
+  "DATABASE_URL",
+  "ADMIN_EMAIL",
+  "APP_BASE_URL",
+  "NEXTAUTH_URL",
+  "NEXTAUTH_SECRET",
+  "TWO_FACTOR_SECRET_ENCRYPTION_KEY",
+  "EMAIL_FROM",
+  "RESEND_API_KEY",
+  "CRON_SECRET",
+  "OUTPOST_RECIPIENT_HMAC_KEY",
+  "OUTPOST_ENCRYPTION_KEY",
+  "GOOGLE_ANALYTICS_MEASUREMENT_ID",
+];
+const expected = {
+  VERCEL_ENV: "production",
+  VERCEL_GIT_COMMIT_REF: "main",
+  POSTFORGE_THEME: "showcase",
+  POSTFORGE_SHOWCASE_DEPLOYMENT: "1",
+  EMAIL_PROVIDER: "outpost",
+  EMAIL_VERIFICATION_SEND_ON_REGISTER: "true",
+  EMAIL_VERIFICATION_REQUIRE_BEFORE_SIGN_IN: "true",
+  UPLOAD_PROVIDER: "vercel-blob-private",
+  AUTH_API_KEYS_ENABLED: "true",
+  ARTICLE_MCP_ENABLED: "true",
+  ARTICLE_MCP_REQUIRE_APPROVAL: "true",
+};
+
+const failures = required.filter((key) => !process.env[key]?.trim());
+for (const [key, value] of Object.entries(expected)) {
+  if (process.env[key] !== value) failures.push(key);
+}
+if (resolve(process.env.UPLOAD_LOCAL_DIR?.trim() || ".") !== resolve("showcase/media")) {
+  failures.push("UPLOAD_LOCAL_DIR");
+}
+if (!process.env.BLOB_PRIVATE_READ_WRITE_TOKEN?.trim()) {
+  const store = process.env.BLOB_READ_WRITE_TOKEN?.match(/^vercel_blob_rw_([a-zA-Z0-9]+)_/);
+  if (!store || process.env.POSTFORGE_PRIVATE_STORE_ID !== "store_" + store[1]) {
+    failures.push("POSTFORGE_PRIVATE_STORE_ID");
+  }
+}
+if (failures.length) throw new Error("Check Showcase configuration: " + failures.join(", "));
+console.log("Showcase production configuration checked.");

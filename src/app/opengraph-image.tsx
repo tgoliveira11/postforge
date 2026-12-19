@@ -10,6 +10,7 @@ export const size = {
 export const contentType = "image/png";
 
 export default function Image() {
+  const showcase = process.env.POSTFORGE_THEME === "showcase";
   const title = process.env.APP_NAME?.trim() || "PostForge";
 
   return new ImageResponse(
@@ -17,7 +18,7 @@ export default function Image() {
       <div
         style={{
           alignItems: "center",
-          background: "#f8fafc",
+          background: showcase ? "#faf6ec" : "#f8fafc",
           color: "#111827",
           display: "flex",
           height: "100%",
@@ -40,7 +41,7 @@ export default function Image() {
         >
           <div
             style={{
-              color: "#2563eb",
+              color: showcase ? "#ed480d" : "#2563eb",
               display: "flex",
               fontSize: 34,
               fontWeight: 700,
@@ -65,7 +66,7 @@ export default function Image() {
                 lineHeight: 1,
               }}
             >
-              Published with PostForge
+              {showcase ? "Your blog, your rules." : "Published with PostForge"}
             </div>
             <div
               style={{
@@ -76,8 +77,9 @@ export default function Image() {
                 maxWidth: 860,
               }}
             >
-              Markdown publishing, public discovery, and article metadata for
-              independent blogs.
+              {showcase
+                ? "An open-source blog template with Markdown, Next.js and Publisher MCP."
+                : "Markdown publishing, public discovery, and article metadata for independent blogs."}
             </div>
           </div>
           <div

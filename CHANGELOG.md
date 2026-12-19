@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Added
+
+- Support the [official Showcase deployment](docs/showcase-vercel.md) from main with a production configuration check, invited publisher registration, protected Outpost recovery, linked private Blob storage and the original public covers. Ordinary installations keep their current deployment settings.
+
 ## [0.3.5] - 2026-12-18
 
 ### Fixed

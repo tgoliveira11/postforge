@@ -11,6 +11,7 @@ export default async function ArticleMcpPage({ searchParams }: Props) {
   const { user } = await requireAdminSession();
   const service = await adminKeyService(user.id);
   if (!service) return <p>An active Secure Auth admin role is required to manage the article MCP.</p>;
+  const hostedShowcase = process.env.POSTFORGE_SHOWCASE_DEPLOYMENT === "1";
   const enabled = articleMcpEnabled() && service.isEnabled();
   const { page, decision } = await searchParams;
   const current = page && /^[1-9]\d{0,4}$/.test(page) ? Number(page) : 1;
@@ -50,7 +51,10 @@ export default async function ArticleMcpPage({ searchParams }: Props) {
           </div>
         </section>
       )}
-      <KeyPanel enabled={enabled} keys={keys
+      <KeyPanel
+        enabled={enabled}
+        hostedShowcase={hostedShowcase}
+        keys={keys
         .filter((key) => !key.revokedAt && key.scopes.includes("articles:write"))
         .map(({ id, name, expiresAt, lastUsedAt, scopes }) => ({
           id, name, scopes, expires: expiresAt?.toISOString() ?? "never", lastUsed: lastUsedAt?.toISOString() ?? "never",
