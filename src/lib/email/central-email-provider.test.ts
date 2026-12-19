@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createEmailProvider } from "./email-provider-factory";
 
@@ -7,6 +8,7 @@ const receipt = { messageId: crypto.randomUUID(), correlationId: crypto.randomUU
 const request = vi.fn();
 beforeEach(() => {
   vi.stubEnv("VERCEL_ENV", "production");
+  vi.stubEnv("NEXTAUTH_SECRET", " local-test ");
   vi.stubEnv("EMAIL_PROVIDER", "outpost-server");
   vi.stubEnv("OUTPOST_SERVER_KEY", key);
   vi.stubEnv("OUTPOST_EVENT_KEY", "e".repeat(43));
@@ -31,7 +33,9 @@ it("binds one auth link to a keyed occurrence and accepts duplicate receipts", a
   expect(options.headers.Authorization).toBe("Bearer " + key);
   expect(options.headers["Idempotency-Key"]).toMatch(/^[a-f0-9]{64}$/);
   expect(options.headers["Idempotency-Key"]).toBe(request.mock.calls[1][1].headers["Idempotency-Key"]);
-  expect(JSON.parse(options.body)).toEqual({ ...event, kind: "raw", expiresAt: expect.any(String) });
+  expect(JSON.parse(options.body)).toEqual({ ...event, kind: "raw",
+    tokenDigest: createHash("sha256").update("local-test:" + "a".repeat(43)).digest("hex"),
+    expiresAt: expect.any(String) });
 });
 it("keeps distinct notifications separate and fails closed without fallback", async () => {
   request.mockResolvedValueOnce(Response.json({}, { status: 202 }))
@@ -47,6 +51,7 @@ it("does not submit with missing credentials or preview environment", async () =
   vi.stubEnv("VERCEL_ENV", "preview");
   await expect(createEmailProvider().send(mail)).rejects.toThrow();
   vi.stubEnv("VERCEL_ENV", "production");
+  vi.stubEnv("NEXTAUTH_SECRET", " local-test ");
   vi.stubEnv("OUTPOST_EVENT_KEY", "");
   await expect(createEmailProvider().send(mail)).rejects.toThrow();
   expect(request).not.toHaveBeenCalled();
@@ -73,4 +78,17 @@ it("routes only the admin through the central canary and never retries a rejecti
   await provider.send(other);
   expect(legacy).toHaveBeenCalledWith(other);
   expect(request).toHaveBeenCalledTimes(1);
+});
+
+it("binds HTML-only links and rejects inconsistent or unkeyed tokens before submission", async () => {
+  const html = '<a href="https://example.invalid/reset?token=' + "b".repeat(43) + '">Reset</a>';
+  const provider = createEmailProvider();
+  request.mockResolvedValueOnce(Response.json({ ...receipt, state: "queued" }, { status: 202 }));
+  await provider.send({ ...mail, html });
+  expect(JSON.parse(request.mock.calls[0][1].body).tokenDigest)
+    .toBe(createHash("sha256").update("local-test:" + "b".repeat(43)).digest("hex"));
+  await expect(provider.send({ ...mail, html, text: "?token=" + "a".repeat(43) })).rejects.toThrow();
+  vi.stubEnv("NEXTAUTH_SECRET", " ");
+  await expect(provider.send({ ...mail, html })).rejects.toThrow();
+  expect(request).toHaveBeenCalledOnce();
 });
