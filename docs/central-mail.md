@@ -20,3 +20,9 @@ Preserve ordinary PostForge installs and the optional embedded provider. The pro
 ## Account canary
 
 Keep EMAIL_PROVIDER=outpost and set OUTPOST_ACCOUNT_CANARY=admin only in production after checking ADMIN_EMAIL against the authorized account. Only that exact address (case insensitive) uses central delivery. A rejected or uncertain central submission never falls back. Other accounts keep the configured route. Unset the canary on rollback or when switching EMAIL_PROVIDER to outpost-server. Keep previous submissions frozen during rollback and reconcile uncertain outcomes separately.
+
+## Hosted production retirement
+
+After approval, clear OUTPOST_ACCOUNT_CANARY and OUTPOST_LEGACY_DRAIN and set EMAIL_PROVIDER=outpost-server on the production project. Use the normal main build command through npm. The hosted build hook constructs a central-only source tree in the disposable Vercel checkout before Next.js starts. It preserves public publisher documentation and excludes local queue routes, direct providers and worker code. The build dependencies may still include the optional embedded package. Do not deploy with a direct next build command that skips this hook.
+
+The client sends the Secure Auth token digest for a single distinct 43-character account token found in HTML or plain text. Duplicate copies of that same token are allowed. An ambiguous token set or missing local authentication secret blocks submission. The Server must accept and seal this digest and check active token state before delivery. Keep credentials confined to their respective applications. Check the production route manifest and scheduler before retiring the previous deployment. Never resume old pending work.

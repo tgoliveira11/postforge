@@ -1,5 +1,5 @@
 import "server-only";
-import { createHmac, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import type { EmailProvider } from "@tgoliveira/secure-auth/email";
 
 const endpoint = "https://outpost-server.vercel.app/api/v1/messages";
@@ -17,12 +17,23 @@ export function createCentralEmailProvider(): EmailProvider {
         throw unavailable();
       }
       // One authentication link is one occurrence. Distinct notices can have identical text.
-      const link = (text ?? "").match(/[?&]token=([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/);
+      const tokens = new Set<string>();
+      for (const part of [text ?? "", html]) {
+        for (const match of part.matchAll(/(?:[?&]|&amp;)token=([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/g)) {
+          tokens.add(match[1]!);
+        }
+      }
+      const [token] = tokens;
+      const secret = process.env.NEXTAUTH_SECRET?.trim();
+      if (tokens.size > 1 || (token && !secret)) throw unavailable();
+      const tokenDigest = token
+        ? createHash("sha256").update(`${secret}:${token}`).digest("hex")
+        : undefined;
       const id = createHmac("sha256", eventKey)
-        .update(JSON.stringify(["secure-auth/v1", to, subject, link?.[1] ?? randomUUID()]))
+        .update(JSON.stringify(["secure-auth/v1", to, subject, token ?? randomUUID()]))
         .digest("hex");
       const body = JSON.stringify({
-        kind: "raw", to, subject, html, text, expiresAt: new Date(Date.now() + 300_000).toISOString(),
+        kind: "raw", tokenDigest, to, subject, html, text, expiresAt: new Date(Date.now() + 300_000).toISOString(),
       });
       try {
         const response = await fetch(endpoint, {
