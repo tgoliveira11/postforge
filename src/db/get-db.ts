@@ -1,3 +1,5 @@
+import { measureSql } from "@/lib/showcase-idle";
+import { logQuery } from "./showcase-metrics";
 import { authSchema } from "@tgoliveira/secure-auth/drizzle/schema";
 import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres, { type Sql } from "postgres";
@@ -50,7 +52,7 @@ function getDb(): DbClient {
 
   const client = createPostgresClient(connectionString);
   globalForDb.__postforgePostgres = client;
-  globalForDb.__postforgeDb = drizzle(client, { schema: fullSchema });
+  globalForDb.__postforgeDb = drizzle(client, { schema: fullSchema, logger: measureSql() ? { logQuery } : false });
   return globalForDb.__postforgeDb;
 }
 
