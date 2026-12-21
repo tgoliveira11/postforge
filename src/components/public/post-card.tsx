@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public/public-link";
 import { PostImage } from "@/components/public/post-image";
 import { PostMeta } from "@/components/public/post-meta";
 import { DEFAULT_VISIBLE_TAGS, limitTagsForDisplay } from "@/modules/public/public-display";

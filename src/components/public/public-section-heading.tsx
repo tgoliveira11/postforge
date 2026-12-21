@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public/public-link";
 
 export function PublicSectionHeading({
   id,

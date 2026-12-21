@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public/public-link";
 import { PUBLIC_SEARCH_PATH } from "@/modules/public/search";
 
 export function SearchForm({

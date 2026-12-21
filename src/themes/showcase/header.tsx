@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public/public-link";
 import type { BlogConfig } from "@/modules/public/blog-config";
 import { POSTFORGE_REPO_URL as repo } from "@/modules/public/postforge-meta";
 import { ThemeToggle } from "@/components/theme/theme-toggle";

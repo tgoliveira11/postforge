@@ -1,5 +1,6 @@
+import { idlePilot } from "@/lib/showcase-idle";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/public/public-link";
 import { POSTFORGE_REPO_URL as repo } from "@/modules/public/postforge-meta";
 import { version } from "../../../package.json";
 import type { PublicTheme } from "../types";
@@ -128,7 +129,7 @@ export const Home: PublicTheme["Home"] = ({ config, featuredPost, recent }) => {
         </div>
       </section>
       <div className="darkroom">
-        <Workshop />
+        <Workshop delay={idlePilot() ? 24 : undefined} />
       </div>
       <section className="wrap block-section" id="articles">
         <div className="kicker">03 / Published articles</div>

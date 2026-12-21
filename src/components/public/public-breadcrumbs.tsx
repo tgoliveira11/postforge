@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public/public-link";
 import type { ReactNode } from "react";
 
 export function PublicBackLink({ href, children }: { href: string; children: ReactNode }) {

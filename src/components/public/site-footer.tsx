@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public/public-link";
 import type { BlogConfig } from "@/modules/public/blog-config";
 import { POSTFORGE_REPO_URL } from "@/modules/public/postforge-meta";
 import { PUBLIC_CONTENT_MAX_WIDTH_CLASS } from "./public-layout-constants";

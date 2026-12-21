@@ -1,3 +1,4 @@
+import { idlePilot } from "@/lib/showcase-idle";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { extractPostViewRequest } from "@/modules/analytics/analytics.request";
@@ -43,12 +44,14 @@ export async function POST(request: Request) {
   let postSlug: string | null = parsed.data.slug ?? null;
 
   if (parsed.data.slug) {
-    const bundle = await getPublishedPostBundleBySlug(parsed.data.slug);
-    if (!bundle) {
+    const post = idlePilot()
+      ? await postsRepo.findPublishedPostBySlug(parsed.data.slug)
+      : (await getPublishedPostBundleBySlug(parsed.data.slug))?.post;
+    if (!post) {
       return NextResponse.json({ ok: false, reason: "not_found" }, { status: 404 });
     }
-    postId = bundle.post.id;
-    postSlug = bundle.post.slug;
+    postId = post.id;
+    postSlug = post.slug;
   } else if (parsed.data.postId) {
     const post = await postsRepo.findPostById(parsed.data.postId);
     if (!post) {
