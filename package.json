@@ -1,6 +1,6 @@
 {
   "name": "postforge",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "private": true,
   "scripts": {
     "demo:seed": "vitest run --config examples/showcase/vitest.config.ts",
