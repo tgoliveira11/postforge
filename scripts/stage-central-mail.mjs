@@ -8,10 +8,10 @@ import assert from "node:assert/strict";
 // Vercel builds from a disposable checkout, which may not include Git metadata.
 const hosted = process.argv.includes("--hosted-build");
 if (hosted) {
+  if (process.env.POSTFORGE_SHOWCASE_DEPLOYMENT !== "1") process.exit(0);
   if (process.env.VERCEL !== "1" || process.env.VERCEL_ENV !== "production" ||
       process.env.EMAIL_PROVIDER !== "outpost-server" ||
-      process.env.POSTFORGE_SHOWCASE_DEPLOYMENT !== "1") process.exit(0);
-  if (process.env.OUTPOST_ACCOUNT_CANARY || process.env.OUTPOST_LEGACY_DRAIN === "1" ||
+      process.env.OUTPOST_ACCOUNT_CANARY || process.env.OUTPOST_LEGACY_DRAIN === "1" ||
       !["OUTPOST_SERVER_KEY", "OUTPOST_EVENT_KEY", "NEXTAUTH_SECRET"].every(key => process.env[key]?.trim())) {
     throw new Error("Invalid hosted central mail profile");
   }
@@ -31,6 +31,12 @@ const tracked = hosted
   : execFileSync("git", ["ls-files","-z","src","public","docs/article-mcp.md","LICENSE","next.config.ts",
   "postcss.config.mjs","tsconfig.json", "showcase/media","scripts/check-showcase.mjs"], {encoding:"utf8"}).split("\0").filter(Boolean);
 for (const path of new Set([...tracked,"src/lib/email/central-email-provider.ts"])) {
+  // Keep only the static tombstone, never a worker or a redirect lookup.
+  if (path === "src/app/api/cron/outpost/route.ts") {
+    assert.doesNotMatch(read(path), /import|require|worker/);
+    save(path, read(path));
+    continue;
+  }
   if (/\.test\.tsx?$|(^|\/)outpost[./-]|^src\/lib\/email\/(dev-|resend-|email-provider-factory)/.test(path)) continue;
   assert(lstatSync(path).isFile());
   let text;

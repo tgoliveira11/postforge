@@ -16,6 +16,9 @@ it("stages hosted builds without reusing or modifying cached source backups", ()
     write("package-lock.json", '{"packages":{"":{"dependencies":{}}}}');
     write("docs/article-mcp.md", "Guide");
     write("src/lib/email/central-email-provider.ts", "export {}");
+    write("src/lib/email/outpost.ts", "throw Error('local queue')");
+    write("src/lib/email/outpost-email-provider.ts", "throw Error('local provider')");
+    write("src/lib/email/resend-email-provider.ts", "throw Error('direct delivery')");
     write("scripts/outpost-worker.ts", "export {}");
     write(cached + "/sentinel", "cached");
     for (let i = 0; i < 2; i++) {
@@ -28,6 +31,9 @@ it("stages hosted builds without reusing or modifying cached source backups", ()
         },
       });
       expect(existsSync(join(cwd, "src/lib/email/email-provider-factory.ts"))).toBe(true);
+      expect(readdirSync(join(cwd, "src/lib/email")).sort()).toEqual([
+        "central-email-provider.ts", "email-provider-factory.ts",
+      ]);
       expect(existsSync(join(cwd, "scripts/outpost-worker.ts"))).toBe(false);
       expect(readdirSync(join(cwd, cached))).toEqual(["sentinel"]);
       expect(readdirSync(cwd).some(name => name.startsWith(".hosted-swap-"))).toBe(false);

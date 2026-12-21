@@ -115,3 +115,21 @@ it("fails closed for malformed credentials and mismatched admission receipts", a
   }
   expect(request).toHaveBeenCalledTimes(4);
 });
+
+it("rejects all local overrides and never falls back on the hosted Showcase", async () => {
+  vi.stubEnv("POSTFORGE_SHOWCASE_DEPLOYMENT", "1");
+  legacy.mockClear();
+  for (const name of ["outpost", "console", "resend"] as const) {
+    expect(() => createEmailProvider(name)).toThrow("Central mail profile required");
+  }
+  vi.stubEnv("OUTPOST_ACCOUNT_CANARY", "admin");
+  expect(() => createEmailProvider()).toThrow("Central mail profile required");
+  vi.stubEnv("OUTPOST_ACCOUNT_CANARY", "");
+  vi.stubEnv("OUTPOST_LEGACY_DRAIN", "1");
+  expect(() => createEmailProvider()).toThrow("Central mail profile required");
+  vi.stubEnv("OUTPOST_LEGACY_DRAIN", "");
+  request.mockResolvedValueOnce(new Response(null, { status: 503 }));
+  await expect(createEmailProvider().send(mail)).rejects.toThrow(/unavailable/);
+  expect(request).toHaveBeenCalledOnce();
+  expect(legacy).not.toHaveBeenCalled();
+});
