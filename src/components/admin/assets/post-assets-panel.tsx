@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/admin/admin-link";
 import type { Asset } from "@/modules/assets/assets.types";
 import { AssetGrid } from "./asset-grid";
 import { AssetUploadForm } from "./asset-upload-form";

@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+- Load admin link destinations on navigation to prevent speculative requests for private pages.
+
 - Exclude embedded delivery from hosted central builds and bind account links to their Secure Auth token digest.
 
 - Add opt-in Outpost Server delivery and an admin-only canary for account email. See [migration](docs/central-mail.md).

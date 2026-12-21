@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/admin/admin-link";
 import { notFound, forbidden } from "next/navigation";
 import { z } from "zod";
 import { AdminBackLink } from "@/components/admin/admin-back-link";

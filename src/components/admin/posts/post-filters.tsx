@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/admin/admin-link";
 import { TagFilterCombobox } from "@/components/admin/posts/tag-filter-combobox";
 import {
   ADMIN_POSTS_RESET_PATH,

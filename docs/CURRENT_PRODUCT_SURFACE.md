@@ -61,6 +61,8 @@ Route group `(public)` does not affect URLs. The public header shows direct link
 
 ## 2. Admin routes (Shipped)
 
+Admin links disable Next.js prefetch on visibility and hover. Navigation, authentication and private cache rules are unchanged.
+
 Protected by `requireAdminSession()` — authenticated user whose email matches `ADMIN_EMAIL`.
 
 | Route | Purpose |

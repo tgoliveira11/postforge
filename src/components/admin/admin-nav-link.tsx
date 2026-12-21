@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/admin/admin-link";
 import { usePathname } from "next/navigation";
 import { type AdminNavItem, isAdminNavItemActive } from "@/modules/admin/admin-navigation";
 

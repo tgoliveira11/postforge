@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/admin/admin-link";
 import { AdminSignOutButton } from "./admin-sign-out-button";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { adminNavItems } from "@/modules/admin/admin-navigation";
