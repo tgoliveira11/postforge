@@ -1,3 +1,4 @@
+import { reservedDiscovery } from "@/lib/showcase-idle";
 import { ConflictError, NotFoundError } from "@/lib/errors";
 import * as repo from "./redirects.repository";
 import type { Redirect } from "./redirects.types";
@@ -5,6 +6,10 @@ import { createRedirectSchema, type CreateRedirectInput } from "./redirects.vali
 
 export async function createRedirect(input: CreateRedirectInput): Promise<Redirect> {
   const parsed = createRedirectSchema.parse(input);
+
+  if (reservedDiscovery(parsed.sourcePath)) {
+    throw new ConflictError("Reserved Showcase discovery path");
+  }
 
   if (await repo.findRedirectBySourcePath(parsed.sourcePath)) {
     throw new ConflictError("Redirect already exists for source path");

@@ -9,7 +9,7 @@ type PageProps = {
 export default async function LegacyRedirectPage({ params }: PageProps) {
   const { legacyPath } = await params;
   const sourcePath = normalizeUrlPath(`/${legacyPath.join("/")}`);
-  const redirect = await redirectsRepo.findRedirectBySourcePath(sourcePath);
+  const redirect = await redirectsRepo.publicRedirect(sourcePath);
 
   if (!redirect) {
     notFound();

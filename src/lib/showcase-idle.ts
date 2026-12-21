@@ -10,3 +10,10 @@ export function idlePilot() {
 export function measureSql() {
   return hosted() && process.env.POSTFORGE_SHOWCASE_SQL_METRICS === "1";
 }
+
+// The hosted bearer-only server has no OAuth or OIDC discovery documents.
+// Keep this list exact. Other well-known documents can be legitimate redirects.
+export function reservedDiscovery(path: string) {
+  return idlePilot() &&
+    /^\/\.well-known\/(oauth-protected-resource|oauth-authorization-server|openid-configuration)(\/api\/mcp)?$/.test(path);
+}
