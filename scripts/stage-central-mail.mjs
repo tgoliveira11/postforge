@@ -1,6 +1,6 @@
 // Build a fresh hosted-only tree after legacy dispatch and retention have been reconciled.
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, readdirSync, renameSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, lstatSync } from "node:fs";
+import { cpSync, rmSync, readdirSync, renameSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, lstatSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import assert from "node:assert/strict";
@@ -72,13 +72,14 @@ assert.ok(read(hosted ? "docs/article-mcp.md" : join(target, "docs/article-mcp.m
 assert.doesNotMatch(read(join(target, "package.json")), /"(@tgoliveira\/outpost|resend)"/);
 if (hosted) {
   // Swap only the build sandbox source. Next traces only the central application.
-  const backup = "node_modules/.hosted-source-backup";
-  assert(!existsSync(backup));
-  renameSync("src", backup);
+  // Keep the swap on the checkout filesystem and outside the restored dependency cache.
+  const backup = mkdtempSync(".hosted-swap-");
+  renameSync("src", join(backup, "src"));
   for (const file of readdirSync("scripts")) {
     if (/^outpost-.*\.ts$/.test(file)) renameSync(join("scripts", file), join(backup, file));
   }
   cpSync(join(target, "src"), "src", { recursive: true });
+  rmSync(backup, { recursive: true });
   console.log("Hosted central mail profile selected");
 } else {
   console.log(target);
