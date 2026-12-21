@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/admin/admin-link";
 import type { Post } from "@/modules/posts/posts.types";
 import { publicPostPath } from "@/modules/posts/slug";
 import { AdminStatusBadge } from "../admin-status-badge";

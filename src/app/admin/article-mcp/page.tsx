@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/admin/admin-link";
 import { AdminPageTitle } from "@/components/admin/admin-page-title";
 import { requireAdminSession } from "@/modules/admin/authorization";
 import { listPendingArticles } from "@/modules/article-mcp/workflow";

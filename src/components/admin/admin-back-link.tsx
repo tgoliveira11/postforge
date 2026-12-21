@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/admin/admin-link";
 import { ArrowLeftIcon } from "@/components/admin/admin-icons";
 
 export function AdminBackLink({ href, label }: { href: string; label: string }) {

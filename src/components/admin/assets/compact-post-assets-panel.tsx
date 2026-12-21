@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/admin/admin-link";
 import { useState } from "react";
 import type { Asset } from "@/modules/assets/assets.types";
 import { AssetInsertButton } from "./asset-insert-button";

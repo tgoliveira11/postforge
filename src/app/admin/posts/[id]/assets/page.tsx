@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/admin/admin-link";
 import { notFound } from "next/navigation";
 import { AdminPageTitle } from "@/components/admin/admin-page-title";
 import { AssetGrid } from "@/components/admin/assets/asset-grid";
