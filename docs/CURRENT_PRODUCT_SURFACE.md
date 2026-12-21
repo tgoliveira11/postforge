@@ -157,7 +157,7 @@ Delegates to `secureAuth.routes.*` in `src/lib/auth/secure-auth.ts`.
 
 ### Cron — `/api/cron/*`
 
-The [hosted Showcase](showcase-vercel.md) enables `GET /api/cron/outpost` with bearer authentication for Outpost delivery retries and retention. It returns 404 in other deployments. Scheduled publishing remains planned.
+The [hosted Showcase](showcase-vercel.md) delegates account delivery to Outpost Server. The retired `GET /api/cron/outpost` returns a static 404 without a database lookup. Scheduled publishing remains planned.
 
 ---
 
@@ -213,7 +213,7 @@ Dev/CI scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `test`, `validate`
 | Item | Status |
 |------|--------|
 | `/api/cron/publish-scheduled` | **Planned** — auto-publish scheduled posts |
-| `vercel.ts` Outpost recovery | **Shipped** — hosted Showcase only, every 30 minutes |
+| Hosted account delivery | **Shipped** — central Outpost Server with no local cron |
 | Scheduled posts UI + schema | **Shipped** — manual publish until cron exists |
 | `CRON_SECRET` env | Documented; no runtime consumer yet |
 
@@ -230,7 +230,7 @@ Dev/CI scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `test`, `validate`
 
 ## Optional Outpost email worker
 
-The `outpost` email provider queues mail in PostgreSQL for `npm run outpost:tick`. See [environment setup](ENVIRONMENT_VARIABLES.md#optional-outpost-email-queue).
+Outside the hosted Showcase, the `outpost` email provider queues mail in PostgreSQL for `npm run outpost:tick`. See [environment setup](ENVIRONMENT_VARIABLES.md#optional-outpost-email-queue).
 
 ## GA4 article discovery events
 

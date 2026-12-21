@@ -26,19 +26,21 @@ keep their own config and exclude the optional `vercel.ts` when syncing.
   the public directory. New uploads use private Blob storage. A dedicated
   `BLOB_PRIVATE_READ_WRITE_TOKEN` takes precedence. With a linked Vercel token,
   explicitly pin the private store using `POSTFORGE_PRIVATE_STORE_ID`.
-- Use Outpost with Resend. The app queues mail and starts delivery after
-  responding. The authenticated `/api/cron/outpost` job retries delivery and
-  handles retention every 30 minutes. Vercel supplies `CRON_SECRET` as a bearer
-  token. No additional worker is required for the hosted project.
+- Use [Outpost Server](central-mail.md) for every account message. Set
+  `EMAIL_PROVIDER=outpost-server`, `OUTPOST_SERVER_KEY` and `OUTPOST_EVENT_KEY`.
+  Clear the canary and legacy drain flags. The hosted build rejects local
+  delivery. Do not configure a local mail worker, provider fallback or cron.
 
 ## Release verification
 
 Match the production deployment commit to GitHub main. Check the canonical URL,
 the four cover responses, RSS, Markdown search, the Publisher guide and the
 old category redirects. Verify that login and registration load without GA4,
-admin redirects to login, and anonymous MCP POST and cron GET return 401.
-Confirm the Outpost schedule in Vercel. For a regression, roll back to the
-previous ready production deployment before investigating. Preserve the
+admin redirects to login and anonymous MCP POST returns 401.
+Confirm that both the deployment and project have no Outpost schedule.
+The retired cron path must return 404 even with an old bearer credential.
+For a regression, roll back only to a verified central-only deployment.
+Keep the central keys and provider selected. Never replay local mail. Preserve the
 existing database, Blob store, domain aliases and environment settings.
 
 For the optional registration integration test, use a separate freshly migrated

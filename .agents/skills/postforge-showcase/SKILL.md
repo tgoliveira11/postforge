@@ -21,5 +21,6 @@ work follow the postforge-article skill and require human review.
 
 Run npm run validate. Check the Vercel project and main commit before verifying
 an authorized deployment. Confirm invite-only registration, Outpost verification,
-protected admin, cron and MCP endpoints and the custom domain. Keep production
+protected admin and MCP endpoints, central-only delivery, no mail cron,
+a static 404 at the retired worker URL and the custom domain. Keep production
 secrets and databases separate from previews and local tests.

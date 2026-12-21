@@ -34,7 +34,8 @@ keeps the site's existing authentication, storage and mail settings.
   the writing model.
 - **Delivery.** [Mail providers](EMAIL_PROVIDERS.md) include local console
   delivery, Resend and the optional PostgreSQL Outpost queue. The hosted
-  Showcase retries queued messages every 30 minutes.
+  Showcase sends all account messages to [Outpost Server](central-mail.md),
+  which handles delivery, retries and retention.
 - **Measurement.** Built-in dashboards report views, daily trends and popular
   articles. Optional [GA4 events](analytics-events.md) cover discovery,
   reading, media delivery, the editor and outbound actions.
