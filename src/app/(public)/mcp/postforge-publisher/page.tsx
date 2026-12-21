@@ -1,3 +1,4 @@
+import { idlePilot } from "@/lib/showcase-idle";
 import { load } from "cheerio";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -30,8 +31,18 @@ async function readGuide() {
   return { html: $.html(), sections };
 }
 
+// The Markdown file is immutable for the lifetime of a hosted build.
+let compiled: ReturnType<typeof readGuide> | undefined;
+function loadGuide() {
+  if (!idlePilot()) return readGuide();
+  return compiled ??= readGuide().catch(error => {
+    compiled = undefined;
+    throw error;
+  });
+}
+
 export default async function PublisherGuide() {
-  const [config, guide] = await Promise.all([getBlogConfig(), readGuide()]);
+  const [config, guide] = await Promise.all([getBlogConfig(), loadGuide()]);
   const { Layout, Guide } = getPublicTheme();
 
   return (

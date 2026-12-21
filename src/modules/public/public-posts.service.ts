@@ -1,3 +1,4 @@
+import { idlePilot } from "@/lib/showcase-idle";
 import * as repo from "./public-posts.repository";
 import { getBlogConfig } from "./blog-config";
 import {
@@ -11,9 +12,9 @@ import { HOME_TOPICS_TAG_LIMIT, splitHomePosts } from "./public-display";
 export async function getHomePagePosts() {
   const config = await getBlogConfig();
   const recentLimit = readHomeRecentPostsLimit();
-  const bundles = await repo.listPublishedPostBundles({
-    limit: recentLimit + 5,
-  });
+  const bundles = idlePilot()
+    ? await repo.listShowcaseCards(recentLimit + 5)
+    : await repo.listPublishedPostBundles({ limit: recentLimit + 5 });
   const { featuredPost, recent } = splitHomePosts(bundles, recentLimit);
 
   return {

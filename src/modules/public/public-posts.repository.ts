@@ -389,3 +389,16 @@ export async function findAssetById(assetId: string): Promise<Asset | null> {
   const [asset] = await db.select().from(assets).where(eq(assets.id, assetId)).limit(1);
   return asset ?? null;
 }
+
+// Showcase cards render the category and cover, but never tags or topic lists.
+export async function listShowcaseCards(limit: number): Promise<PublicPostBundle[]> {
+  const rows = await db
+    .select({ post: posts, category: categories, coverAsset: assets })
+    .from(posts)
+    .leftJoin(categories, eq(categories.id, posts.categoryId))
+    .leftJoin(assets, eq(assets.id, posts.coverAssetId))
+    .where(publishedPostFilter())
+    .orderBy(...getPublicPostOrderBy())
+    .limit(limit);
+  return rows.map(row => ({ ...row, tags: [] }));
+}
