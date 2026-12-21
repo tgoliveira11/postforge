@@ -8,6 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [0.3.7] - 2026-12-21
 
+- Isolate hosted source swaps from restored dependency caches.
 - Align Next.js and eslint-config-next on 16.5.3.
 - Load admin link destinations on navigation to prevent speculative requests for private pages.
 
