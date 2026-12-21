@@ -1,3 +1,4 @@
+import { idlePilot } from "@/lib/showcase-idle";
 import { NextResponse } from "next/server";
 import { getBlogConfig } from "@/modules/public/blog-config";
 import { buildRssXml } from "@/modules/public/rss";
@@ -16,7 +17,7 @@ export async function GET() {
   return new NextResponse(xml, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
-      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=600",
+      "Cache-Control": idlePilot() ? "no-store" : "public, s-maxage=3600, stale-while-revalidate=600",
     },
   });
 }

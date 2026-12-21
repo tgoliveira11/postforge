@@ -1,3 +1,4 @@
+import { idlePilot } from "@/lib/showcase-idle";
 import { getBlogConfig } from "@/modules/public/blog-config";
 import {
   listPublicCategories,
@@ -17,7 +18,7 @@ export async function GET() {
   return new Response(buildLlmsFullTxt({ config, posts, tags, categories }), {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=600",
+      "Cache-Control": idlePilot() ? "no-store" : "public, s-maxage=3600, stale-while-revalidate=600",
     },
   });
 }
