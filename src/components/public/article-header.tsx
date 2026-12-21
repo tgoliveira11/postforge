@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public/public-link";
 import { PostImage } from "@/components/public/post-image";
 import { ArticleMeta } from "@/components/public/article-meta";
 import type { PublicPostBundle } from "@/modules/public/public-posts.repository";

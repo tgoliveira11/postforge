@@ -1,5 +1,5 @@
 import { PublicPagination } from "@/components/public/public-pagination";
-import Link from "next/link";
+import Link from "@/components/public/public-link";
 import { PublicPageHero } from "@/components/public/public-page-hero";
 import { PublicPageShell } from "@/components/public/public-page-shell";
 import { PublicSectionHeading } from "@/components/public/public-section-heading";

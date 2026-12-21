@@ -16,10 +16,12 @@ it("blocks an ambiguous hosted profile before touching the checkout", async () =
   vi.stubEnv("POSTFORGE_SHOWCASE_DEPLOYMENT", "1");
   vi.stubEnv("EMAIL_PROVIDER", "outpost-server");
   vi.stubEnv("OUTPOST_ACCOUNT_CANARY", "admin");
-  vi.stubEnv("OUTPOST_SERVER_KEY", "");
   const previous = process.argv;
   try {
     process.argv = ["node", "stage-central-mail.mjs", "--hosted-build"];
+    vi.stubEnv("OUTPOST_SERVER_KEY", "fixture");
+    vi.stubEnv("OUTPOST_EVENT_KEY", "fixture");
+    vi.stubEnv("NEXTAUTH_SECRET", "fixture");
     await expect(import("./stage-central-mail.mjs")).rejects.toThrow("Invalid hosted central mail profile");
     vi.resetModules();
     vi.stubEnv("OUTPOST_ACCOUNT_CANARY", "");
@@ -27,6 +29,11 @@ it("blocks an ambiguous hosted profile before touching the checkout", async () =
     await expect(import("./stage-central-mail.mjs")).rejects.toThrow("Invalid hosted central mail profile");
     vi.resetModules();
     vi.stubEnv("OUTPOST_LEGACY_DRAIN", "");
+    vi.stubEnv("EMAIL_PROVIDER", "outpost");
+    await expect(import("./stage-central-mail.mjs")).rejects.toThrow("Invalid hosted central mail profile");
+    vi.resetModules();
+    vi.stubEnv("EMAIL_PROVIDER", "outpost-server");
+    vi.stubEnv("OUTPOST_SERVER_KEY", "");
     await expect(import("./stage-central-mail.mjs")).rejects.toThrow("Invalid hosted central mail profile");
   } finally {
     process.argv = previous;

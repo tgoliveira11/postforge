@@ -177,3 +177,12 @@ describe("Outpost email configuration", () => {
     }
   });
 });
+
+it("blocks the embedded worker on the hosted Showcase before opening the database", () => {
+  vi.stubEnv("POSTFORGE_SHOWCASE_DEPLOYMENT", "1");
+  try {
+    expect(() => getOutpost()).toThrow("Embedded Outpost is disabled");
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

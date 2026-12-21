@@ -14,6 +14,10 @@ import { readEmailFrom, readEnv, readResendApiKey } from "@/lib/env";
 let outpost: ReturnType<typeof createOutpost> | undefined;
 
 export function getOutpost() {
+  // Also guard the standalone CLI and any direct calls, before accessing the pool.
+  if (readEnv("POSTFORGE_SHOWCASE_DEPLOYMENT") === "1") {
+    throw new Error("Embedded Outpost is disabled on the hosted Showcase");
+  }
   if (outpost) return outpost;
 
   const apiKey = readResendApiKey();

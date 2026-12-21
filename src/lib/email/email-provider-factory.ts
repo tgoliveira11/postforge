@@ -29,6 +29,12 @@ export function createEmailProvider(providerName?: EmailProviderName): EmailProv
   const name = providerName ?? resolveEmailProviderName();
 
   const cohort = process.env.OUTPOST_ACCOUNT_CANARY;
+  if (process.env.POSTFORGE_SHOWCASE_DEPLOYMENT === "1") {
+    if (name !== "outpost-server" || readEmailProvider() !== name || cohort || process.env.OUTPOST_LEGACY_DRAIN === "1") {
+      throw new Error("Central mail profile required");
+    }
+    return createCentralEmailProvider();
+  }
   if (!cohort) return createTransport(name);
   const admin = readAdminEmail();
   if (cohort !== "admin" || name !== "outpost" || process.env.VERCEL_ENV !== "production" ||

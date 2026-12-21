@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public/public-link";
 import type { Post } from "@/modules/posts/posts.types";
 import { publicPostPath } from "@/modules/posts/slug";
 

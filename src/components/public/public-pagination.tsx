@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public/public-link";
 import { buildPublicPagePath } from "@/lib/pagination";
 
 export function PublicPagination({

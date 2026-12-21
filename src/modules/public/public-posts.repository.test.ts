@@ -171,3 +171,26 @@ describe("public posts repository", () => {
     expect(limitMock).toHaveBeenCalledWith(10);
   });
 });
+
+it("loads only missed Showcase relations in batches and assigns tags by post", async () => {
+  vi.stubEnv("POSTFORGE_SHOWCASE_IDLE", "1");
+  vi.stubEnv("POSTFORGE_SHOWCASE_DEPLOYMENT", "1");
+  vi.stubEnv("POSTFORGE_THEME", "showcase");
+  try {
+    const a = makePost("batch-a", { categoryId: "c", coverAssetId: "image" });
+    const b = makePost("batch-b", { categoryId: "c" });
+    const tag = { id: "tag" };
+    mockFeedQuery([a, b]);
+    whereMock.mockReturnValueOnce({ orderBy: orderByMock })
+      .mockResolvedValueOnce([{ id: "c" }]).mockResolvedValueOnce([{ id: "image" }]);
+    orderByMock.mockResolvedValueOnce([{ postId: b.id, tag }]);
+    const before = selectMock.mock.calls.length;
+    expect(await listPublishedPostsForFeed()).toMatchObject([
+      { post: a, category: { id: "c" }, coverAsset: { id: "image" }, tags: [] },
+      { post: b, category: { id: "c" }, coverAsset: null, tags: [tag] },
+    ]);
+    expect(selectMock.mock.calls.length - before).toBe(4);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 const example =
   "## One idea a week\n\nThe trick is to start **small**.\n\n- Write down a question\n- Test the answer\n- Share what you learned\n\n> The next edition starts here.";
 
-export function Workshop() {
+export function Workshop({ delay = 100 }: { delay?: number }) {
   const [value, setValue] = useState(example);
   const [html, setHtml] = useState("");
   useEffect(() => {
@@ -22,12 +22,12 @@ export function Workshop() {
       } catch {
         if (active) setHtml("<p>Preview unavailable. Try editing again.</p>");
       }
-    }, 100);
+    }, delay);
     return () => {
       active = false;
       clearTimeout(timer);
     };
-  }, [value]);
+  }, [value, delay]);
   return (
     <section id="editor" className="wrap block-section">
       <span className="kicker">02 / Live editor</span>

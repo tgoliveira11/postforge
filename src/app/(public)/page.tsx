@@ -1,3 +1,4 @@
+import { idlePilot } from "@/lib/showcase-idle";
 import { getPublicTheme } from "@/themes/registry";
 import { getBlogConfig } from "@/modules/public/blog-config";
 import {
@@ -14,7 +15,7 @@ export async function generateMetadata() {
 export default async function HomePage() {
   const { config, featuredPost, recent } = await getHomePagePosts();
   const hasPublishedPosts = Boolean(featuredPost);
-  const topics = hasPublishedPosts ? await getHomePageTopics() : null;
+  const topics = hasPublishedPosts && !idlePilot() ? await getHomePageTopics() : null;
   const { Layout, Home } = getPublicTheme();
 
   return (

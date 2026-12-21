@@ -1,3 +1,4 @@
+import { idlePilot } from "@/lib/showcase-idle";
 import { cache } from "react";
 import { withReaderCache } from "./reader-cache";
 import { and, asc, desc, eq, exists, inArray, isNotNull, ne, or, sql, type SQL } from "drizzle-orm";
@@ -58,7 +59,7 @@ export async function listPublishedPostBundles(
     .limit(options.limit ?? 12)
     .offset(options.offset ?? 0);
 
-  return Promise.all(rows.map((post) => hydratePostBundle(post)));
+  return hydrateList(rows);
 }
 
 export async function listPublishedPostBundlesPaginated(options: {
@@ -82,7 +83,7 @@ export async function listPublishedPostBundlesPaginated(options: {
     countPublishedPosts({ excludePostId: options.excludePostId }),
   ]);
 
-  const items = await Promise.all(rows.map((post) => hydratePostBundle(post)));
+  const items = await hydrateList(rows);
 
   return buildPaginatedResult(items, {
     page: options.page,
@@ -124,7 +125,7 @@ export async function searchPublishedPostBundles(
     .limit(options.limit ?? 12)
     .offset(options.offset ?? 0);
 
-  return Promise.all(rows.map((post) => hydratePostBundle(post)));
+  return hydrateList(rows);
 }
 
 export async function listPublishedPostBundlesByCategorySlug(
@@ -147,7 +148,7 @@ export async function listPublishedPostBundlesByCategorySlug(
     .limit(options.limit ?? 12)
     .offset(options.offset ?? 0);
 
-  const bundles = await Promise.all(rows.map((post) => hydratePostBundle(post)));
+  const bundles = await hydrateList(rows);
   return { category, posts: bundles };
 }
 
@@ -167,7 +168,7 @@ export async function listPublishedPostBundlesByTagSlug(
     .limit(options.limit ?? 12)
     .offset(options.offset ?? 0);
 
-  const bundles = await Promise.all(rows.map((row) => hydratePostBundle(row.post)));
+  const bundles = await hydrateList(rows.map(row => row.post));
   return { tag, posts: bundles };
 }
 
@@ -184,7 +185,7 @@ async function paginatePublicPosts(
 
   const rows = await db.select().from(posts).where(where).orderBy(...order)
     .limit(result.pageSize).offset((result.page - 1) * result.pageSize);
-  return { ...result, items: await Promise.all(rows.map(hydratePostBundle)) };
+  return { ...result, items: await hydrateList(rows) };
 }
 
 export function searchPublicPostsPage(query: string, options: PublicPageOptions) {
@@ -327,7 +328,7 @@ export async function listRelatedPublishedPostBundles(
     .orderBy(desc(categoryRank), desc(sharedTags), ...getPublicPostOrderBy())
     .limit(count);
 
-  return Promise.all(rows.map(hydratePostBundle));
+  return hydrateList(rows);
 }
 
 export async function listPublishedPostsForFeed(limit = 50): Promise<PublicPostBundle[]> {
@@ -338,7 +339,7 @@ export async function listPublishedPostsForFeed(limit = 50): Promise<PublicPostB
     .orderBy(...getPublicPostOrderBy())
     .limit(limit);
 
-  return Promise.all(rows.map((post) => hydratePostBundle(post)));
+  return hydrateList(rows);
 }
 
 export async function listPublishedSlugs(): Promise<Array<{ slug: string; updatedAt: Date }>> {
@@ -388,4 +389,60 @@ async function loadPostBundle(post: Post): Promise<PublicPostBundle> {
 export async function findAssetById(assetId: string): Promise<Asset | null> {
   const [asset] = await db.select().from(assets).where(eq(assets.id, assetId)).limit(1);
   return asset ?? null;
+}
+
+// Showcase cards render the category and cover, but never tags or topic lists.
+export async function listShowcaseCards(limit: number): Promise<PublicPostBundle[]> {
+  const rows = await db
+    .select({ post: posts, category: categories, coverAsset: assets })
+    .from(posts)
+    .leftJoin(categories, eq(categories.id, posts.categoryId))
+    .leftJoin(assets, eq(assets.id, posts.coverAssetId))
+    .where(publishedPostFilter())
+    .orderBy(...getPublicPostOrderBy())
+    .limit(limit);
+  return rows.map(row => ({ ...row, tags: [] }));
+}
+
+// Group cache misses within one result set only. Never share a post list across requests.
+function hydrateList(rows: Post[]) {
+  if (!idlePilot() || rows.length < 2) return Promise.all(rows.map(hydratePostBundle));
+  const missing: Post[] = [];
+  let batch: ReturnType<typeof loadRelations> | undefined;
+  return Promise.all(rows.map(post => withReaderCache(post, async current => {
+    missing.push(current);
+    // withReaderCache calls its loader synchronously on a miss.
+    batch ??= Promise.resolve().then(() => loadRelations(missing));
+    const { byCategory, byAsset, byPost } = await batch;
+    return {
+      post: current,
+      category: byCategory.get(current.categoryId ?? "") ?? null,
+      coverAsset: byAsset.get(current.coverAssetId ?? "") ?? null,
+      tags: byPost.get(current.id) ?? [],
+    };
+  })));
+}
+
+async function loadRelations(rows: Post[]) {
+  const categoryIds = [...new Set(rows.flatMap(p => p.categoryId ? [p.categoryId] : []))];
+  const assetIds = [...new Set(rows.flatMap(p => p.coverAssetId ? [p.coverAssetId] : []))];
+  const [categoryRows, assetRows, tagRows] = await Promise.all([
+    categoryIds.length ? db.select().from(categories).where(inArray(categories.id, categoryIds)) : [],
+    assetIds.length ? db.select().from(assets).where(inArray(assets.id, assetIds)) : [],
+    db.select({ postId: postTags.postId, tag: tags }).from(postTags)
+      .innerJoin(tags, eq(postTags.tagId, tags.id))
+      .where(inArray(postTags.postId, rows.map(p => p.id)))
+      .orderBy(asc(tags.name)),
+  ]);
+  const byPost = new Map<string, Tag[]>();
+  for (const { postId, tag } of tagRows) {
+    const list = byPost.get(postId) ?? [];
+    list.push(tag);
+    byPost.set(postId, list);
+  }
+  return {
+    byPost,
+    byCategory: new Map(categoryRows.map(row => [row.id, row])),
+    byAsset: new Map(assetRows.map(row => [row.id, row])),
+  };
 }

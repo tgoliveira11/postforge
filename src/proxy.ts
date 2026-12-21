@@ -1,3 +1,5 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { reservedDiscovery } from "@/lib/showcase-idle";
 import {
   buildMiddlewareConfigFromUi,
   createSecureAuthMiddleware,
@@ -10,9 +12,17 @@ if (!nextAuthSecret) {
   throw new Error("NEXTAUTH_SECRET is required for secure-auth proxy");
 }
 
-export const proxy = createSecureAuthMiddleware({
+const secureProxy = createSecureAuthMiddleware({
   ...buildMiddlewareConfigFromUi(secureAuth.uiConfig, nextAuthSecret),
 });
+
+export function proxy(request: NextRequest) {
+  if ((request.method === "GET" || request.method === "HEAD") &&
+      reservedDiscovery(request.nextUrl.pathname)) {
+    return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+  return secureProxy(request);
+}
 
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],

@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+- Require central Outpost Server for the hosted Showcase. Retire the local mail schedule and worker while keeping embedded delivery available to independent installations.
+
 ## [0.3.7] - 2026-12-21
 
 - Isolate hosted source swaps from restored dependency caches.

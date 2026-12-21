@@ -47,6 +47,7 @@ import {
   findRedirectBySourcePath,
   insertRedirect,
   listRedirects,
+  publicRedirect,
 } from "./redirects.repository";
 
 const redirect = {
@@ -77,6 +78,27 @@ describe("redirects repository", () => {
         returning: vi.fn().mockResolvedValue([{ id: redirect.id }]),
       }),
     });
+  });
+
+  it("only caches absence and falls back to live lookup on overflow", async () => {
+    vi.stubEnv("POSTFORGE_SHOWCASE_DEPLOYMENT", "1");
+    vi.stubEnv("POSTFORGE_THEME", "showcase");
+    vi.stubEnv("POSTFORGE_SHOWCASE_IDLE", "1");
+    try {
+      fromMock.mockReturnValue({ limit: limitMock, where: whereMock });
+      limitMock.mockResolvedValueOnce([{ path: "/old" }]).mockResolvedValueOnce([redirect]);
+      expect(await publicRedirect("/missing")).toBeUndefined();
+      expect(await publicRedirect("/other")).toBeUndefined();
+      expect(await publicRedirect("/old")).toEqual(redirect);
+      expect(await publicRedirect("/old")).toBeUndefined();
+      expect(selectMock).toHaveBeenCalledTimes(3);
+      await deleteRedirectById(redirect.id);
+      limitMock.mockResolvedValueOnce(Array(2049).fill({ path: "/x" })).mockResolvedValueOnce([redirect]);
+      expect(await publicRedirect("/old")).toEqual(redirect);
+      expect(limitMock).toHaveBeenCalledWith(2049);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("insertRedirect returns the inserted row", async () => {

@@ -148,7 +148,7 @@ See `.env.example` for:
 
 | Variable | Purpose | Default | Server-only | Notes |
 |----------|---------|---------|-------------|-------|
-| `POSTFORGE_SHOWCASE_DEPLOYMENT` | [Hosted Showcase operations](showcase-vercel.md) | unset | No | Only `1` enables the registration restriction, Outpost recovery, legacy media and redirects. Independent of theme selection. |
+| `POSTFORGE_SHOWCASE_DEPLOYMENT` | [Hosted Showcase operations](showcase-vercel.md) | unset | No | Only `1` enables the registration restriction, central-only Outpost delivery, legacy media and redirects. Independent of theme selection. |
 | `POSTFORGE_THEME` | [Public layout and views](themes.md) | `default` | No (safe to document) | Bundled names are `default` and `showcase` (case-sensitive). Blank or unknown names use `default`. |
 | `PUBLIC_SITE_THEME` | Force public site theme | unset | No (safe to document) | `light` or `dark` hides the public theme toggle; empty = visitor choice |
 
@@ -300,6 +300,8 @@ EMAIL_FROM="PostForge <noreply@localhost>"
 
 
 ## Optional Outpost email queue
+
+Independent installations only. The [hosted Showcase](showcase-vercel.md) requires Outpost Server.
 
 Set `EMAIL_PROVIDER=outpost` after applying the Outpost email migration.
 Keep `RESEND_API_KEY` and `EMAIL_FROM` configured. Outpost does not apply

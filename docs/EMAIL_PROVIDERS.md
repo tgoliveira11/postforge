@@ -11,7 +11,9 @@ PostForge sends transactional auth emails (verification, password reset, and oth
 | `EMAIL_PROVIDER` | Use case | Sends real email? |
 |------------------|----------|-------------------|
 | `console` (default) | Local development | No — logs to server console |
-| `resend` | Production | Yes — via [Resend](https://resend.com) |
+| `resend` | Independent installations | Yes — via [Resend](https://resend.com) |
+| `outpost` | Independent installations | Yes — embedded queue and separate worker |
+| `outpost-server` | Required on the hosted Showcase | Yes — [central account delivery](central-mail.md) |
 
 Select the provider with `EMAIL_PROVIDER`. The factory lives in `src/lib/email/email-provider-factory.ts`.
 

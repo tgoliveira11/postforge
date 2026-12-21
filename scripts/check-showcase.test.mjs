@@ -1,10 +1,13 @@
 import { afterEach, expect, it, vi } from "vitest";
 const env = {
+  VERCEL: "1",
   VERCEL_ENV: "production",
   VERCEL_GIT_COMMIT_REF: "main",
   POSTFORGE_THEME: "showcase",
   POSTFORGE_SHOWCASE_DEPLOYMENT: "1",
-  EMAIL_PROVIDER: "outpost",
+  EMAIL_PROVIDER: "outpost-server",
+  OUTPOST_SERVER_KEY: "sa_" + "a".repeat(32),
+  OUTPOST_EVENT_KEY: "b".repeat(43),
   EMAIL_VERIFICATION_SEND_ON_REGISTER: "true",
   EMAIL_VERIFICATION_REQUIRE_BEFORE_SIGN_IN: "true",
   UPLOAD_LOCAL_DIR: "./showcase/media",
@@ -27,7 +30,7 @@ it("keeps scheduling off for ordinary sites", async () => {
   expect((await import("../vercel.ts")).config).toEqual({});
 });
 
-it("checks production policy before building and schedules recovery", async () => {
+it("checks production policy before building without local mail credentials or a cron", async () => {
   for (const key of [
     "DATABASE_URL",
     "ADMIN_EMAIL",
@@ -36,18 +39,25 @@ it("checks production policy before building and schedules recovery", async () =
     "NEXTAUTH_SECRET",
     "TWO_FACTOR_SECRET_ENCRYPTION_KEY",
     "EMAIL_FROM",
-    "RESEND_API_KEY",
-    "CRON_SECRET",
-    "OUTPOST_RECIPIENT_HMAC_KEY",
-    "OUTPOST_ENCRYPTION_KEY",
     "GOOGLE_ANALYTICS_MEASUREMENT_ID",
   ])
     vi.stubEnv(key, "fixture");
   for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value);
   await import("./check-showcase.mjs");
-  expect((await import("../vercel.ts")).config.crons).toEqual([
-    { path: "/api/cron/outpost", schedule: "*/30 * * * *" },
-  ]);
+  expect((await import("../vercel.ts")).config).toEqual({});
+});
+
+it.each([
+  ["EMAIL_PROVIDER", "outpost"], ["EMAIL_PROVIDER", "console"],
+  ["EMAIL_PROVIDER", "resend"], ["EMAIL_PROVIDER", undefined],
+  ["OUTPOST_ACCOUNT_CANARY", "admin"], ["OUTPOST_LEGACY_DRAIN", "1"],
+  ["OUTPOST_SERVER_KEY", "malformed"], ["OUTPOST_EVENT_KEY", "malformed"],
+  ["OUTPOST_SERVER_KEY", ""], ["OUTPOST_EVENT_KEY", ""],
+])("rejects an invalid hosted mail setting %s", async (key, value) => {
+  for (const [name, setting] of Object.entries(env)) vi.stubEnv(name, setting);
+  vi.stubEnv(key, value);
+  await expect(import("./check-showcase.mjs")).rejects.toThrow(key);
+  expect((await import("../vercel.ts")).config).toEqual({});
 });
 
 it("rejects previews, mismatched storage and direct publishing without printing secrets", async () => {
