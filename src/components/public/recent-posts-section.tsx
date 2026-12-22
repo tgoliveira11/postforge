@@ -1,12 +1,12 @@
 import { PostList } from "@/components/public/post-list";
 import { PublicSectionHeading } from "@/components/public/public-section-heading";
-import type { PublicPostBundle } from "@/modules/public/public-posts.repository";
+import type { PublicPostCard } from "@/modules/public/public-posts.repository";
 
 export function RecentPostsSection({
   posts,
   heading,
 }: {
-  posts: PublicPostBundle[];
+  posts: PublicPostCard[];
   heading?: string;
 }) {
   if (posts.length === 0) {

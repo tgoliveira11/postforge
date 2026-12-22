@@ -23,7 +23,7 @@ function remember(key: string, buffer: Buffer) {
   }
 }
 
-async function load(provider: StorageProvider, asset: Asset, key: string, width: number | "social"): Promise<ImageResult> {
+async function load(provider: StorageProvider, asset: Pick<Asset, "storageKey">, key: string, width: number | "social"): Promise<ImageResult> {
   try {
     return { data: await readBounded(provider, key), source: "stored" };
   } catch {

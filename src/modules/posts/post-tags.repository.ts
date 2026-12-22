@@ -1,3 +1,4 @@
+import { catalogWrite } from "@/modules/public/catalog-writer";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db/get-db";
 import { postTags } from "./posts.schema";
@@ -24,26 +25,28 @@ export async function getTagIdsForPost(postId: string): Promise<string[]> {
 }
 
 export async function syncPostTags(postId: string, tagIds: string[]): Promise<void> {
-  const uniqueIds = [...new Set(tagIds)];
+  return catalogWrite(async db => {
+    const uniqueIds = [...new Set(tagIds)];
 
-  if (uniqueIds.length > 0) {
-    const existing = await db
-      .select({ id: tags.id })
-      .from(tags)
-      .where(inArray(tags.id, uniqueIds));
+    if (uniqueIds.length > 0) {
+      const existing = await db
+        .select({ id: tags.id })
+        .from(tags)
+        .where(inArray(tags.id, uniqueIds));
 
-    const validIds = new Set(existing.map((row) => row.id));
-    const invalid = uniqueIds.filter((id) => !validIds.has(id));
-    if (invalid.length > 0) {
-      throw new Error("One or more tag IDs are invalid");
+      const validIds = new Set(existing.map((row) => row.id));
+      const invalid = uniqueIds.filter((id) => !validIds.has(id));
+      if (invalid.length > 0) {
+        throw new Error("One or more tag IDs are invalid");
+      }
     }
-  }
 
-  await db.delete(postTags).where(eq(postTags.postId, postId));
+    await db.delete(postTags).where(eq(postTags.postId, postId));
 
-  if (uniqueIds.length === 0) {
-    return;
-  }
+    if (uniqueIds.length === 0) {
+      return;
+    }
 
-  await db.insert(postTags).values(uniqueIds.map((tagId) => ({ postId, tagId })));
+    await db.insert(postTags).values(uniqueIds.map((tagId) => ({ postId, tagId })));
+  });
 }

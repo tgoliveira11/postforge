@@ -62,7 +62,9 @@ function readSettingOrEnv(
 }
 
 async function loadConfig(): Promise<BlogConfig> {
-  const rows = await db.select().from(blogSettings);
+  const projected = process.env.READER_CATALOG === "true"
+    ? await (await import("./catalog")).readCatalog() : undefined;
+  const rows = projected?.settings ?? await db.select().from(blogSettings);
   const map = new Map(rows.map((row) => [row.key, row.value]));
   const analyticsEnabled = readBoolean(
     map.get("analyticsEnabled") ?? readEnv("ANALYTICS_ENABLED"),
@@ -95,7 +97,7 @@ async function loadConfig(): Promise<BlogConfig> {
 }
 
 const publicConfig = snapshot(loadConfig);
-export const getBlogConfig = cache(() => idlePilot() ? publicConfig.read() : loadConfig());
+export const getBlogConfig = cache(() => idlePilot() && process.env.READER_CATALOG !== "true" ? publicConfig.read() : loadConfig());
 
 export async function getBlogSetting(key: string): Promise<string | undefined> {
   const [row] = await db.select().from(blogSettings).where(eq(blogSettings.key, key)).limit(1);

@@ -210,8 +210,8 @@ export async function getPublicTagPage(slug: string, options: PublicPageOptions)
   return { tag, result: await paginatePublicPosts(where, getPublicPostOrderBy(), options) };
 }
 
-export async function listPublicTags(): Promise<PopularTag[]> {
-  return db
+export async function listPublicTags(client = db): Promise<PopularTag[]> {
+  return client
     .select({
       id: tags.id,
       name: tags.name,
@@ -233,8 +233,8 @@ export async function listPopularTags(limit: number): Promise<PopularTag[]> {
   return rows.slice(0, limit);
 }
 
-export async function listPublicCategories(): Promise<PopularCategory[]> {
-  return db
+export async function listPublicCategories(client = db): Promise<PopularCategory[]> {
+  return client
     .select({
       id: categories.id,
       name: categories.name,
@@ -423,13 +423,13 @@ function hydrateList(rows: Post[]) {
   })));
 }
 
-async function loadRelations(rows: Post[]) {
+async function loadRelations(rows: Pick<Post, "id" | "categoryId" | "coverAssetId">[], client = db) {
   const categoryIds = [...new Set(rows.flatMap(p => p.categoryId ? [p.categoryId] : []))];
   const assetIds = [...new Set(rows.flatMap(p => p.coverAssetId ? [p.coverAssetId] : []))];
   const [categoryRows, assetRows, tagRows] = await Promise.all([
-    categoryIds.length ? db.select().from(categories).where(inArray(categories.id, categoryIds)) : [],
-    assetIds.length ? db.select().from(assets).where(inArray(assets.id, assetIds)) : [],
-    db.select({ postId: postTags.postId, tag: tags }).from(postTags)
+    categoryIds.length ? client.select().from(categories).where(inArray(categories.id, categoryIds)) : [],
+    assetIds.length ? client.select().from(assets).where(inArray(assets.id, assetIds)) : [],
+    client.select({ postId: postTags.postId, tag: tags }).from(postTags)
       .innerJoin(tags, eq(postTags.tagId, tags.id))
       .where(inArray(postTags.postId, rows.map(p => p.id)))
       .orderBy(asc(tags.name)),
@@ -445,4 +445,39 @@ async function loadRelations(rows: Post[]) {
     byCategory: new Map(categoryRows.map(row => [row.id, row])),
     byAsset: new Map(assetRows.map(row => [row.id, row])),
   };
+}
+
+export type PublicPostCard = {
+  post: Pick<Post, "id" | "title" | "slug" | "excerpt" | "publishedAt" | "updatedAt" |
+    "featured" | "pinned" | "categoryId" | "coverAssetId" | "readingTimeMinutes">;
+  category: Category | null;
+  tags: Tag[];
+  coverAsset: Pick<Asset, "id" | "postId" | "publicUrl" | "altText" | "width" | "height"> | null;
+};
+
+// The writer must bypass request and reader caches, including cached relations.
+export async function loadCatalogData(client = db) {
+  const rows = await client.select({
+    id: posts.id, title: posts.title, slug: posts.slug, excerpt: posts.excerpt,
+    publishedAt: posts.publishedAt, updatedAt: posts.updatedAt, featured: posts.featured,
+    pinned: posts.pinned, categoryId: posts.categoryId, coverAssetId: posts.coverAssetId,
+    readingTimeMinutes: posts.readingTimeMinutes,
+  }).from(posts).where(publishedPostFilter()).orderBy(...getPublicPostOrderBy()).limit(1001);
+  if (rows.length > 1000) throw new Error("Reader catalog exceeds 1000 posts");
+  const [relations, publicTags, publicCategories] = await Promise.all([
+    loadRelations(rows, client), listPublicTags(client), listPublicCategories(client),
+  ]);
+  const cards = rows.map(post => {
+    const asset = relations.byAsset.get(post.coverAssetId ?? "");
+    return {
+      post,
+      category: relations.byCategory.get(post.categoryId ?? "") ?? null,
+      tags: relations.byPost.get(post.id) ?? [],
+      coverAsset: asset?.postId === post.id ? {
+        id: asset.id, postId: asset.postId, publicUrl: asset.publicUrl,
+        altText: asset.altText, width: asset.width, height: asset.height,
+      } : null,
+    } satisfies PublicPostCard;
+  });
+  return { cards, tags: publicTags, categories: publicCategories };
 }

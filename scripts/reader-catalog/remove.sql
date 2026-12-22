@@ -1,0 +1,11 @@
+BEGIN;
+DROP TRIGGER catalog_guard ON public.posts;
+DROP TRIGGER catalog_guard ON public.post_tags;
+DROP TRIGGER catalog_guard ON public.tags;
+DROP TRIGGER catalog_guard ON public.categories;
+DROP TRIGGER catalog_guard ON public.assets;
+DROP TRIGGER catalog_guard ON public.blog_settings;
+DROP FUNCTION postforge_reader.require_fence();
+DROP TABLE postforge_reader.catalog;
+DROP SCHEMA postforge_reader;
+COMMIT;

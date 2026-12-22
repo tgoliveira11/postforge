@@ -2,7 +2,7 @@ import Link from "@/components/public/public-link";
 import { PostImage } from "@/components/public/post-image";
 import { PostMeta } from "@/components/public/post-meta";
 import { DEFAULT_VISIBLE_TAGS, limitTagsForDisplay } from "@/modules/public/public-display";
-import type { PublicPostBundle } from "@/modules/public/public-posts.repository";
+import type { PublicPostCard } from "@/modules/public/public-posts.repository";
 import { publicPostPath } from "@/modules/posts/slug";
 
 export function PostCard({
@@ -12,7 +12,7 @@ export function PostCard({
   maxTags = DEFAULT_VISIBLE_TAGS,
   showPromotionBadges = true,
 }: {
-  bundle: PublicPostBundle;
+  bundle: PublicPostCard;
   priority?: boolean;
   variant?: "default" | "compact";
   maxTags?: number;

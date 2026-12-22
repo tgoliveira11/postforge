@@ -1,3 +1,4 @@
+import { catalogWrite } from "@/modules/public/catalog-writer";
 import { asc, count, eq, ilike, sql } from "drizzle-orm";
 import { db } from "@/db/get-db";
 import { posts } from "@/modules/posts/posts.schema";
@@ -10,20 +11,24 @@ function likePattern(query: string): string {
 }
 
 export async function insertCategory(values: NewCategory): Promise<Category> {
-  const [row] = await db.insert(categories).values(values).returning();
-  return row;
+  return catalogWrite(async db => {
+    const [row] = await db.insert(categories).values(values).returning();
+    return row;
+  });
 }
 
 export async function updateCategoryById(
   id: string,
   values: Partial<NewCategory>
 ): Promise<Category | undefined> {
-  const [row] = await db
-    .update(categories)
-    .set({ ...values, updatedAt: new Date() })
-    .where(eq(categories.id, id))
-    .returning();
-  return row;
+  return catalogWrite(async db => {
+    const [row] = await db
+      .update(categories)
+      .set({ ...values, updatedAt: new Date() })
+      .where(eq(categories.id, id))
+      .returning();
+    return row;
+  });
 }
 
 export async function findCategoryById(id: string): Promise<Category | undefined> {
@@ -108,6 +113,8 @@ export async function countCategoryUsage(categoryId: string): Promise<number> {
 }
 
 export async function deleteCategoryById(id: string): Promise<boolean> {
-  const result = await db.delete(categories).where(eq(categories.id, id)).returning({ id: categories.id });
-  return result.length > 0;
+  return catalogWrite(async db => {
+    const result = await db.delete(categories).where(eq(categories.id, id)).returning({ id: categories.id });
+    return result.length > 0;
+  });
 }

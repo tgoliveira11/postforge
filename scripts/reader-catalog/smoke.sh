@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+container=$1
+owner=$2
+export DATABASE_URL="${DATABASE_URL%/*}/reader_catalog_test"
+[[ "$DATABASE_URL" == *@127.0.0.1:*/reader_catalog_test ]]
+docker exec "$container" createdb -U "$owner" reader_catalog_test
+sql() {
+  docker exec -i "$container" psql -v ON_ERROR_STOP=1 -U "$owner" -d reader_catalog_test "$@"
+}
+npm run db:migrate
+sql < scripts/fixtures/public-http-smoke.sql
+sql <<'SQL'
+CREATE ROLE postforge_runtime LOGIN PASSWORD 'fixture';
+CREATE ROLE postforge_writer LOGIN PASSWORD 'fixture';
+SQL
+export READER_CATALOG=true READER_CATALOG_STORE=fixture
+export READER_CATALOG_NAMESPACE
+READER_CATALOG_NAMESPACE=$(node -p 'crypto.randomUUID()')
+export READER_WRITER_URL="postgres://postforge_writer:fixture@${DATABASE_URL#*@}"
+export DATABASE_URL="postgres://postforge_runtime:fixture@${DATABASE_URL#*@}"
+operator() { ./node_modules/.bin/tsx scripts/reader-catalog/operator.ts "$@"; }
+binding=$(operator init)
+trap 'rm -f -- "$binding"' EXIT
+sql -v binding="$binding" < scripts/reader-catalog/install.sql
+if sql -c 'UPDATE posts SET title=title WHERE false'; then exit 1; fi
+operator refresh
+operator settings blogTitle "Reader fixture"
+export READER_CATALOG_READS=true
+./node_modules/.bin/tsx scripts/reader-catalog/check.ts
+operator refresh
+operator fence
+sql < scripts/reader-catalog/remove.sql

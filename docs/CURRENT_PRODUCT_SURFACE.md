@@ -258,3 +258,7 @@ The optional /blog-cover-worker.js service worker uses scope /blog to overlap a 
 The [central mail adapter](central-mail.md) supports a production-only administrator canary and a full Outpost Server profile. The provider is selected before submission and cannot fall back after a central failure.
 
 Hosted Vercel production builds using central account mail omit the embedded email routes and use account token digests for delivery checks.
+
+## Optional guarded reader
+
+[Private listing projections and coordinated publishing](reader-catalog.md) are available to independent installations. Original article images require an active published reference or administrator access.

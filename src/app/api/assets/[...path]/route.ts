@@ -14,7 +14,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
   try {
     const record = await getAssetDeliveryRecord((await params).path);
     if (record) {
-      if (!record.published) await requireAdminApiSession();
+      if (!record.published || !record.referenced) await requireAdminApiSession();
       const content = await readAssetForDelivery(record.asset);
 
       return new NextResponse(Buffer.isBuffer(content) ? new Uint8Array(content) : content, {

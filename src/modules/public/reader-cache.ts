@@ -12,7 +12,7 @@ export function invalidateReaderCache() {
 // The live query always chooses the visible posts and their current content.
 // Only reuse presentation metadata for that exact revision on a warm instance.
 export async function withReaderCache(post: Post, load: (post: Post) => Promise<PublicPostBundle>) {
-  if (process.env.READER_CACHE_ENABLED === "false") return load(post);
+  if (process.env.READER_CATALOG === "true" || process.env.READER_CACHE_ENABLED === "false") return load(post);
   const key = JSON.stringify([post.id, post.updatedAt, post.categoryId, post.coverAssetId]);
   const hit = entries.get(key);
   if (hit && hit.until > Date.now()) return { post, ...hit.related };

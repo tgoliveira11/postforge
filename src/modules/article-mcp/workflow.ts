@@ -1,3 +1,4 @@
+import { catalogTransaction } from "@/modules/public/catalog-writer";
 import "server-only";
 import { IMAGE_POLICY_ERROR, requirePublicationImages } from "@/modules/assets/publication-images";
 import { createHash, randomUUID } from "node:crypto";
@@ -186,7 +187,7 @@ async function lockAuthority(tx: Tx, actor: Actor) {
 }
 
 export function writeAsActor<T>(actor: Actor, callback: (tx: Tx) => Promise<T>) {
-  return db.transaction(async tx => {
+  return catalogTransaction(async tx => {
     await lockAuthority(tx, actor);
     return callback(tx);
   });
@@ -323,7 +324,7 @@ export function withdrawArticle(actor: Actor, postId: string, version: string) {
 }
 
 export function reviewArticle(adminId: string, postId: string, version: string, decision: "approve" | "reject") {
-  return db.transaction(async tx => {
+  return catalogTransaction(async tx => {
     const [admin] = await tx.select({ id: users.id }).from(users)
       .where(and(eq(users.id, adminId), eq(users.role, "admin"), eq(users.status, "active"))).for("share");
     if (!admin) throw new WorkflowError("Active administrator required.");

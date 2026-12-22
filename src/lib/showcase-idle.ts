@@ -8,7 +8,7 @@ export function idlePilot() {
 }
 
 export function measureSql() {
-  return hosted() && process.env.POSTFORGE_SHOWCASE_SQL_METRICS === "1";
+  return process.env.READER_CATALOG_METRICS === "true" || (hosted() && process.env.POSTFORGE_SHOWCASE_SQL_METRICS === "1");
 }
 
 // The hosted bearer-only server has no OAuth or OIDC discovery documents.
