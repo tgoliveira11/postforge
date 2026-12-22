@@ -2,6 +2,8 @@
 
 The public guide at `/mcp/postforge-publisher` is available even when the publishing endpoint is disabled. Access to this documentation grants no permissions.
 
+Find PostForge Publisher in the [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.tgoliveira11%2Fpostforge) or on [GatherHQ](https://www.gatherhq.com/a2aresearch/tools/content/tgoliveira11-postforge).
+
 Use an MCP client with a writing model to prepare Markdown, save revisions, attach images and request publication. The server provides the `write_article` prompt and up to 15 tools. Generation runs in the client. No model provider secret belongs on the blog. Administrators review requests at `/admin/article-mcp`.
 
 Uploads automatically generate private WebP sizes and a JPEG for social previews. By default, submission and approval require optimized cover, social and inline images belonging to this post. Use the returned relative Markdown references. Replace unsupported images and retry. Set `REQUIRE_OPTIMIZED_IMAGES=false` only to disable this check. Approval rules are independent.

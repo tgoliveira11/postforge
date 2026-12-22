@@ -18,6 +18,8 @@ Licensed under the [MIT License](LICENSE).
 
 [Connect an MCP client and explore the tool parameters](docs/article-mcp.md). The public guide lives at `/mcp/postforge-publisher`. Machine access is off by default. Publication requires administrator approval by default.
 
+Find PostForge Publisher in the [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.tgoliveira11%2Fpostforge) or on [GatherHQ](https://www.gatherhq.com/a2aresearch/tools/content/tgoliveira11-postforge).
+
 ## Features
 
 - **Markdown publishing** — write in Markdown with preview, excerpts, slugs, and reading time

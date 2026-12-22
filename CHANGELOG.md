@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+- Link to the Official MCP Registry and GatherHQ from the Publisher guide and README.
+
 ## [0.5.0] - 2026-12-22
 
 - Add optional guarded article, Markdown, sitemap, RSS and llms projections. Reuse public cards for empty search.
