@@ -1,3 +1,4 @@
+import { rejectProbe } from "@/lib/reader-probes";
 import { reservedDiscovery } from "@/lib/showcase-idle";
 import { ConflictError, NotFoundError } from "@/lib/errors";
 import * as repo from "./redirects.repository";
@@ -7,6 +8,7 @@ import { createRedirectSchema, type CreateRedirectInput } from "./redirects.vali
 export async function createRedirect(input: CreateRedirectInput): Promise<Redirect> {
   const parsed = createRedirectSchema.parse(input);
 
+  if (rejectProbe(parsed.sourcePath)) throw new ConflictError("Reserved probe path");
   if (reservedDiscovery(parsed.sourcePath)) {
     throw new ConflictError("Reserved Showcase discovery path");
   }

@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
+import type { PublicPostCard, PublicArticle } from "@/modules/public/public-posts.repository";
 import type { BlogConfig } from "@/modules/public/blog-config";
 import type * as posts from "@/modules/public/public-posts.service";
 
@@ -13,15 +14,15 @@ export type ThemeProps = {
   };
   Blog: Data<typeof posts.getBlogListingPage>;
   Article: Site & {
-    bundle: posts.PublicPostBundle;
+    bundle: PublicArticle;
     html: string;
-    neighbors: Data<typeof posts.getPublishedNeighbors>;
-    related: Data<typeof posts.listRelatedPublishedPostBundles>;
+    neighbors: Record<"previous" | "next", Pick<PublicPostCard["post"], "title" | "slug"> | null>;
+    related: PublicPostCard[];
   };
   Search: Site & {
     query: string;
     results: Data<typeof posts.searchPublicPostsPage> | null;
-    recentPosts: Data<typeof posts.listPublishedPostBundles>;
+    recentPosts: PublicPostCard[];
   };
   Categories: Site & { categories: Data<typeof posts.listPublicCategories> };
   Category: Site & { basePath: string; result: NonNullable<Data<typeof posts.getPublicCategoryPage>> };

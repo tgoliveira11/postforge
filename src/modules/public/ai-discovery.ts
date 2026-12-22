@@ -1,13 +1,16 @@
 import type { BlogConfig } from "./blog-config";
-import type { PublicPostBundle } from "./public-posts.repository";
+import type { PublicPostCard, PublicPostBundle } from "./public-posts.repository";
 import { publicPostPath } from "@/modules/posts/slug";
 
 export const LLMS_TXT_PATH = "/llms.txt" as const;
 export const LLMS_FULL_TXT_PATH = "/llms-full.txt" as const;
 
+type DiscoveryCard = PublicPostCard & { post: Pick<PublicPostBundle["post"], "status"> };
+type DiscoveryArticle = DiscoveryCard & { post: Pick<PublicPostBundle["post"], "contentMarkdown"> };
+
 export type AiDiscoverySource = {
   config: BlogConfig;
-  posts: PublicPostBundle[];
+  posts: DiscoveryArticle[];
   tags: Array<{ name: string; slug: string; postCount?: number }>;
   categories: Array<{
     name: string;
@@ -43,7 +46,7 @@ function formatTags(tags: PublicPostBundle["tags"]): string {
   return tags.length > 0 ? tags.map((tag) => inlineText(tag.name)).join(", ") : "none";
 }
 
-function articleUrl(config: BlogConfig, bundle: PublicPostBundle): string {
+function articleUrl(config: BlogConfig, bundle: PublicPostCard): string {
   return absoluteUrl(config, publicPostPath(bundle.post.slug));
 }
 
@@ -80,7 +83,7 @@ function renderTaxonomy(
     .join("\n");
 }
 
-function renderArticleIndex(config: BlogConfig, posts: PublicPostBundle[]): string {
+function renderArticleIndex(config: BlogConfig, posts: PublicPostCard[]): string {
   if (posts.length === 0) {
     return "- No published articles yet.";
   }
@@ -95,7 +98,7 @@ function renderArticleIndex(config: BlogConfig, posts: PublicPostBundle[]): stri
     .join("\n");
 }
 
-export function buildLlmsTxt(source: AiDiscoverySource): string {
+export function buildLlmsTxt(source: Omit<AiDiscoverySource, "posts"> & { posts: DiscoveryCard[] }): string {
   const site = [
     `- Canonical URL: ${baseUrl(source.config)}`,
     `- Language: ${inlineText(source.config.language) || "en"}`,

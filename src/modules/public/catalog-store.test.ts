@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { unlink } from "node:fs/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { catalogBinding, initializeObject, limit, readObject, replaceObject } from "./catalog-store";
+import { catalogBinding, companion, saveCompanion, initializeObject, limit, readObject, replaceObject } from "./catalog-store";
 
 const blob = vi.hoisted(() => ({ get: vi.fn(), head: vi.fn(), put: vi.fn() }));
 vi.mock("@vercel/blob", () => blob);
@@ -128,4 +128,21 @@ describe("private origin", () => {
     expect(blob.head).toHaveBeenCalledOnce();
     expect(blob.put).toHaveBeenLastCalledWith(path, "next", expect.objectContaining({ ifMatch: "second" }));
   });
+});
+
+it("isolates secondary objects and requires an exact private destination", async () => {
+  const side = companion(target,"media");
+  expect(side.url).toBe(url.replace("reader-catalog","reader-media"));
+  expect(() => companion(side,"articles")).toThrow("Unexpected");
+  blob.put.mockResolvedValueOnce({url:side.url,etag:"new"}).mockResolvedValueOnce({url});
+  await expect(saveCompanion(side,"bytes",false)).resolves.toBe("new");
+  expect(blob.put).toHaveBeenCalledWith(path.replace("reader-catalog","reader-media"),"bytes",expect.objectContaining({
+    access:"private",addRandomSuffix:false,allowOverwrite:false,
+  }));
+  await expect(saveCompanion(side,"bytes",false)).rejects.toThrow("origin");
+  await expect(saveCompanion(side,"x".repeat(limit+1),false)).rejects.toThrow("budget");
+  blob.head.mockResolvedValueOnce({url:side.url,etag:"existing"});
+  blob.put.mockResolvedValueOnce({url:side.url,etag:"next"});
+  await expect(saveCompanion(side,"next",true)).resolves.toBe("next");
+  expect(blob.put).toHaveBeenLastCalledWith(path.replace("reader-catalog","reader-media"),"next",expect.objectContaining({ifMatch:"existing"}));
 });

@@ -8,6 +8,13 @@
 
 [Local Showcase demo](../examples/showcase/README.md) — optional `demo:seed` and `demo:restore` commands for a disposable database.
 
+## Guarded public reads
+
+[Reader extensions](reader-catalog.md) cover articles, Markdown, discovery,
+empty search, absence-only redirect lookups and inline media on existing routes.
+Optional probe filtering and crawler analytics exclusions run before SQL.
+Redirect coordination requires a separate operator installation.
+
 ## Status legend
 
 | Label | Meaning |

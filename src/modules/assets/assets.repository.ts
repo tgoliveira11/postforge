@@ -87,7 +87,7 @@ export async function findAssetDeliveryRecord(storageKey: string, postId?: strin
       inlineHtml: sql<string | null>`case when ${published}
         and ${posts.coverAssetId} is distinct from ${assets.id}
         and ${posts.ogAssetId} is distinct from ${assets.id}
-        and length(${assets.publicUrl}) > 0 and strpos(${posts.contentHtmlCache}, ${assets.publicUrl}) > 0
+        and length(${assets.publicUrl}) > 0
         then ${posts.contentHtmlCache} end`,
     })
     .from(assets)
@@ -99,7 +99,7 @@ export async function findAssetDeliveryRecord(storageKey: string, postId?: strin
   if ((legacy || inlineHtml) && delivery.published && delivery.asset.publicUrl) {
     const { renderMarkdownToHtml } = await import("@/modules/markdown/markdown-renderer");
     const { load } = await import("cheerio");
-    const html = load(inlineHtml || await renderMarkdownToHtml(legacy ?? ""), null, false);
+    const html = load(inlineHtml?.trim() || await renderMarkdownToHtml(legacy ?? ""), null, false);
     delivery.referenced = html("img").toArray().some(image => html(image).attr("src") === delivery.asset.publicUrl);
   }
   return delivery;

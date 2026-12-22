@@ -1,3 +1,4 @@
+import { readCatalog } from "@/modules/public/catalog";
 import { idlePilot } from "@/lib/showcase-idle";
 import { NextResponse } from "next/server";
 import { getBlogConfig } from "@/modules/public/blog-config";
@@ -11,13 +12,16 @@ export async function GET() {
     return new NextResponse("RSS feed disabled", { status: 404 });
   }
 
-  const bundles = await listPublishedPostsForFeed(50);
+  const catalog = process.env.READER_DISCOVERY === "true" ? await readCatalog() : undefined;
+  const bundles = catalog?.cards.slice(0, 50).map(card => ({
+    ...card, post: { ...card.post, status: "published" as const },
+  })) ?? await listPublishedPostsForFeed(50);
   const xml = buildRssXml(config, bundles);
 
   return new NextResponse(xml, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
-      "Cache-Control": idlePilot() ? "no-store" : "public, s-maxage=3600, stale-while-revalidate=600",
+      "Cache-Control": idlePilot() || process.env.READER_CATALOG === "true" ? "no-store" : "public, s-maxage=3600, stale-while-revalidate=600",
     },
   });
 }

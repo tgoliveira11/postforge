@@ -1,9 +1,9 @@
 import Link from "@/components/public/public-link";
 import { PostImage } from "@/components/public/post-image";
 import { ArticleMeta } from "@/components/public/article-meta";
-import type { PublicPostBundle } from "@/modules/public/public-posts.repository";
+import type { PublicPostCard } from "@/modules/public/public-posts.repository";
 
-export function ArticleHeader({ bundle }: { bundle: PublicPostBundle }) {
+export function ArticleHeader({ bundle }: { bundle: PublicPostCard }) {
   const { post, category, tags, coverAsset } = bundle;
 
   return (

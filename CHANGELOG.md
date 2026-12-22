@@ -6,6 +6,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+- Add optional guarded article, Markdown, sitemap, RSS and llms projections. Reuse public cards for empty search.
+- Add opt-in crawler analytics filtering, root probe rejection and a coordinated redirect index with reversible SQL installation.
+- Recheck the current publication generation before serving inline media and conditional responses.
+- Update public theme types for projected article, navigation and search data. See docs/reader-catalog.md before upgrading custom themes.
+
 ## [0.4.0] - 2026-12-22
 
 - Add opt-in private reader projections, coordinated editorial writes, recovery tools and SQL diagnostics.

@@ -2,7 +2,7 @@ import { socialImage } from "./responsive-media";
 import type { Metadata } from "next";
 import { parsePublicHttpUrl } from "./site-origin";
 import type { BlogConfig } from "./blog-config";
-import type { PublicPostBundle } from "./public-posts.repository";
+import type { PublicArticle } from "./public-posts.repository";
 import { findAssetById } from "./public-posts.repository";
 import { publicPostPath } from "@/modules/posts/slug";
 
@@ -11,7 +11,7 @@ const LLMS_TXT_PATH = "/llms.txt";
 const LLMS_FULL_TXT_PATH = "/llms-full.txt";
 
 export type PostSeoInput = {
-  bundle: PublicPostBundle;
+  bundle: PublicArticle;
   config: BlogConfig;
 };
 
@@ -137,7 +137,7 @@ export async function resolvePostSeoWithImages(input: PostSeoInput): Promise<Res
   let ogImageAlt: string | null = null;
 
   if (ogAssetId) {
-    const asset = await findAssetById(ogAssetId);
+    const asset = "socialAsset" in input.bundle ? input.bundle.socialAsset : await findAssetById(ogAssetId);
     if (asset?.publicUrl) {
       ogImageUrl = absoluteUrl(baseUrl, socialImage(asset.publicUrl, input.bundle.post.id));
       ogImageAlt = asset.altText?.trim() || input.bundle.post.ogTitle?.trim() || input.bundle.post.title;
@@ -202,7 +202,7 @@ export function buildPublicPageMetadata(
 
 export function buildPostMetadata(
   resolved: ResolvedPostSeo,
-  bundle?: PublicPostBundle
+  bundle?: PublicArticle
 ): Metadata {
   const authorUrl = `${resolved.siteBaseUrl}/`;
   const tagNames = bundle?.tags.map((tag) => tag.name);
@@ -266,7 +266,7 @@ export function buildWebsiteJsonLd(config: BlogConfig): Record<string, unknown> 
 }
 
 export function buildBlogPostingJsonLd(
-  bundle: PublicPostBundle,
+  bundle: PublicArticle,
   resolved: ResolvedPostSeo
 ): Record<string, unknown> {
   const author = {
@@ -304,7 +304,7 @@ export function buildBlogPostingJsonLd(
 }
 
 export function buildArticleBreadcrumbJsonLd(
-  bundle: PublicPostBundle,
+  bundle: PublicArticle,
   resolved: ResolvedPostSeo
 ): Record<string, unknown> {
   return {

@@ -4,7 +4,11 @@ import { listAssetsByPostId } from "@/modules/assets/assets.repository";
 import { mediaSizes, publicImageCandidates } from "./responsive-media";
 
 /** Enhance sanitized, public HTML only. Preserve original src for feeds and older browsers. */
-export async function responsiveArticleHtml(html: string, postId: string) {
+export async function responsiveArticleHtml(
+  html: string,
+  postId: string,
+  projected?: { publicUrl: string; width: number | null; height: number | null }[],
+) {
   if (process.env.RESPONSIVE_MEDIA_ENABLED === "false" || !html.includes("/api/assets/posts/")) return html;
   const $ = load(html, null, false);
   const images = $("img[src]").toArray().filter(element => {
@@ -20,7 +24,7 @@ export async function responsiveArticleHtml(html: string, postId: string) {
     const image = $(element);
     return !image.attr("width") && !image.attr("height");
   });
-  const dimensions = new Map((needsDimensions ? await listAssetsByPostId(postId) : []).map(asset => [asset.publicUrl, asset]));
+  const dimensions = new Map((needsDimensions ? projected ?? await listAssetsByPostId(postId) : []).map(asset => [asset.publicUrl, asset]));
   for (const element of images) {
     const image = $(element);
     const src = image.attr("src")!;

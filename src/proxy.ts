@@ -1,3 +1,4 @@
+import { rejectProbe } from "@/lib/reader-probes";
 import { NextResponse, type NextRequest } from "next/server";
 import { reservedDiscovery } from "@/lib/showcase-idle";
 import {
@@ -18,7 +19,7 @@ const secureProxy = createSecureAuthMiddleware({
 
 export function proxy(request: NextRequest) {
   if ((request.method === "GET" || request.method === "HEAD") &&
-      reservedDiscovery(request.nextUrl.pathname)) {
+      (reservedDiscovery(request.nextUrl.pathname) || rejectProbe(request.nextUrl.pathname))) {
     return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   }
   return secureProxy(request);

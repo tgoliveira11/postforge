@@ -1,5 +1,5 @@
 import type { BlogConfig } from "./blog-config";
-import type { PublicPostBundle } from "./public-posts.repository";
+import type { PublicPostCard, PublicPostBundle } from "./public-posts.repository";
 import { publicPostPath } from "@/modules/posts/slug";
 
 function escapeXml(value: string): string {
@@ -12,7 +12,7 @@ function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
-export function buildRssXml(config: BlogConfig, bundles: PublicPostBundle[]): string {
+export function buildRssXml(config: BlogConfig, bundles: (PublicPostCard & { post: Pick<PublicPostBundle["post"], "status"> })[]): string {
   const baseUrl = config.baseUrl.replace(/\/$/, "");
   const items = bundles
     .filter(({ post }) => post.status === "published")

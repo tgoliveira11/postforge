@@ -6,8 +6,8 @@ export function ArticleNavigation({
   previous,
   next,
 }: {
-  previous: Post | null;
-  next: Post | null;
+  previous: Pick<Post, "title" | "slug"> | null;
+  next: Pick<Post, "title" | "slug"> | null;
 }) {
   if (!previous && !next) {
     return null;
