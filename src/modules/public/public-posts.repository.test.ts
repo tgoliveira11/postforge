@@ -34,6 +34,7 @@ vi.mock("@/db/get-db", () => ({
 
 import type { Post } from "@/modules/posts/posts.types";
 import {
+  loadCatalogData,
   countPublishedPosts,
   getPublishedNeighbors,
   listPublishedPostBundles,
@@ -102,6 +103,17 @@ describe("public posts repository", () => {
       innerJoin: innerJoinMock,
     });
     selectMock.mockReturnValue({ from: fromMock });
+  });
+
+  it("rejects overflow before loading relations and selects only public card fields", async () => {
+    mockFeedQuery(Array(1001).fill(makePost("post-1")));
+    await expect(loadCatalogData()).rejects.toThrow("exceeds 1000 posts");
+    expect(limitMock).toHaveBeenCalledWith(1001);
+    expect(selectMock).toHaveBeenCalledTimes(1);
+    expect(Object.keys(selectMock.mock.calls[0]![0])).toEqual([
+      "id", "title", "slug", "excerpt", "publishedAt", "updatedAt", "featured",
+      "pinned", "categoryId", "coverAssetId", "readingTimeMinutes",
+    ]);
   });
 
   it("countPublishedPosts returns the db count", async () => {

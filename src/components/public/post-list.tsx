@@ -1,4 +1,4 @@
-import type { PublicPostBundle } from "@/modules/public/public-posts.repository";
+import type { PublicPostCard } from "@/modules/public/public-posts.repository";
 import { PublicEmptyState } from "./public-empty-state";
 import { PostCard } from "./post-card";
 
@@ -8,7 +8,7 @@ export function PostList({
   layout = "stack",
   variant = "default",
 }: {
-  posts: PublicPostBundle[];
+  posts: PublicPostCard[];
   emptyMessage?: string;
   layout?: "stack" | "grid";
   variant?: "default" | "compact";

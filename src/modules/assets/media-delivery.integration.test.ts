@@ -6,6 +6,7 @@ import { users } from "@tgoliveira/secure-auth/drizzle/schema";
 import { eq } from "drizzle-orm";
 import sharp from "sharp";
 import { expect, it, vi } from "vitest";
+import { GET as original } from "@/app/api/assets/[...path]/route";
 import { GET } from "@/app/api/media/v1/[width]/[...path]/route";
 import { closeDb, db } from "@/db/get-db";
 import { posts } from "@/modules/posts/posts.schema";
@@ -48,13 +49,31 @@ it.skipIf(!url)("repairs missing files and checks visibility before conditional 
     expect(social.headers.get("content-type")).toBe("image/jpeg");
     expect(await sharp(Buffer.from(await social.arrayBuffer())).metadata()).toMatchObject({ format: "jpeg", width: 900 });
     const tag = response.headers.get("etag")!;
+    const raw = () => original(new Request("https://example.test/", { headers: { "If-None-Match": tag } }),
+      { params: Promise.resolve({ path }) });
+    expect((await raw()).status).toBe(200);
     expect((await get(tag)).status).toBe(304);
     expect((await get()).headers.get("x-media-cache")).toBe("memory");
     await setPostCoverAsset(id, null, userId);
     expect((await get(tag)).status).toBe(404);
+    expect((await raw()).status).toBe(404);
+    await db.update(posts).set({
+      contentHtmlCache: null,
+      contentMarkdown: `![A legacy inline reference](${asset.publicUrl})`,
+    }).where(eq(posts.id, id));
+    expect((await raw()).status).toBe(200);
+    expect((await get(tag)).status).toBe(304);
+    await db.update(posts).set({ contentHtmlCache: `<span data-src="${asset.publicUrl}">Detached</span>` }).where(eq(posts.id, id));
+    expect((await raw()).status).toBe(404);
+    await db.update(posts).set({ contentHtmlCache: `<img src="${asset.publicUrl}">` }).where(eq(posts.id, id));
+    expect((await raw()).status).toBe(200);
+    await db.update(posts).set({ contentHtmlCache: null, contentMarkdown: "Detached" }).where(eq(posts.id, id));
+    expect((await raw()).status).toBe(404);
+    expect((await get(tag)).status).toBe(404);
     await setPostCoverAsset(id, asset.id, userId);
     await unpublishPost(id, userId);
     expect((await get(tag)).status).toBe(404);
+    expect((await raw()).status).toBe(404);
     await rm(join(dir, asset.storageKey));
     await expect(publishPost(id, userId)).rejects.toThrow(IMAGE_POLICY_ERROR);
   } finally {

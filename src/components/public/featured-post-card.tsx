@@ -2,10 +2,10 @@ import Link from "next/link";
 import { PostImage } from "@/components/public/post-image";
 import { PostMeta } from "@/components/public/post-meta";
 import { getFeaturedPostLabel, limitTagsForDisplay } from "@/modules/public/public-display";
-import type { PublicPostBundle } from "@/modules/public/public-posts.repository";
+import type { PublicPostCard } from "@/modules/public/public-posts.repository";
 import { publicPostPath } from "@/modules/posts/slug";
 
-export function FeaturedPostCard({ bundle }: { bundle: PublicPostBundle }) {
+export function FeaturedPostCard({ bundle }: { bundle: PublicPostCard }) {
   const { post, category, tags, coverAsset } = bundle;
   const label = getFeaturedPostLabel(bundle);
   const { visible: visibleTags, hiddenCount } = limitTagsForDisplay(tags);

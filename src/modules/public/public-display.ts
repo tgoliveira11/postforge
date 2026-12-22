@@ -1,4 +1,4 @@
-import type { PublicPostBundle } from "./public-posts.repository";
+import type { PublicPostCard } from "./public-posts.repository";
 
 export const DEFAULT_VISIBLE_TAGS = 4;
 export const HOME_TOPICS_TAG_LIMIT = 16;
@@ -17,7 +17,7 @@ export function limitTagsForDisplay<T extends { id: string; name: string }>(
   };
 }
 
-export function pickFeaturedPost(bundles: PublicPostBundle[]): PublicPostBundle | null {
+export function pickFeaturedPost(bundles: PublicPostCard[]): PublicPostCard | null {
   if (bundles.length === 0) {
     return null;
   }
@@ -35,7 +35,7 @@ export function pickFeaturedPost(bundles: PublicPostBundle[]): PublicPostBundle 
   return bundles[0] ?? null;
 }
 
-export function getFeaturedPostLabel(bundle: PublicPostBundle): string {
+export function getFeaturedPostLabel(bundle: PublicPostCard): string {
   if (bundle.post.pinned) {
     return "Pinned";
   }
@@ -45,7 +45,7 @@ export function getFeaturedPostLabel(bundle: PublicPostBundle): string {
   return "Latest";
 }
 
-export function splitHomePosts(bundles: PublicPostBundle[], pageSize: number) {
+export function splitHomePosts(bundles: PublicPostCard[], pageSize: number) {
   const featuredPost = pickFeaturedPost(bundles);
   const featuredId = featuredPost?.post.id;
   const recent = bundles.filter((bundle) => bundle.post.id !== featuredId).slice(0, pageSize);

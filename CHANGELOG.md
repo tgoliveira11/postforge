@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+- Add opt-in private reader projections, coordinated editorial writes, recovery tools and SQL diagnostics.
+- Restrict original article images to active published references or administrators and preserve legacy Markdown images.
+- Update the Cheerio parse5 dependency to 8.1.1.
+
 - Require central Outpost Server for the hosted Showcase. Retire the local mail schedule and worker while keeping embedded delivery available to independent installations.
 
 ## [0.3.7] - 2026-12-21

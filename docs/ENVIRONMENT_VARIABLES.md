@@ -334,3 +334,11 @@ REQUIRE_OPTIMIZED_IMAGES, RESPONSIVE_MEDIA_ENABLED and READER_CACHE_ENABLED defa
 ## Blog cover revalidation
 
 `NEXT_PUBLIC_BLOG_COVER_REVISITS` defaults to true at build time. Set it to false to disable the scoped worker. See [image delivery](image-delivery.md) for rollback and browser support.
+
+## Optional reader catalog
+
+See [installation and rollback](reader-catalog.md) before enabling any flag.
+READER_CATALOG coordinates writes. READER_CATALOG_READS enables projections.
+READER_CATALOG_METRICS enables diagnostics. All default to false.
+READER_CATALOG_STORE, READER_CATALOG_NAMESPACE and READER_CATALOG_ORIGIN identify a dedicated private object.
+READER_CATALOG_TOKEN and READER_WRITER_URL are server-only secrets.

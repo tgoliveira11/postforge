@@ -1,3 +1,4 @@
+import { catalogWrite } from "@/modules/public/catalog-writer";
 import { asc, count, eq, ilike, sql } from "drizzle-orm";
 import { db } from "@/db/get-db";
 import { postTags, posts } from "@/modules/posts/posts.schema";
@@ -10,17 +11,21 @@ function likePattern(query: string): string {
 }
 
 export async function insertTag(values: NewTag): Promise<Tag> {
-  const [row] = await db.insert(tags).values(values).returning();
-  return row;
+  return catalogWrite(async db => {
+    const [row] = await db.insert(tags).values(values).returning();
+    return row;
+  });
 }
 
 export async function updateTagById(id: string, values: Partial<NewTag>): Promise<Tag | undefined> {
-  const [row] = await db
-    .update(tags)
-    .set({ ...values, updatedAt: new Date() })
-    .where(eq(tags.id, id))
-    .returning();
-  return row;
+  return catalogWrite(async db => {
+    const [row] = await db
+      .update(tags)
+      .set({ ...values, updatedAt: new Date() })
+      .where(eq(tags.id, id))
+      .returning();
+    return row;
+  });
 }
 
 export async function findTagById(id: string): Promise<Tag | undefined> {
@@ -98,6 +103,8 @@ export async function countTagUsage(tagId: string): Promise<number> {
 }
 
 export async function deleteTagById(id: string): Promise<boolean> {
-  const result = await db.delete(tags).where(eq(tags.id, id)).returning({ id: tags.id });
-  return result.length > 0;
+  return catalogWrite(async db => {
+    const result = await db.delete(tags).where(eq(tags.id, id)).returning({ id: tags.id });
+    return result.length > 0;
+  });
 }

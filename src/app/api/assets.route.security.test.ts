@@ -8,6 +8,8 @@ const { findAssetDeliveryRecord, requireAdminApiSession, read, getBlob } = vi.ho
   getBlob: vi.fn(),
 }));
 
+const readCatalog = vi.hoisted(() => vi.fn());
+vi.mock("@/modules/public/catalog", () => ({ readCatalog }));
 vi.mock("@/modules/assets/assets.repository", () => ({ findAssetDeliveryRecord }));
 vi.mock("@/modules/admin/authorization", () => ({ requireAdminApiSession }));
 vi.mock("@vercel/blob", () => ({ get: getBlob, put: vi.fn(), del: vi.fn() }));
@@ -63,9 +65,36 @@ describe("assets route authorization", () => {
     expect(await response.text()).toBe("bytes");
   });
 
+  it("rechecks active references even while the owning post stays published", async () => {
+    findAssetDeliveryRecord.mockResolvedValue({ asset, published: true, referenced: false });
+    expect((await requestAsset()).status).toBe(404);
+    expect(read).not.toHaveBeenCalled();
+    requireAdminApiSession.mockResolvedValue({ user: { id: "admin" } });
+    expect((await requestAsset()).status).toBe(200);
+  });
+
+  it("requires a current catalog cover matching the requested file and its owner", async () => {
+    vi.stubEnv("READER_CATALOG", "true");
+    try {
+      const media = { ...asset, id: "cover", postId, publicUrl: "/api/assets/" + asset.storageKey };
+      const card = { post: { id: postId, coverAssetId: media.id }, coverAsset: media };
+      readCatalog.mockResolvedValueOnce({ media: [media], cards: [card] })
+        .mockResolvedValueOnce({ media: [media], cards: [{ ...card, post: { id: "other", coverAssetId: media.id } }] })
+        .mockResolvedValueOnce(undefined);
+      expect((await requestAsset()).status).toBe(200);
+      expect(findAssetDeliveryRecord).not.toHaveBeenCalled();
+      expect((await requestAsset()).status).toBe(404);
+      expect((await requestAsset()).status).toBe(404);
+      expect(findAssetDeliveryRecord).toHaveBeenCalledTimes(2);
+      expect(read).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("serves published local assets without authentication and checks status on each request", async () => {
     findAssetDeliveryRecord
-      .mockResolvedValueOnce({ asset, published: true })
+      .mockResolvedValueOnce({ asset, published: true, referenced: true })
       .mockResolvedValueOnce({ asset, published: false });
 
     const published = await requestAsset();
@@ -82,7 +111,7 @@ describe("assets route authorization", () => {
     try {
       findAssetDeliveryRecord.mockResolvedValue({
         asset: { ...asset, storageProvider: "vercel-blob-private", publicUrl: "/api/assets/" + path.join("/") },
-        published: true,
+        published: true, referenced: true,
       });
       getBlob.mockResolvedValue({ stream: new Response("blob bytes").body });
       const response = await requestAsset();
