@@ -267,14 +267,24 @@ export async function getAssetDeliveryRecord(path: string[]) {
   const isPostKey = namespace === "posts" && path.length === 3
     && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(postId);
   if (isPostKey && process.env.READER_CATALOG === "true") {
-    const { readCatalog } = await import("@/modules/public/catalog");
-    const data = await readCatalog();
+    const { readSnapshot } = await import("@/modules/public/catalog");
+    const snapshot = await readSnapshot();
+    const data = snapshot?.data;
     const asset = data?.media.find(item => item.storageKey === storageKey && item.postId === postId);
     if (asset && asset.publicUrl === "/api/assets/" + storageKey && isAllowedImageMimeType(asset.mimeType) &&
         (asset.storageProvider === "local" || asset.storageProvider === "vercel-blob-private") &&
         data?.cards.some(c => c.post.id === postId && c.post.coverAssetId === asset.id &&
           c.coverAsset?.id === asset.id && c.coverAsset.postId === postId && c.coverAsset.publicUrl === asset.publicUrl)) {
       return { asset, published: true, referenced: true };
+    }
+    if (snapshot && !asset && process.env.READER_INLINE_MEDIA === "true") {
+      const { referencedMedia } = await import("@/modules/public/media-index");
+      const inline = await referencedMedia(snapshot, postId, storageKey);
+      if (inline && inline.publicUrl === "/api/assets/" + storageKey &&
+          isAllowedImageMimeType(inline.mimeType) &&
+          (inline.storageProvider === "local" || inline.storageProvider === "vercel-blob-private")) {
+        return { asset: inline, published: true, referenced: true };
+      }
     }
   }
   const record = await repo.findAssetDeliveryRecord(storageKey, isPostKey ? postId : undefined);

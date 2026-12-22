@@ -21,13 +21,18 @@ export READER_WRITER_URL="postgres://postforge_writer:fixture@${DATABASE_URL#*@}
 export DATABASE_URL="postgres://postforge_runtime:fixture@${DATABASE_URL#*@}"
 operator() { ./node_modules/.bin/tsx scripts/reader-catalog/operator.ts "$@"; }
 binding=$(operator init)
-trap 'rm -f -- "$binding"' EXIT
+trap 'rm -f -- "$binding" "$binding.articles" "$binding.redirects" "$binding.media"' EXIT
 sql -v binding="$binding" < scripts/reader-catalog/install.sql
 if sql -c 'UPDATE posts SET title=title WHERE false'; then exit 1; fi
+sql < scripts/reader-catalog/guard-redirects.sql
+if sql -c 'DELETE FROM public.redirects WHERE false'; then exit 1; fi
 operator refresh
 operator settings blogTitle "Reader fixture"
 export READER_CATALOG_READS=true
+./node_modules/.bin/tsx scripts/reader-catalog/check-http.ts
 ./node_modules/.bin/tsx scripts/reader-catalog/check.ts
 operator refresh
 operator fence
+sql < scripts/reader-catalog/unguard-redirects.sql
+sql -c "SET ROLE postforge_runtime; DELETE FROM public.redirects WHERE false"
 sql < scripts/reader-catalog/remove.sql

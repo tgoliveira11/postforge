@@ -22,7 +22,7 @@ const card = z.object({
   }).strict(),
   tags: z.array(dated), category: category.nullable(), coverAsset: cover.nullable(),
 }).strict();
-const media = z.object({
+export const media = z.object({
   id: z.string().uuid(), postId: z.string().uuid(), storageKey: z.string(), publicUrl: z.string(), storageProvider: z.string(),
   mimeType: z.string(), hash: z.string().nullable(),
 }).strict();
@@ -53,7 +53,7 @@ export function encodeCatalog(raw: string) {
   return "gz1:" + gzipSync(raw).toString("base64");
 }
 
-export function parseCatalog(body: string, namespace: string) {
+export function parseSnapshot(body: string, namespace: string) {
   if (Buffer.byteLength(body) > limit) return;
   if (body.startsWith("gz1:")) {
     body = gunzipSync(Buffer.from(body.slice(4), "base64"), { maxOutputLength: limit }).toString("utf8");
@@ -62,17 +62,21 @@ export function parseCatalog(body: string, namespace: string) {
   if (namespace !== record.namespace || record.digest !== digest(record.payload)) return;
   const data = catalogSchema.parse(JSON.parse(record.payload));
   if (data.cards.some(c => c.post.publishedAt.getTime() > Date.now())) return;
-  return data;
+  return { generation: record.generation, data };
+}
+
+export function parseCatalog(body: string, namespace: string) {
+  return parseSnapshot(body, namespace)?.data;
 }
 
 // Coalesce only within the current render. Every new request checks the origin.
-export const readCatalog = cache(async () => {
+export const readSnapshot = cache(async () => {
   if (process.env.READER_CATALOG !== "true" || process.env.READER_CATALOG_READS !== "true") return;
   try {
     const target = catalogBinding();
     if (!target) return;
     const { body } = await readObject(target);
-    const result = parseCatalog(body, target.namespace);
+    const result = parseSnapshot(body, target.namespace);
     if (process.env.READER_CATALOG_METRICS === "true") {
       console.info(JSON.stringify({event:"reader.catalog", state:result ? "hit" : "fallback", bytes:Buffer.byteLength(body)}));
     }
@@ -82,3 +86,7 @@ export const readCatalog = cache(async () => {
     return;
   }
 });
+
+export async function readCatalog() {
+  return (await readSnapshot())?.data;
+}

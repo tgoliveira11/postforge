@@ -24,6 +24,12 @@ export type PublicPostBundle = {
   coverAsset: Asset | null;
 };
 
+export type PublicArticle = PublicPostCard & {
+  post: Pick<Post, "contentMarkdown" | "contentHtmlCache" | "canonicalUrl" | "seoTitle" |
+    "seoDescription" | "ogTitle" | "ogDescription" | "ogAssetId">;
+  socialAsset?: Pick<Asset, "publicUrl" | "altText"> | null;
+};
+
 export type PopularTag = Tag & {
   postCount: number;
 };
@@ -303,7 +309,7 @@ export async function getPublishedNeighbors(
 }
 
 export async function listRelatedPublishedPostBundles(
-  bundle: PublicPostBundle,
+  bundle: PublicPostCard,
   limit = 3,
 ): Promise<PublicPostBundle[]> {
   const tagIds = bundle.tags.map(({ id }) => id);

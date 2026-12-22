@@ -18,6 +18,12 @@ const bodySchema = z
   });
 
 export async function POST(request: Request) {
+  // A self-declared crawler can only opt out of recording its own view.
+  // Never use this signal to grant access or bypass a publication check.
+  const agent = request.headers.get("user-agent") ?? "";
+  if (process.env.ANALYTICS_SKIP_CRAWLERS === "true" && /\b(?:Bytespider|Googlebot|Bingbot|AhrefsBot|GPTBot|ClaudeBot|Meta-ExternalAgent|Meta-WebIndexer|facebookexternalhit)\b/i.test(agent)) {
+    return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+  }
   const config = await getBlogConfig();
   if (!config.analyticsEnabled) {
     return NextResponse.json({ ok: false, reason: "disabled" }, { status: 404 });

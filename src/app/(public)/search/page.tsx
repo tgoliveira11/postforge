@@ -1,3 +1,4 @@
+import { readCatalog } from "@/modules/public/catalog";
 import { redirect } from "next/navigation";
 import { readPublicPostsPageSize } from "@/lib/env";
 import { buildPublicPagePath, normalizePage } from "@/lib/pagination";
@@ -33,11 +34,9 @@ export default async function SearchPage({
   const page = normalizePage(params.page);
   const config = await getBlogConfig();
   const searching = hasSearchQuery(query);
-  const [results, recentPosts] = await Promise.all([
-    searching ? searchPublicPostsPage(query, { page, pageSize: readPublicPostsPageSize() }) : Promise.resolve(null),
-    searching ? Promise.resolve([]) : listPublishedPostBundles({ limit: 6 }),
-  ]);
-
+  const results = searching ? await searchPublicPostsPage(query, { page, pageSize: readPublicPostsPageSize() }) : null;
+  const recentPosts = searching ? [] :
+    (await readCatalog())?.cards.slice(0, 6) ?? await listPublishedPostBundles({ limit: 6 });
   if (page !== (results?.page ?? 1)) {
     redirect(buildPublicPagePath("/search", results?.page ?? 1, query ? { q: query } : undefined));
   }

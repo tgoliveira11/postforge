@@ -1,3 +1,4 @@
+import { articlePage } from "@/modules/public/article-snapshot";
 import { responsiveArticleHtml } from "@/modules/public/inline-media";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getPublicTheme } from "@/themes/registry";
@@ -25,7 +26,8 @@ type PageProps = {
 
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
-  const bundle = await getPublishedPostBundleBySlug(slug);
+  const projected = await articlePage(slug);
+  const bundle = projected?.bundle ?? await getPublishedPostBundleBySlug(slug);
   if (!bundle) return { title: "Post not found" };
 
   const config = await getBlogConfig();
@@ -35,10 +37,13 @@ export async function generateMetadata({ params }: PageProps) {
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
-  const bundle = await getPublishedPostBundleBySlug(slug);
+  const projected = await articlePage(slug);
+  const bundle = projected?.bundle ?? await getPublishedPostBundleBySlug(slug);
 
   if (!bundle) {
-    const redirect = await redirectsRepo.findRedirectBySourcePath(publicPostPath(slug));
+    const lookup = process.env.READER_REDIRECT_INDEX === "true"
+      ? redirectsRepo.publicRedirect : redirectsRepo.findRedirectBySourcePath;
+    const redirect = await lookup(publicPostPath(slug));
     if (redirect) {
       permanentRedirect(redirect.targetPath);
     }
@@ -47,10 +52,10 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   const config = await getBlogConfig();
   const [html, neighbors, seo, related] = await Promise.all([
-    getPostHtmlContent(bundle.post).then(content => responsiveArticleHtml(content, bundle.post.id)),
-    getPublishedNeighbors(bundle.post.id),
+    getPostHtmlContent(bundle.post).then(content => responsiveArticleHtml(content, bundle.post.id, projected?.images)),
+    projected?.neighbors ?? getPublishedNeighbors(bundle.post.id),
     resolvePostSeoWithImages({ bundle, config }),
-    listRelatedPublishedPostBundles(bundle),
+    projected?.related ?? listRelatedPublishedPostBundles(bundle),
   ]);
 
   const jsonLd = [

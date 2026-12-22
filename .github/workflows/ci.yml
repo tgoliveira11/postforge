@@ -82,13 +82,13 @@ jobs:
           npm run db:migrate
           echo "ARTICLE_MCP_TEST_DATABASE_URL=$DATABASE_URL" >> "$GITHUB_ENV"
 
+      - name: Validate
+        run: npm run validate
+
       - name: Check reader catalog isolation and recovery
         env:
           DATABASE_URL: postgres://postforge:postforge@127.0.0.1:5432/postforge
         run: bash scripts/reader-catalog/smoke.sh "${{ job.services.postgres.id }}" postforge
-
-      - name: Validate
-        run: npm run validate
 
       - name: Smoke test public routes on loopback
         run: |

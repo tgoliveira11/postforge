@@ -6,6 +6,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
+- Add optional guarded article, Markdown, sitemap, RSS and llms projections. Reuse public cards for empty search.
+- Add opt-in crawler analytics filtering, root probe rejection and a coordinated redirect index with reversible SQL installation.
+- Recheck the current publication generation before serving inline media and conditional responses.
+- Update public theme types for projected article, navigation and search data. See docs/reader-catalog.md before upgrading custom themes.
+
 ## [0.4.0] - 2026-12-22
 
 - Add opt-in private reader projections, coordinated editorial writes, recovery tools and SQL diagnostics.
@@ -204,7 +211,7 @@ Initial versioned baseline for the PostForge template repository.
 - Shared public post ordering across `/blog`, home recent posts, previous/next navigation, and RSS.
 - Manual GitHub Release versioning infrastructure (`VERSION`, `CHANGELOG.md`, release workflow).
 
-[Unreleased]: https://github.com/tgoliveira11/postforge/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/tgoliveira11/postforge/compare/v0.5.0...HEAD
 [0.1.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.0
 [0.1.1]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.1
 [0.1.2]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.2
@@ -223,3 +230,4 @@ Initial versioned baseline for the PostForge template repository.
 [0.3.6]: https://github.com/tgoliveira11/postforge/releases/tag/v0.3.6
 [0.3.7]: https://github.com/tgoliveira11/postforge/releases/tag/v0.3.7
 [0.4.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.4.0
+[0.5.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.5.0

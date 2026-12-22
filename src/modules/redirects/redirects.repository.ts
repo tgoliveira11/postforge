@@ -1,3 +1,5 @@
+import { catalogWrite } from "@/modules/public/catalog-writer";
+import { absentRedirect, guardedRedirects } from "./redirect-index";
 import { snapshot } from "@/db/showcase-snapshot";
 import { idlePilot } from "@/lib/showcase-idle";
 import { asc, eq } from "drizzle-orm";
@@ -6,7 +8,8 @@ import { redirects } from "./redirects.schema";
 import type { NewRedirect, Redirect } from "./redirects.types";
 
 export async function insertRedirect(values: NewRedirect): Promise<Redirect> {
-  const [row] = await db.insert(redirects).values(values).returning();
+  const write = (client: Pick<typeof db, "insert">) => client.insert(redirects).values(values).returning();
+  const [row] = await guardedRedirects() ? await catalogWrite(write) : await write(db);
   sources.clear();
   return row;
 }
@@ -25,10 +28,11 @@ export async function listRedirects(): Promise<Redirect[]> {
 }
 
 export async function deleteRedirectById(id: string): Promise<boolean> {
-  const result = await db
+  const write = (client: Pick<typeof db, "delete">) => client
     .delete(redirects)
     .where(eq(redirects.id, id))
     .returning({ id: redirects.id });
+  const result = await guardedRedirects() ? await catalogWrite(write) : await write(db);
   sources.clear();
   return result.length > 0;
 }
@@ -40,6 +44,10 @@ const sources = snapshot(async () => {
 
 // Cache absence only. A redirect that may exist always needs a live target.
 export async function publicRedirect(path: string) {
+  if (process.env.READER_REDIRECT_INDEX === "true") {
+    if (await absentRedirect(path)) return undefined;
+    return findRedirectBySourcePath(path);
+  }
   if (idlePilot()) {
     const index = await sources.read();
     if (index && !index.has(path)) return undefined;

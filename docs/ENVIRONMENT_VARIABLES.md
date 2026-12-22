@@ -342,3 +342,17 @@ READER_CATALOG coordinates writes. READER_CATALOG_READS enables projections.
 READER_CATALOG_METRICS enables diagnostics. All default to false.
 READER_CATALOG_STORE, READER_CATALOG_NAMESPACE and READER_CATALOG_ORIGIN identify a dedicated private object.
 READER_CATALOG_TOKEN and READER_WRITER_URL are server-only secrets.
+
+## Optional public reader extensions
+
+All six flags default to false. Set them server-side only. See the
+[reader rollout and rollback procedure](reader-catalog.md) for dependencies.
+
+| Flag | Effect when true |
+|---|---|
+| READER_ARTICLES | Reuse eligible article Markdown, navigation and image dimensions |
+| READER_DISCOVERY | Read catalog-backed sitemap, RSS and llms output. Full text also needs READER_ARTICLES |
+| READER_INLINE_MEDIA | Check inline and social media against the current private generation |
+| READER_REDIRECT_INDEX | Skip absent paths only after installing the optional redirects guard |
+| READER_REJECT_PROBES | Reserve root .env variants, .git, wp-admin and wp-includes for GET and HEAD |
+| ANALYTICS_SKIP_CRAWLERS | Discard known self-declared crawler impressions before SQL |

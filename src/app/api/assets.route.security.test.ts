@@ -9,7 +9,12 @@ const { findAssetDeliveryRecord, requireAdminApiSession, read, getBlob } = vi.ho
 }));
 
 const readCatalog = vi.hoisted(() => vi.fn());
-vi.mock("@/modules/public/catalog", () => ({ readCatalog }));
+const referencedMedia = vi.hoisted(() => vi.fn());
+vi.mock("@/modules/public/media-index", () => ({ referencedMedia }));
+vi.mock("@/modules/public/catalog", () => ({ readSnapshot: async () => {
+  const data = await readCatalog();
+  return data ? { generation: "test", data } : undefined;
+} }));
 vi.mock("@/modules/assets/assets.repository", () => ({ findAssetDeliveryRecord }));
 vi.mock("@/modules/admin/authorization", () => ({ requireAdminApiSession }));
 vi.mock("@vercel/blob", () => ({ get: getBlob, put: vi.fn(), del: vi.fn() }));
@@ -87,6 +92,40 @@ describe("assets route authorization", () => {
       expect((await requestAsset()).status).toBe(404);
       expect(findAssetDeliveryRecord).toHaveBeenCalledTimes(2);
       expect(read).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("revalidates generation and inline ownership before returning a conditional image", async () => {
+    vi.stubEnv("READER_CATALOG", "true");
+    vi.stubEnv("READER_INLINE_MEDIA", "true");
+    try {
+      const { GET: variant } = await import("@/app/api/media/v1/[width]/[...path]/route");
+      const get = (tag = "") => variant(new Request("http://localhost/api/media", {
+        headers: { "If-None-Match": tag },
+      }), { params: Promise.resolve({ path, width: "768" }) });
+      const inline = { ...asset, id: "inline", postId, publicUrl: "/api/assets/" + asset.storageKey };
+      const data = { media: [], cards: [{ post: { id: postId } }] };
+      readCatalog.mockResolvedValue(data);
+      referencedMedia.mockResolvedValue(inline);
+      const response = await get();
+      expect(response.status).toBe(200);
+      const tag = response.headers.get("etag")!;
+      expect(tag).toBeTruthy();
+      expect((await get(tag)).status).toBe(304);
+      expect(findAssetDeliveryRecord).not.toHaveBeenCalled();
+      // Pending primary invalidation invalidates any companion and warm bytes.
+      readCatalog.mockResolvedValueOnce(undefined);
+      expect((await get(tag)).status).toBe(404);
+      expect(referencedMedia).toHaveBeenCalledTimes(2);
+      referencedMedia.mockResolvedValueOnce(undefined)
+        .mockResolvedValueOnce({ ...inline, publicUrl: "/wrong-owner" })
+        .mockResolvedValueOnce({ ...inline, storageProvider: "public" });
+      for (let i = 0; i < 3; i++) expect((await get(tag)).status).toBe(404);
+      vi.stubEnv("READER_INLINE_MEDIA", undefined);
+      expect((await get(tag)).status).toBe(404);
+      expect(findAssetDeliveryRecord).toHaveBeenCalledTimes(5);
     } finally {
       vi.unstubAllEnvs();
     }

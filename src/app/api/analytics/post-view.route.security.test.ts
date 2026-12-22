@@ -105,3 +105,19 @@ describe("post-view analytics route security", () => {
   });
 });
 
+
+it.each(["Mozilla/5.0 (compatible; Bytespider; example)", "googlebot/2.1", "Meta-ExternalAgent/1.1"])(
+  "discards crawler impressions before any lookup for %s", async agent => {
+    vi.stubEnv("ANALYTICS_SKIP_CRAWLERS", "true");
+    const response = await route.POST(new Request("http://localhost/api/analytics/post-view", {
+      method:"POST", headers:{"user-agent":agent}, body:JSON.stringify({slug:"an-article"}),
+    }));
+    vi.unstubAllEnvs();
+    expect(response.status).toBe(204);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    for (const fn of [getBlogConfig, extractPostViewRequest, getPublishedPostBundleBySlug,
+      postsRepo.findPostById, postsRepo.findPublishedPostBySlug, trackPostView]) {
+      expect(fn).not.toHaveBeenCalled();
+    }
+  },
+);
