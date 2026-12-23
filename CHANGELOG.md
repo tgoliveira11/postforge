@@ -7,6 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ## [Unreleased]
 
 - Add a contextual link to independent consulting in the public showcase and README.
+- Pin Secure Auth 0.16.1 and support password manager autofill across email, password and MFA screens.
 
 - Link to the Official MCP Registry and GatherHQ from the Publisher guide and README.
 
