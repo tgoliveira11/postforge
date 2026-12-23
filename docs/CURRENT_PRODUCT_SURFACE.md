@@ -48,6 +48,7 @@ Route group `(public)` does not affect URLs. The public header shows direct link
 |-------|---------|
 | `/login` | Sign in (`@tgoliveira/secure-auth`) |
 | `/login/2fa` | Two-factor verification |
+| `/login/2fa/complete` | Complete the pending OAuth MFA session |
 | `/login/complete` | Post-login completion |
 | `/register` | Account registration |
 | `/forgot-password` | Password reset request |
@@ -115,6 +116,7 @@ Delegates to `secureAuth.routes.*` in `src/lib/auth/secure-auth.ts`.
 | GET | `/api/auth/login/trace` | Debug trace (env-gated) |
 | POST | `/api/auth/login/start` | Start login (API) |
 | POST | `/api/auth/login/start-form` | Start login (form) |
+| POST | `/api/auth/login/oauth-2fa-complete` | Complete OAuth MFA through Secure Auth |
 | POST | `/api/auth/login/complete` | Complete login |
 | POST | `/api/auth/login/verify-2fa` | Verify 2FA (API) |
 | POST | `/api/auth/login/verify-2fa-form` | Verify 2FA (form) |

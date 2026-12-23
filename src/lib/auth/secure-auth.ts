@@ -32,6 +32,7 @@ export const secureAuth = createSecureAuth({
       verifyEmail: "/verify-email",
       checkEmail: "/check-email",
       loginTwoFactor: "/login/2fa",
+      loginTwoFactorOauthComplete: "/login/2fa/complete",
       loginComplete: "/login/complete",
       account: SECURE_AUTH_ADMIN_PATHS.account,
       security: SECURE_AUTH_ADMIN_PATHS.security,

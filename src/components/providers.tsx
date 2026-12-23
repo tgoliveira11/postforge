@@ -1,5 +1,6 @@
 "use client";
 
+import type { Session } from "next-auth";
 import { SessionProvider } from "next-auth/react";
 import {
   SecureAuthUIProvider,
@@ -11,16 +12,21 @@ import type { ForcedPublicTheme } from "@/lib/env";
 export function Providers({
   children,
   uiConfig,
+  initialSession,
   forcedPublicTheme = null,
 }: {
   children: React.ReactNode;
   uiConfig: SecureAuthUIPublicConfig;
+  initialSession?: Session | null;
   forcedPublicTheme?: ForcedPublicTheme | null;
 }) {
   const refetchInterval = uiConfig.sessionPolicy.revocationPollIntervalSeconds;
 
   return (
-    <SessionProvider refetchInterval={refetchInterval > 0 ? refetchInterval : undefined}>
+    <SessionProvider
+      session={initialSession}
+      refetchInterval={refetchInterval > 0 ? refetchInterval : undefined}
+    >
       <ThemeProvider forcedPublicTheme={forcedPublicTheme}>
         <SecureAuthUIProvider config={uiConfig}>{children}</SecureAuthUIProvider>
       </ThemeProvider>
