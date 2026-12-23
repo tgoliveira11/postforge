@@ -11,6 +11,7 @@ const envConfig = buildSecureAuthConfigFromEnv({
   appSlug: "postforge",
   baseUrl: "http://localhost:3000",
   afterLoginPath: "/admin",
+  afterLogoutPath: "/signed-out",
 });
 
 const emailFrom = readEmailFrom() ?? `${envConfig.app.name} <noreply@localhost>`;

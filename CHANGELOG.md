@@ -6,6 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+- Update Secure Auth to 0.16.3 so readers can choose a passkey after password autofill without first focusing the password field.
+- End admin sign-out on a separate page to prevent password managers from immediately signing back in.
+
 ## [0.5.1] - 2026-12-23
 
 - Add a contextual link to independent consulting in the public showcase and README.

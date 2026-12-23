@@ -45,7 +45,7 @@ Reference for PostForge configuration. Copy `.env.example` to `.env.local` for l
 | `NEXTAUTH_URL` | Auth callback base URL | — | Match `APP_BASE_URL` in most setups |
 | `NEXTAUTH_SECRET` | Session encryption secret | — | **Required** in production |
 | `AUTH_AFTER_LOGIN_PATH` | Post-login redirect | `/admin` | |
-| `AUTH_AFTER_LOGOUT_PATH` | Post-logout redirect | `/login` | |
+| `AUTH_AFTER_LOGOUT_PATH` | Post-logout redirect | `/signed-out` | |
 | `AUTH_REDIRECT_AUTHENTICATED_FROM_GUEST_PAGES` | Redirect signed-in users away from `/login`, `/register`, `/forgot-password` | `true` | Client + middleware (secure-auth ≥ 0.1.20) |
 | `AUTH_AUTHENTICATED_REDIRECT_PATH` | Target when redirecting from guest auth pages | same as `AUTH_AFTER_LOGIN_PATH` | Usually `/admin` in PostForge |
 

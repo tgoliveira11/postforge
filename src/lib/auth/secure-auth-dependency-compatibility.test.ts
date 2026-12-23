@@ -10,10 +10,10 @@ it("pins the same Secure Auth release in the manifest, lockfile and installation
   const manifest = JSON.parse(readFileSync("package.json", "utf8"));
   const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
   const installed = JSON.parse(readFileSync(`node_modules/${name}/package.json`, "utf8"));
-  expect(manifest.dependencies[name]).toBe("0.16.1");
-  expect(lock.packages[""].dependencies[name]).toBe("0.16.1");
-  expect(lock.packages[`node_modules/${name}`].version).toBe("0.16.1");
-  expect(installed.version).toBe("0.16.1");
+  expect(manifest.dependencies[name]).toBe("0.16.3");
+  expect(lock.packages[""].dependencies[name]).toBe("0.16.3");
+  expect(lock.packages[`node_modules/${name}`].version).toBe("0.16.3");
+  expect(installed.version).toBe("0.16.3");
 });
 
 describe("Secure Auth schemas with the installed Zod version", () => {

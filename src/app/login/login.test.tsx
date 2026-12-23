@@ -59,6 +59,12 @@ it("renders the guest and password steps in separate documents", async () => {
   expect(guest("body").text()).toMatch(/passkey/i);
   const password = await render(await Login({ searchParams: Promise.resolve({ step: "password" }) }));
   expect(password('#login-password-block:not([hidden]) input[autocomplete="current-password"]')).toHaveLength(1);
+  for (const screen of [guest, password]) {
+    const passkeys = screen("button").filter((_, button) =>
+      /passkey/i.test(screen(button).text()) && !screen(button).closest("[hidden]").length
+    );
+    expect(passkeys).toHaveLength(1);
+  }
   expect(mocks.session).not.toHaveBeenCalled();
 });
 
