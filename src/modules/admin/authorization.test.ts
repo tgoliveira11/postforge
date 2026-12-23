@@ -24,6 +24,7 @@ vi.mock("@/lib/auth/secure-auth", () => ({
   },
 }));
 
+import nextConfig from "../../../next.config";
 import { ForbiddenError } from "@/lib/errors";
 import {
   isAdminEmail,
@@ -33,6 +34,10 @@ import {
 
 describe("admin authorization", () => {
   const original = process.env.ADMIN_EMAIL;
+
+  it("enables Next.js forbidden responses for admin guards", () => {
+    expect(nextConfig.experimental?.authInterrupts).toBe(true);
+  });
 
   beforeEach(() => {
     process.env.ADMIN_EMAIL = "admin@postforge.test";

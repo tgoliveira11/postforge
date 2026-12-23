@@ -1,3 +1,4 @@
+import { requireAdminSession } from "@/modules/admin/authorization";
 import { notFound } from "next/navigation";
 import { AdminActionIconLink } from "@/components/admin/admin-action-icon";
 import { AdminBackLink } from "@/components/admin/admin-back-link";
@@ -14,6 +15,7 @@ type PageProps = {
 };
 
 export default async function AdminPostAnalyticsPage({ params }: PageProps) {
+  await requireAdminSession();
   const { id } = await params;
 
   let post;

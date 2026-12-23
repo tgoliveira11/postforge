@@ -1,3 +1,4 @@
+import { requireAdminSession } from "@/modules/admin/authorization";
 import { notFound } from "next/navigation";
 import { PostPreviewFrame } from "@/components/admin/posts/post-preview-frame";
 import { PostImage } from "@/components/public/post-image";
@@ -19,6 +20,7 @@ function formatDate(value: Date | null | undefined) {
 }
 
 export default async function AdminPostPreviewPage({ params }: PageProps) {
+  await requireAdminSession();
   const { id } = await params;
 
   let bundle;

@@ -46,6 +46,7 @@ Route group `(public)` does not affect URLs. The public header shows direct link
 
 | Route | Purpose |
 |-------|---------|
+| `/signed-out` | Confirmation without login fields |
 | `/login` | Sign in (`@tgoliveira/secure-auth`) |
 | `/login/2fa` | Two-factor verification |
 | `/login/2fa/complete` | Complete the pending OAuth MFA session |

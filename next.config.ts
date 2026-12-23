@@ -4,6 +4,8 @@ import { getSecurityHeaders } from "./src/lib/security/http-security-headers";
 const hostedShowcase = process.env.POSTFORGE_SHOWCASE_DEPLOYMENT === "1";
 
 const nextConfig: NextConfig = {
+  // The existing admin guards use forbidden() for pending and non-admin sessions.
+  experimental: { authInterrupts: true },
   ...(hostedShowcase && {
     outputFileTracingIncludes: { "/api/**": ["./showcase/media/**/*"] },
   }),
