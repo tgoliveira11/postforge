@@ -6,7 +6,7 @@ import { adminNavItems } from "@/modules/admin/admin-navigation";
 export function AdminHeader({ adminEmail }: { adminEmail: string }) {
   return (
     <header className="border-b border-[var(--border)] bg-[var(--card)]">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4">
+      <div className="mx-auto flex max-w-7xl flex-col md:flex-row md:items-center justify-between gap-4 px-4 py-4">
         <div>
           <Link href="/admin" className="text-lg font-semibold">
             PostForge Admin
@@ -15,7 +15,7 @@ export function AdminHeader({ adminEmail }: { adminEmail: string }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <nav aria-label="Admin quick links" className="flex flex-wrap gap-2 md:hidden">
-            {adminNavItems.slice(0, 4).map((item) => (
+            {adminNavItems.filter(({ href }) => ["/admin", "/admin/posts", "/admin/posts/new", "/admin/article-mcp", "/admin/security"].includes(href)).map((item) => (
               <Link
                 key={item.href}
                 href={item.href}

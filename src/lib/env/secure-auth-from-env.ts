@@ -80,6 +80,9 @@ export function buildSecureAuthConfigFromEnv(
   const baseUrl =
     readFirstEnv(env, ["APP_BASE_URL", "NEXTAUTH_URL"]) ?? defaults.baseUrl;
 
+  // Only server configuration determines the relying party, never request headers.
+  const webauthnUrl = new URL(readEnv(env, "WEBAUTHN_ORIGIN") ?? baseUrl);
+
   const requireEmailVerification = readBooleanEnv(
     env,
     ["EMAIL_VERIFICATION_REQUIRE_BEFORE_SIGN_IN"],
@@ -305,9 +308,9 @@ export function buildSecureAuthConfigFromEnv(
         : undefined,
     },
     webauthn: {
-      rpId: readEnv(env, "WEBAUTHN_RP_ID") ?? "localhost",
+      rpId: readEnv(env, "WEBAUTHN_RP_ID") ?? webauthnUrl.hostname,
       rpName: readEnv(env, "WEBAUTHN_RP_NAME") ?? appName,
-      origin: readFirstEnv(env, ["WEBAUTHN_ORIGIN", "APP_BASE_URL", "NEXTAUTH_URL"]) ?? baseUrl,
+      origin: webauthnUrl.origin,
     },
     captcha: {
       enabled: readBooleanEnv(env, ["AUTH_CAPTCHA_ENABLED"], false),

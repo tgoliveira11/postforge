@@ -90,7 +90,7 @@ Protected by `requireAdminSession()` — authenticated user whose email matches 
 | `/admin/analytics/posts/[id]` | Post analytics detail |
 | `/admin/import` | Import post from URL |
 | `/admin/account` | Account settings (secure-auth) |
-| `/admin/security` | Security — 2FA, passkeys, password |
+| `/admin/security` | Security (desktop and mobile) — add, list and remove login passkeys, manage 2FA and password |
 | `/admin/sessions` | Active sessions |
 
 Most admin mutations use **Server Actions** in `src/modules/*/admin-*.actions.ts`. REST admin API is limited to asset upload (below).
