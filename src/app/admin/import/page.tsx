@@ -1,3 +1,4 @@
+import { requireAdminSession } from "@/modules/admin/authorization";
 import fs from "node:fs";
 import path from "node:path";
 import { AdminPageTitle } from "@/components/admin/admin-page-title";
@@ -18,7 +19,8 @@ function listRecentReports(limit = 5): string[] {
     .slice(0, limit);
 }
 
-export default function AdminImportPage() {
+export default async function AdminImportPage() {
+  await requireAdminSession();
   const recentReports = listRecentReports();
 
   return (

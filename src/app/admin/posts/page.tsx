@@ -1,3 +1,4 @@
+import { requireAdminSession } from "@/modules/admin/authorization";
 import { AdminEmptyState } from "@/components/admin/admin-empty-state";
 import { AdminPageTitle } from "@/components/admin/admin-page-title";
 import { CreateDraftButton } from "@/components/admin/posts/create-draft-button";
@@ -25,6 +26,7 @@ type PageProps = {
 };
 
 export default async function AdminPostsPage({ searchParams }: PageProps) {
+  await requireAdminSession();
   const params = await searchParams;
   const sortState = parseAdminPostsSortInput(params);
 

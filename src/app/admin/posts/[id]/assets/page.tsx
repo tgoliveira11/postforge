@@ -1,3 +1,4 @@
+import { requireAdminSession } from "@/modules/admin/authorization";
 import Link from "@/components/admin/admin-link";
 import { notFound } from "next/navigation";
 import { AdminPageTitle } from "@/components/admin/admin-page-title";
@@ -14,6 +15,7 @@ type PageProps = {
 };
 
 export default async function AdminPostAssetsPage({ params }: PageProps) {
+  await requireAdminSession();
   const { id } = await params;
 
   let post;

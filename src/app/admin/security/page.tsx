@@ -1,7 +1,9 @@
+import { requireAdminSession } from "@/modules/admin/authorization";
 import { SecureAuthAdminPage } from "@/components/admin/secure-auth-admin-page";
 import { AdminSecuritySettingsPanel } from "@/components/admin/secure-auth-admin-settings";
 
-export default function AdminSecurityPage() {
+export default async function AdminSecurityPage() {
+  await requireAdminSession();
   return (
     <SecureAuthAdminPage
       title="Security"

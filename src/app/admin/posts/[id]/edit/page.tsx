@@ -1,3 +1,4 @@
+import { requireAdminSession } from "@/modules/admin/authorization";
 import { notFound } from "next/navigation";
 import { PostEditorForm } from "@/components/admin/posts/post-editor-form";
 import { readUploadMaxFileSizeBytes } from "@/lib/env";
@@ -11,6 +12,7 @@ type PageProps = {
 };
 
 export default async function AdminPostEditPage({ params }: PageProps) {
+  await requireAdminSession();
   const { id } = await params;
 
   let bundle;

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { getServerSession } from "next-auth";
 import { forbidden, redirect } from "next/navigation";
 import { ForbiddenError } from "@/lib/errors";
@@ -45,7 +46,8 @@ async function getAuthenticatedAdminUser(): Promise<AdminUser | null> {
   };
 }
 
-export async function requireAdminSession() {
+// Layouts and pages render concurrently. Share this check only within one render.
+export const requireAdminSession = cache(async function requireAdminSession() {
   const services = await secureAuth.getServices();
   const session = await getServerSession(services.getAuthOptions());
 
@@ -71,7 +73,7 @@ export async function requireAdminSession() {
       email: user.email ?? null,
     },
   };
-}
+});
 
 export async function requireAdminApiSession() {
   const user = await getAuthenticatedAdminUser();

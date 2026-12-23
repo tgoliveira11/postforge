@@ -1,8 +1,10 @@
+import { requireAdminSession } from "@/modules/admin/authorization";
 import { AdminPageTitle } from "@/components/admin/admin-page-title";
 import { CreateDraftButton } from "@/components/admin/posts/create-draft-button";
 import { createDraftAction } from "@/modules/posts/admin-posts.actions";
 
-export default function AdminNewPostPage() {
+export default async function AdminNewPostPage() {
+  await requireAdminSession();
   return (
     <div>
       <AdminPageTitle

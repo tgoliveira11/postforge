@@ -1,3 +1,4 @@
+import { requireAdminSession } from "@/modules/admin/authorization";
 import Link from "@/components/admin/admin-link";
 import { AdminEmptyState } from "@/components/admin/admin-empty-state";
 import { AdminPageTitle } from "@/components/admin/admin-page-title";
@@ -17,6 +18,7 @@ function formatDate(value: Date) {
 }
 
 export default async function AdminDashboardPage() {
+  await requireAdminSession();
   const { counts, total, recent } = await postsService.getDashboardStats();
 
   return (
