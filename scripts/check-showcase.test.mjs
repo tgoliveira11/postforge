@@ -1,5 +1,9 @@
 import { afterEach, expect, it, vi } from "vitest";
 const env = {
+  APP_BASE_URL: "https://postforge.tgoliveira11.tech",
+  NEXTAUTH_URL: "https://postforge.tgoliveira11.tech/",
+  WEBAUTHN_ORIGIN: undefined,
+  WEBAUTHN_RP_ID: undefined,
   VERCEL: "1",
   VERCEL_ENV: "production",
   VERCEL_GIT_COMMIT_REF: "main",
@@ -48,12 +52,13 @@ it("checks production policy before building without local mail credentials or a
 });
 
 it.each([
+  ["WEBAUTHN_RP_ID", "localhost"], ["WEBAUTHN_ORIGIN", "https://other.example"],
   ["EMAIL_PROVIDER", "outpost"], ["EMAIL_PROVIDER", "console"],
   ["EMAIL_PROVIDER", "resend"], ["EMAIL_PROVIDER", undefined],
   ["OUTPOST_ACCOUNT_CANARY", "admin"], ["OUTPOST_LEGACY_DRAIN", "1"],
   ["OUTPOST_SERVER_KEY", "malformed"], ["OUTPOST_EVENT_KEY", "malformed"],
   ["OUTPOST_SERVER_KEY", ""], ["OUTPOST_EVENT_KEY", ""],
-])("rejects an invalid hosted mail setting %s", async (key, value) => {
+])("rejects an invalid hosted setting %s", async (key, value) => {
   for (const [name, setting] of Object.entries(env)) vi.stubEnv(name, setting);
   vi.stubEnv(key, value);
   await expect(import("./check-showcase.mjs")).rejects.toThrow(key);

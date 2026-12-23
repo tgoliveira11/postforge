@@ -113,7 +113,7 @@ EMAIL_REPLY_TO="thiago@tgoliveira11.tech"
 
 | Variable | Purpose |
 |----------|---------|
-| `WEBAUTHN_RP_ID` | Relying party ID (`localhost` in dev) |
+| `WEBAUTHN_RP_ID` | Relying party ID, defaults to the hostname of the configured WebAuthn origin or app URL |
 | `WEBAUTHN_RP_NAME` | Display name |
 | `WEBAUTHN_ORIGIN` | Must match site origin |
 

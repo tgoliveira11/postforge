@@ -7,12 +7,12 @@ import { secureAuthAdminPaths } from "@/modules/admin/secure-auth-admin-paths";
 /** Shared props for package settings pages embedded in the admin shell. */
 export const secureAuthAdminPageProps: Pick<
   SecureAuthPageProps,
-  "width" | "paths" | "onSignOut" | "appSlug" | "title" | "description"
+  "width" | "paths" | "onSignOut" | "title" | "description"
 > = {
   width: "wide",
   paths: secureAuthAdminPaths,
   onSignOut: defaultSignOutAccount,
-  appSlug: "postforge",
+  // Inherit the same app slug as LoginPage from SecureAuthUIProvider.
   title: "",
   description: "",
 };

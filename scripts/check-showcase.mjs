@@ -26,7 +26,15 @@ const expected = {
   ARTICLE_MCP_REQUIRE_APPROVAL: "true",
 };
 
+const canonical = new URL("https://postforge.tgoliveira11.tech");
 const failures = required.filter((key) => !process.env[key]?.trim());
+for (const key of ["APP_BASE_URL", "NEXTAUTH_URL", "WEBAUTHN_ORIGIN"]) {
+  const url = process.env[key]?.trim();
+  if (url && url !== canonical.origin && url !== canonical.href) failures.push(key);
+}
+if ((process.env.WEBAUTHN_RP_ID?.trim() || canonical.hostname) !== canonical.hostname) {
+  failures.push("WEBAUTHN_RP_ID");
+}
 for (const [key, value] of Object.entries(expected)) {
   if (process.env[key] !== value) failures.push(key);
 }

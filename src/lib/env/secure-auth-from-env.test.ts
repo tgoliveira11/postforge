@@ -114,3 +114,14 @@ describe("Secure Auth runtime defaults", () => {
     expect(config.server?.cookieSecure).toBe(false);
   });
 });
+
+it("uses the configured origin for WebAuthn and honors explicit RP IDs", () => {
+  const defaults = { appName: "Blog", appSlug: "blog", baseUrl: "http://localhost:3000", afterLoginPath: "/admin" };
+  const env = { APP_BASE_URL: "https://blog.example.org:444/", HOST: "untrusted.example" };
+  expect(buildSecureAuthConfigFromEnv(defaults, env).webauthn).toMatchObject({
+    rpId: "blog.example.org", origin: "https://blog.example.org:444",
+  });
+  expect(buildSecureAuthConfigFromEnv(defaults, {
+    ...env, WEBAUTHN_RP_ID: "example.org", WEBAUTHN_ORIGIN: "https://login.example.org",
+  }).webauthn).toMatchObject({ rpId: "example.org", origin: "https://login.example.org" });
+});
