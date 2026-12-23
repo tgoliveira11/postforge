@@ -186,6 +186,7 @@ export const Home: PublicTheme["Home"] = ({ config, featuredPost, recent }) => {
             <a className="outline-btn" href={repo + "/blob/main/docs/CREATE_A_BLOG.md"}>
               Read the guide ↗
             </a>
+            <a href="https://www.tgoliveira11.tech/consulting/ai-agent-integration" target="_blank" rel="noopener noreferrer">Independent AI workflow consulting ↗</a>
           </div>
         </div>
       </section>

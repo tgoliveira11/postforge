@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+- Add a contextual link to independent consulting in the public showcase and README.
+
 - Link to the Official MCP Registry and GatherHQ from the Publisher guide and README.
 
 ## [0.5.0] - 2026-12-22
