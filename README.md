@@ -20,6 +20,8 @@ Licensed under the [MIT License](LICENSE).
 
 Find PostForge Publisher in the [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.tgoliveira11%2Fpostforge) or on [GatherHQ](https://www.gatherhq.com/a2aresearch/tools/content/tgoliveira11-postforge).
 
+[Independent AI workflow consulting with Thiago Goulart de Oliveira](https://www.tgoliveira11.tech/consulting/ai-agent-integration)
+
 ## Features
 
 - **Markdown publishing** — write in Markdown with preview, excerpts, slugs, and reading time
