@@ -1,3 +1,4 @@
+import { discoverySnapshot } from "./catalog-request";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { cache, cacheSignal } from "react";
 import { createHash } from "node:crypto";
@@ -71,7 +72,7 @@ export function parseCatalog(body: string, namespace: string) {
 }
 
 // Coalesce only within the current render. Every new request checks the origin.
-export const readSnapshot = cache(async (caller?: AbortSignal) => {
+const loadSnapshot = cache(async (caller?: AbortSignal) => {
   if (process.env.READER_CATALOG !== "true" || process.env.READER_CATALOG_READS !== "true") return;
   const signal = caller ?? (cacheSignal() as AbortSignal | null) ?? undefined;
   try {
@@ -94,6 +95,10 @@ export const readSnapshot = cache(async (caller?: AbortSignal) => {
   }
 });
 
+export function readSnapshot(signal?: AbortSignal) {
+  return discoverySnapshot(loadSnapshot, signal);
+}
+
 export async function readCatalog(signal?: AbortSignal) {
-  return (await (signal ? readSnapshot(signal) : readSnapshot()))?.data;
+  return (await readSnapshot(signal))?.data;
 }

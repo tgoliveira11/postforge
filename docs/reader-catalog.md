@@ -128,3 +128,15 @@ With READER_CATALOG_RETRY=true the dedicated token authenticates a direct GET to
 The existing namespace and publication checks apply to the returned generation. An unavailable or invalid catalog falls back to the authoritative reader. No stale result is retained. Keep one namespace per site and language. Companion objects, writer operations and analytics are unchanged. Unset the flag to restore SDK reads without a data migration.
 
 Run node_modules/.bin/vitest run src/modules/public/catalog-read.test.ts for the synthetic contract. In integration tests intercept both global fetch and the SDK's undici dispatcher and block external traffic.
+
+## Optional independent settings adapter
+
+PostForge embeds public settings in the primary. No extra request is required.
+For consumers with an independently published settings object, readSettings(target, validateRevision, signal)
+requires READER_EDITORIAL_SETTINGS=true in addition to the reader and retry flags.
+It derives the settings path from the verified primary binding, limits the body to 64 KiB
+and shares an 800 ms deadline across both attempts. Supply the consumer's strict ready
+revision parser, including namespace, revision ID, allowed fields and integrity checks.
+Never equate independent revision IDs to the article generation. Use authoritative
+settings on failure and propagate caller cancellation. Discovery handlers share
+one primary outcome per response, including when it fails.
