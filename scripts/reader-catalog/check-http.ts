@@ -70,13 +70,20 @@ async function offline(images: string[]) {
     assert.ok(address && typeof address !== "string");
     const url = new URL(process.env.DATABASE_URL!);
     url.port = String(address.port);
-    await withApp(3209, async origin => {
+    await withApp(35194, async origin => {
       await request(origin + "/api/analytics/post-view", 204, {
         method: "POST", headers: { "User-Agent": "Googlebot" },
       });
       for (const path of ["/.env.local", "/.git/config", "/absent-legacy"]) {
         await request(origin + path, 404);
         assert.equal(connections, 0, path);
+      }
+      for (const method of ["GET", "HEAD"]) {
+        for (const path of ["/blog/absent", "/blog/smoke-private-draft", "/tags/absent", "/categories/absent"]) {
+          await request(origin + path, 404, { method });
+        }
+        const alias = await request(origin + "/smoke-legacy", 308, { method });
+        assert.equal(new URL(alias.headers.get("location")!, origin).pathname, article);
       }
       await visibility(origin, true);
       for (const path of ["/search", "/blog?page=2", "/tags", "/categories"]) {
@@ -98,6 +105,7 @@ async function offline(images: string[]) {
 async function check(first: string, second: string) {
   const origins = [first, second];
   const sourcePath = "/absent-legacy";
+  await offline([]);
   await assert.rejects(db.execute(sql`update redirects set target_path=target_path where false`));
   for (const origin of origins) await request(origin + sourcePath, 404);
   const redirect = await insertRedirect({ sourcePath, targetPath: "/blog", statusCode: 308 });
@@ -170,11 +178,11 @@ async function main() {
   const uploads = await mkdtemp(join(tmpdir(), "reader-fixture-"));
   Object.assign(process.env, {
     UPLOAD_LOCAL_DIR: uploads, UPLOAD_PROVIDER: "local", PUBLIC_POSTS_PAGE_SIZE: "2",
-    READER_INLINE_MEDIA: "true", READER_ARTICLES: "true", READER_REDIRECT_INDEX: "true",
+    READER_PREPARE_ON_WRITE: "true", READER_INLINE_MEDIA: "true", READER_ARTICLES: "true", READER_REDIRECT_INDEX: "true",
     READER_DISCOVERY: "true", READER_REJECT_PROBES: "true", ANALYTICS_SKIP_CRAWLERS: "true",
   });
   try {
-    await withApp(3199, first => withApp(3200, second => check(first, second)));
+    await withApp(35192, first => withApp(35193, second => check(first, second)));
   } finally {
     await rm(uploads, { recursive: true, force: true });
   }

@@ -36,8 +36,8 @@ CI exercises installation, uncoordinated write rejection, settings, withdrawal, 
 
 ## Optional projections in 0.5
 
-The [six reader flags](ENVIRONMENT_VARIABLES.md#optional-public-reader-extensions)
-are independent switches. The first four require coordinated writers, a valid
+The [reader flags](ENVIRONMENT_VARIABLES.md#optional-public-reader-extensions)
+are independent switches. The first five require coordinated writers, a valid
 catalog and enabled catalog reads. The last two work without Blob or schema
 changes. Check existing redirects before reserving any root paths. Crawler
 classification affects only the caller's own analytics impression.
@@ -70,12 +70,12 @@ checks against your own storage before relying on savings.
    The seventh statement trigger coordinates redirect mutations even while
    index reads are off. Verify a raw write fails and coordinated changes work.
 3. Run operator refresh, verify status, then enable READER_REDIRECT_INDEX.
-   A match still requires a live target lookup. Check both new and removed
+   Without PF-reader-v1 preparation, matches require a live target lookup. Check both new and removed
    paths on two instances. Never disable triggers while readers can use an index.
 4. To roll back, turn off the index, drain all workers, run operator fence,
    retire the dedicated redirect companion and apply unguard-redirects.sql
    through the same owner service. Refresh before restarting. For a full
-   uninstall follow the rollback above and retire all three companions.
+   uninstall follow the rollback above and retire all companions including reader-routes.
 
 ### Consumer compatibility
 
@@ -86,3 +86,37 @@ cards. Avoid relying on internal post fields in these positions even when
 the current deployment uses SQL. Keep auth, analytics writes, email, jobs
 and unrelated workloads out of the reader optimization. Never grant the
 installer access to a shared application schema.
+
+## PF-reader-v1
+
+Compatible with primary schema 1. Import `lookupPublished(slug)` from
+`src/modules/public/reader-contract.ts`. A hit provides a public card.
+An absent slug must still go through the redirect resolver. Fallback
+requires the original published-only SQL query. Never infer absence from
+an unavailable companion. Do not cache any result beyond this request.
+
+Use one namespace, database content scope and dedicated private store per
+site and language. This implementation has no cross-tenant or language
+filter. Never point it at a shared dataset. A consumer with a separate
+publisher or read-only views must retain its authoritative path until every
+mutation participates in the same fence. A stale primary restored under the
+same namespace cannot be detected by digest alone. Disable reads before
+restore, rotate the namespace and rebuild. Never enable this on storage
+without verified strong conditional writes and fresh origin reads.
+
+Set `READER_PREPARE_ON_WRITE=true` on coordinated writers and readers after
+the normal catalog installation. Enable each desired projection separately.
+Run one coordinated refresh before the first read. No polling is needed.
+The writer prepares enabled article and media companions after promoting
+the primary and writes a private `reader-routes/<namespace>.json` containing
+only topic slug hashes and, under the optional redirect fence, source hashes
+and simple internal destinations. There is a limit of 10,000 rows per index.
+Existing empty topics and complex redirect targets require SQL. Stale,
+missing or damaged companions retain the existing live lookup or guarded
+rebuild behavior. During preparation a racing reader can still pay that cost.
+Account for extra write latency, private object traffic and writer-side SQL.
+
+Disable preparation and drain old readers before retiring the routes object.
+Keep all guards installed. To bypass the primary too, disable catalog reads
+and follow the rollback above. No schema or role changes are introduced.
+See the [isolated benchmark](reader-audit-v1.md).

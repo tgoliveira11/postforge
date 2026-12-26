@@ -1,3 +1,4 @@
+import { lookupPublished } from "@/modules/public/reader-contract";
 import { articlePage } from "@/modules/public/article-snapshot";
 import { responsiveArticleHtml } from "@/modules/public/inline-media";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -24,10 +25,15 @@ type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
+async function resolveArticle(slug: string) {
+  if ((await lookupPublished(slug)).state === "absent") return {};
+  const projected = await articlePage(slug);
+  return { projected, bundle: projected?.bundle ?? await getPublishedPostBundleBySlug(slug) };
+}
+
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
-  const projected = await articlePage(slug);
-  const bundle = projected?.bundle ?? await getPublishedPostBundleBySlug(slug);
+  const { bundle } = await resolveArticle(slug);
   if (!bundle) return { title: "Post not found" };
 
   const config = await getBlogConfig();
@@ -37,8 +43,7 @@ export async function generateMetadata({ params }: PageProps) {
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
-  const projected = await articlePage(slug);
-  const bundle = projected?.bundle ?? await getPublishedPostBundleBySlug(slug);
+  const { projected, bundle } = await resolveArticle(slug);
 
   if (!bundle) {
     const lookup = process.env.READER_REDIRECT_INDEX === "true"

@@ -18,6 +18,11 @@ vi.mock("./catalog", () => ({
   catalogSchema: { parse: (data: unknown) => data },
 }));
 
+const companions = vi.hoisted(() => ({ prepareRoutes: vi.fn(), articleRows: vi.fn(), prepareMedia: vi.fn() }));
+vi.mock("./reader-routes", () => companions);
+vi.mock("./article-snapshot", () => companions);
+vi.mock("./media-index", () => companions);
+
 const { db, writer, tx, catalogBinding, replaceObject, loadCatalogData } = mocks;
 const write = vi.fn(async () => "saved");
 const target = { url: "private://catalog", namespace: "test" };
@@ -101,6 +106,22 @@ describe("catalog writes", () => {
     const ready = JSON.parse(body);
     expect(ready).toMatchObject({ ...pending, state: "ready", digest: "digest" });
     expect(JSON.parse(ready.payload).media).toEqual([cover]);
+  });
+
+  it.each([true, false])("prepares enabled companions after promotion without replay (media=%s)", async enabled => {
+    prepare();
+    vi.stubEnv("READER_PREPARE_ON_WRITE", "true");
+    vi.stubEnv("READER_ARTICLES", String(enabled));
+    vi.stubEnv("READER_INLINE_MEDIA", String(enabled));
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    if (enabled) companions.prepareMedia.mockRejectedValueOnce(Error("offline"));
+    expect(await catalogTransaction(write)).toBe("saved");
+    const { generation } = JSON.parse(replaceObject.mock.calls[1][1]);
+    expect(companions.prepareRoutes).toHaveBeenCalledWith(generation);
+    expect(companions.articleRows).toHaveBeenCalledTimes(Number(enabled));
+    expect(companions.prepareMedia).toHaveBeenCalledTimes(Number(enabled));
+    expect(warning).toHaveBeenCalledTimes(Number(enabled));
+    expect(write).toHaveBeenCalledOnce();
   });
 
   it("never promotes a superseded generation", async () => {

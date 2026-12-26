@@ -6,6 +6,7 @@ import {
   readHomeRecentPostsLimit,
   readPublicPostsPageSize,
 } from "@/lib/env";
+import { missingTopic } from "./reader-routes";
 import { readCatalog } from "./catalog";
 import { buildPaginatedResult, normalizePage } from "@/lib/pagination";
 import { HOME_TOPICS_TAG_LIMIT, splitHomePosts } from "./public-display";
@@ -107,6 +108,7 @@ export async function listPublicCategories() {
 export async function getPublicCategoryPage(slug: string, options: PageOptions) {
   const catalog = await readCatalog();
   const category = catalog?.categories.find(item => item.slug === slug);
+  if (catalog && !category && await missingTopic("categories", slug)) return null;
   if (!catalog || !category) return repo.getPublicCategoryPage(slug, options);
   const cards = catalog.cards.filter(card => card.category?.id === category.id);
   return { category, result: paginate(cards, options) };
@@ -115,6 +117,7 @@ export async function getPublicCategoryPage(slug: string, options: PageOptions) 
 export async function getPublicTagPage(slug: string, options: PageOptions) {
   const catalog = await readCatalog();
   const tag = catalog?.tags.find(item => item.slug === slug);
+  if (catalog && !tag && await missingTopic("tags", slug)) return null;
   if (!catalog || !tag) return repo.getPublicTagPage(slug, options);
   const cards = catalog.cards.filter(card => card.tags.some(item => item.id === tag.id));
   return { tag, result: paginate(cards, options) };
