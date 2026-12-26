@@ -33,7 +33,7 @@ export function validMediaIndex(body:string, namespace:string, generation:string
 
 // The side object is only a candidate list. Each HTTP request first checks the
 // primary publication fence, even when a matching ETag or warm bytes exist.
-async function build(snapshot:Snapshot) {
+export async function prepareMedia(snapshot:Snapshot) {
   const target = catalogBinding();
   if (!target) return;
   const {namespace} = target;
@@ -88,7 +88,7 @@ export async function referencedMedia(snapshot:Snapshot, postId:string, storageK
   const key = process.env.READER_CATALOG_NAMESPACE + ":" + snapshot.generation;
   let task = inflight.get(key);
   if (!task) {
-    task = build(snapshot).catch(() => undefined).finally(() => inflight.delete(key));
+    task = prepareMedia(snapshot).catch(() => undefined).finally(() => inflight.delete(key));
     inflight.set(key,task);
   }
   return (await task)?.find(item => item.storageKey === storageKey && item.postId === postId);

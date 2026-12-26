@@ -53,7 +53,7 @@ export async function catalogTransaction<T>(write: (tx: Tx) => Promise<T>): Prom
     await lock(tx);
     const [guard] = await tx.execute(sql`
       select count(*)::int as n from pg_trigger where tgname='catalog_guard' and tgenabled='A'
-      and tgfoid='postforge_reader.require_fence()'::regprocedure
+      and tgtype=62 and tgqual is null and tgfoid='postforge_reader.require_fence()'::regprocedure
       and tgrelid in ('public.posts'::regclass,'public.tags'::regclass,'public.categories'::regclass,
         'public.post_tags'::regclass,'public.assets'::regclass,'public.blog_settings'::regclass)`);
     if (guard.n !== 6) throw Error("Missing catalog guards");
@@ -68,14 +68,34 @@ export async function catalogTransaction<T>(write: (tx: Tx) => Promise<T>): Prom
   // Failure after commit must leave readers on SQL, never retry the mutation.
   try {
     const payload = await generate();
-    if (payload) await writer.transaction(async tx => {
+    if (!payload) return result;
+    const promoted = await writer.transaction(async tx => {
       await lock(tx);
       const [latest] = await tx.execute(sql`select generation from postforge_reader.catalog`);
       if (latest.generation === generation) {
         const body = JSON.stringify({ ...header, state: "ready", payload, digest: digest(payload) });
         await replaceObject(target, encodeCatalog(body), fence);
+        return true;
       }
+      return false;
     });
+    if (promoted && process.env.READER_PREPARE_ON_WRITE === "true") {
+      const snapshot = { generation, data: catalogSchema.parse(JSON.parse(payload)) };
+      const tasks: Promise<unknown>[] = [
+        import("./reader-routes").then(m => m.prepareRoutes(generation)),
+      ];
+      if (process.env.READER_ARTICLES === "true") {
+        tasks.push(import("./article-snapshot").then(m => m.articleRows(snapshot)));
+      }
+      if (process.env.READER_INLINE_MEDIA === "true") {
+        tasks.push(import("./media-index").then(m => m.prepareMedia(snapshot)));
+      }
+      // Publication already committed. Failed companions only affect read cost.
+      const results = await Promise.allSettled(tasks);
+      if (results.some(item => item.status === "rejected")) {
+        console.warn("Reader companion unavailable. Authoritative fallback remains enabled.");
+      }
+    }
   } catch {
     console.warn("Catalog refresh failed. Live reads remain enabled.");
   }

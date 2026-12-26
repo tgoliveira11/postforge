@@ -99,7 +99,7 @@ export async function initializeObject(target: Binding) {
 
 // Derived objects can never authorize a read without the matching primary
 // generation. Derive a distinct path and never create over an existing key.
-export function companion(target: Binding, name: "articles" | "redirects" | "media"): Binding {
+export function companion(target: Binding, name: "articles" | "redirects" | "media" | "routes"): Binding {
   if (target.file) return { ...target, file: target.file + "." + name };
   const url = target.url.replace("/reader-catalog/", "/reader-" + name + "/");
   if (url === target.url) throw Error("Unexpected catalog path");

@@ -350,6 +350,7 @@ All six flags default to false. Set them server-side only. See the
 
 | Flag | Effect when true |
 |---|---|
+| READER_PREPARE_ON_WRITE | Prepare private route, article and media projections on coordinated writes. Requires the catalog. See [reader contract](reader-catalog.md#pf-reader-v1). |
 | READER_ARTICLES | Reuse eligible article Markdown, navigation and image dimensions |
 | READER_DISCOVERY | Read catalog-backed sitemap, RSS and llms output. Full text also needs READER_ARTICLES |
 | READER_INLINE_MEDIA | Check inline and social media against the current private generation |

@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+- Distinguish absent public articles from failed lookups and optionally prepare reader projections during coordinated publication.
+
 - Expose Security in mobile admin navigation, share the login app slug with passkey settings and derive the default WebAuthn RP ID from the configured origin.
 
 - Update Secure Auth to 0.16.3 so readers can choose a passkey after password autofill without first focusing the password field.

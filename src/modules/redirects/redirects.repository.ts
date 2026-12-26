@@ -1,3 +1,4 @@
+import { lookupAlias } from "@/modules/public/reader-routes";
 import { catalogWrite } from "@/modules/public/catalog-writer";
 import { absentRedirect, guardedRedirects } from "./redirect-index";
 import { snapshot } from "@/db/showcase-snapshot";
@@ -42,9 +43,10 @@ const sources = snapshot(async () => {
   return rows.length > 2048 ? null : new Set(rows.map(row => row.path));
 });
 
-// Cache absence only. A redirect that may exist always needs a live target.
 export async function publicRedirect(path: string) {
   if (process.env.READER_REDIRECT_INDEX === "true") {
+    const projected = await lookupAlias(path);
+    if (projected !== undefined) return projected ?? undefined;
     if (await absentRedirect(path)) return undefined;
     return findRedirectBySourcePath(path);
   }
