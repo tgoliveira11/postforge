@@ -1,3 +1,4 @@
+import { discoveryRequest } from "@/modules/public/catalog-request";
 import { readCatalog } from "@/modules/public/catalog";
 import type { MetadataRoute } from "next";
 import { getBlogConfig } from "@/modules/public/blog-config";
@@ -11,6 +12,10 @@ import { buildSitemapEntries } from "@/modules/public/sitemap";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  return discoveryRequest(render);
+}
+
+async function render() {
   const config = await getBlogConfig();
   const catalog = process.env.READER_DISCOVERY === "true" ? await readCatalog() : undefined;
   if (catalog) return buildSitemapEntries({

@@ -1,3 +1,4 @@
+import { discoveryRequest } from "@/modules/public/catalog-request";
 import { readSnapshot } from "@/modules/public/catalog";
 import { articleRows } from "@/modules/public/article-snapshot";
 import { idlePilot } from "@/lib/showcase-idle";
@@ -9,7 +10,11 @@ import {
 } from "@/modules/public/public-posts.service";
 import { buildLlmsFullTxt } from "@/modules/public/ai-discovery";
 
-export async function GET() {
+export async function GET(request?: Request) {
+  return discoveryRequest(render, request?.signal);
+}
+
+async function render() {
   const config = await getBlogConfig();
   const snapshot = process.env.READER_DISCOVERY === "true" ? await readSnapshot() : undefined;
   const rows = snapshot && await articleRows(snapshot);

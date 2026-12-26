@@ -1,7 +1,9 @@
+import { discoverySnapshot } from "./catalog-request";
 import { gzipSync, gunzipSync } from "node:zlib";
-import { cache } from "react";
+import { cache, cacheSignal } from "react";
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { readPrimary } from "./catalog-read";
 import { catalogBinding, readObject, limit } from "./catalog-store";
 
 
@@ -70,23 +72,33 @@ export function parseCatalog(body: string, namespace: string) {
 }
 
 // Coalesce only within the current render. Every new request checks the origin.
-export const readSnapshot = cache(async () => {
+const loadSnapshot = cache(async (caller?: AbortSignal) => {
   if (process.env.READER_CATALOG !== "true" || process.env.READER_CATALOG_READS !== "true") return;
+  const signal = caller ?? (cacheSignal() as AbortSignal | null) ?? undefined;
   try {
+    signal?.throwIfAborted();
     const target = catalogBinding();
     if (!target) return;
-    const { body } = await readObject(target);
+    const body = process.env.READER_CATALOG_RETRY === "true" && target.url
+      ? await readPrimary(target, signal)
+      : (await readObject(target)).body;
+    signal?.throwIfAborted();
     const result = parseSnapshot(body, target.namespace);
     if (process.env.READER_CATALOG_METRICS === "true") {
       console.info(JSON.stringify({event:"reader.catalog", state:result ? "hit" : "fallback", bytes:Buffer.byteLength(body)}));
     }
     return result;
   } catch {
+    signal?.throwIfAborted();
     if (process.env.READER_CATALOG_METRICS === "true") console.info('{"event":"reader.catalog","state":"fallback"}');
     return;
   }
 });
 
-export async function readCatalog() {
-  return (await readSnapshot())?.data;
+export function readSnapshot(signal?: AbortSignal) {
+  return discoverySnapshot(loadSnapshot, signal);
+}
+
+export async function readCatalog(signal?: AbortSignal) {
+  return (await readSnapshot(signal))?.data;
 }
