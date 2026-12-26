@@ -120,3 +120,11 @@ Disable preparation and drain old readers before retiring the routes object.
 Keep all guards installed. To bypass the primary too, disable catalog reads
 and follow the rollback above. No schema or role changes are introduced.
 See the [isolated benchmark](reader-audit-v1.md).
+
+## PF-retry-v1 laboratory contract
+
+With READER_CATALOG_RETRY=true the dedicated token authenticates a direct GET to the bound private primary URL with cache=0, no-store and redirects disabled. Only HTTP 408/502/503/504 without Retry-After or selected connection failures before headers permit one extra request. A 20 ms pause and both requests share 1500 ms. Explicit caller cancellation propagates. Reads queued before dispatch can share work. Later requests check the origin again.
+
+The existing namespace and publication checks apply to the returned generation. An unavailable or invalid catalog falls back to the authoritative reader. No stale result is retained. Keep one namespace per site and language. Companion objects, writer operations and analytics are unchanged. Unset the flag to restore SDK reads without a data migration.
+
+Run node_modules/.bin/vitest run src/modules/public/catalog-read.test.ts for the synthetic contract. In integration tests intercept both global fetch and the SDK's undici dispatcher and block external traffic.

@@ -339,6 +339,7 @@ REQUIRE_OPTIMIZED_IMAGES, RESPONSIVE_MEDIA_ENABLED and READER_CACHE_ENABLED defa
 
 See [installation and rollback](reader-catalog.md) before enabling any flag.
 READER_CATALOG coordinates writes. READER_CATALOG_READS enables projections.
+READER_CATALOG_RETRY optionally retries a transient primary private GET once within its original 1500 ms budget. Defaults to false.
 READER_CATALOG_METRICS enables diagnostics. All default to false.
 READER_CATALOG_STORE, READER_CATALOG_NAMESPACE and READER_CATALOG_ORIGIN identify a dedicated private object.
 READER_CATALOG_TOKEN and READER_WRITER_URL are server-only secrets.
