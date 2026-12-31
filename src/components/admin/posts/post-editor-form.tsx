@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReviewState } from "./article-review-link";
 import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 import type { Asset } from "@/modules/assets/assets.types";
 import type { AdminPostBundle } from "@/modules/posts/posts.types";
@@ -27,12 +28,14 @@ import { buildImageMarkdown } from "@/modules/assets/assets.utils";
 const initialState: ActionResult = { ok: true };
 
 export function PostEditorForm({
+  review,
   bundle,
   categories,
   tags,
   assets,
   uploadMaxFileSizeBytes,
 }: {
+  review?: ReviewState;
   bundle: AdminPostBundle;
   categories: Category[];
   tags: Tag[];
@@ -116,6 +119,7 @@ export function PostEditorForm({
   return (
     <div className="mx-auto max-w-7xl">
       <EditorStickyHeader
+        review={review}
         post={post}
         pending={pending}
         saveLabel={saveLabel}
@@ -223,7 +227,7 @@ export function PostEditorForm({
           />
           <PostSeoCard formId={POST_EDITOR_FORM_ID} post={post} />
 
-          <PostPublishingCard postId={post.id} scheduledAt={post.scheduledAt} />
+          {!review && <PostPublishingCard postId={post.id} scheduledAt={post.scheduledAt} />}
           <PostEditorDangerZone postId={post.id} />
         </aside>
       </div>

@@ -138,3 +138,7 @@ The POST endpoint requires a bearer credential, JSON, and an Accept header suppo
 Run `npm run validate` with `ARTICLE_MCP_TEST_DATABASE_URL` pointing to an isolated, migrated loopback PostgreSQL database whose name ends in `_test`. CI prepares a separate database for this suite. Never use live data. The tests cover Secure Auth issuance and revocation, scoped discovery, media, revision conflicts, concurrency, approval and timed visibility.
 
 To contain an incident, disable the MCP, revoke affected keys, review drafts and approved schedules, and inspect sanitized access logs. Keep the database guard and review history in place during rollback. Never downgrade the application to a version that bypasses the guard while requests remain unresolved.
+
+## Start review from a saved draft
+
+If a client only saves drafts, open **Posts**, save any editor changes, and follow **MCP draft · Start review**. Check the saved version, then choose **Request human review**. This queues the same private post even if its key has direct publishing privileges. Only a separate approval publishes it. A pending request links straight to its review. Reject changed or expired requests and review the corrected version again. Both submission and approval require an active authorized owner and writing key. No additional scopes or migrations are needed.

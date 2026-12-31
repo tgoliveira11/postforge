@@ -4,27 +4,28 @@ import { z } from "zod";
 import { AdminBackLink } from "@/components/admin/admin-back-link";
 import { AdminPageTitle } from "@/components/admin/admin-page-title";
 import { requireAdminSession } from "@/modules/admin/authorization";
-import { getPendingArticle, WorkflowError } from "@/modules/article-mcp/workflow";
+import { getReviewArticle, WorkflowError } from "@/modules/article-mcp/workflow";
 import { renderMarkdownToHtml } from "@/modules/markdown/markdown-renderer";
 import { adminKeyService, articleMcpEnabled } from "../access";
-import { decideArticle } from "../actions";
+import { decideArticle, startReview } from "../actions";
 
 export default async function ReviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { user } = await requireAdminSession();
   if (!articleMcpEnabled() || !(await adminKeyService(user.id))?.isEnabled()) forbidden();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const article = await getPendingArticle(id).catch((error: unknown) => {
+  const article = await getReviewArticle(id).catch((error: unknown) => {
     if (error instanceof WorkflowError) notFound();
     throw error;
   });
   if (!article) notFound();
   const { post, category, tags, assets, keyId, scheduledAt, requestedAt, version, stale } = article;
-  const overdue = scheduledAt && scheduledAt <= new Date();
+  const unsubmitted = article.state === "draft" || article.state === "rejected";
+  const overdue = !unsubmitted && scheduledAt && scheduledAt <= new Date();
   const html = await renderMarkdownToHtml(post.contentMarkdown);
   const metadata = {
-    "Requested publication": scheduledAt?.toISOString() ?? "Immediately after approval",
-    "Submitted": requestedAt?.toISOString(),
+    "Requested publication": (!unsubmitted && scheduledAt) ? scheduledAt.toISOString() : "Immediately after approval",
+    "Submitted": unsubmitted ? "Not submitted" : requestedAt?.toISOString(),
     "Client key ID": keyId,
     "Slug": post.slug,
     "Excerpt": post.excerpt,
@@ -45,7 +46,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
   return (
     <div className="space-y-5 break-words">
       <AdminBackLink href="/admin/article-mcp" label="Review queue" />
-      <AdminPageTitle title={post.title} description="Review the submission and its publication settings."
+      <AdminPageTitle title={post.title} description={unsubmitted ? "Check the saved draft. Starting review keeps it private until a separate approval." : "Review the submission and its publication settings."}
         actions={<Link className="underline" href={`/admin/posts/${id}/edit`}>Open draft in editor</Link>} />
       <dl className="grid gap-2 text-sm sm:grid-cols-[11rem_1fr]">
         {Object.entries(metadata).map(([label, value]) => (
@@ -75,7 +76,16 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
           <pre className="whitespace-pre-wrap break-words">{post.contentMarkdown}</pre>
         </details>
       </section>
-      {(stale || overdue) && <p role="alert">The draft changed or the schedule expired. Reject this request and ask the client to resubmit.</p>}
+      {unsubmitted ? (
+        <form action={startReview}>
+          <input type="hidden" name="id" value={post.id} />
+          <input type="hidden" name="version" value={version} />
+          {post.status === "draft" ? (
+            <button className="rounded bg-[var(--primary)] px-4 py-2 text-white">Request human review</button>
+          ) : <p role="alert">Only drafts can enter review.</p>}
+        </form>
+      ) : <>
+      {(stale || overdue) && <p role="alert">The draft changed or the schedule expired. Reject this request, then reopen the saved draft for review.</p>}
       <form action={decideArticle} className="flex flex-wrap gap-4">
         <input type="hidden" name="id" value={post.id} />
         <input type="hidden" name="version" value={version} />
@@ -85,6 +95,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
         </button>
         <button name="decision" value="reject" className="rounded border px-4 py-2">Reject request</button>
       </form>
+      </> }
     </div>
   );
 }

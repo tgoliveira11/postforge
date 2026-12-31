@@ -2,13 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ForbiddenError } from "@/lib/errors";
 import { POST } from "@/app/api/admin/article-mcp/keys/route";
-import { decideArticle } from "./actions";
+import { decideArticle, startReview } from "./actions";
 import ReviewPage from "./[id]/page";
 import { trustedOrigin } from "./access";
 
 const mock = vi.hoisted(() => ({
   api: vi.fn(), session: vi.fn(), findById: vi.fn(), createKey: vi.fn(), revokeKey: vi.fn(),
-  listKeys: vi.fn(), isEnabled: vi.fn(), headers: vi.fn(), review: vi.fn(), pending: vi.fn(), public: vi.fn(),
+  listKeys: vi.fn(), isEnabled: vi.fn(), headers: vi.fn(), start: vi.fn(), review: vi.fn(), pending: vi.fn(), public: vi.fn(),
 }));
 vi.mock("@/lib/auth/secure-auth", () => ({
   secureAuth: { getServices: async () => ({ apiKeyService: mock, repos: { userRepository: mock } }) },
@@ -16,7 +16,7 @@ vi.mock("@/lib/auth/secure-auth", () => ({
 vi.mock("@/modules/admin/authorization", () => ({ requireAdminApiSession: mock.api, requireAdminSession: mock.session }));
 vi.mock("@/modules/admin/revalidate-public", () => ({ revalidatePublicPaths: mock.public }));
 vi.mock("@/modules/article-mcp/workflow", () => ({
-  getPendingArticle: mock.pending, reviewArticle: mock.review, WorkflowError: class extends Error {},
+  requestArticleReview: mock.start, getReviewArticle: mock.pending, getPendingArticle: mock.pending, reviewArticle: mock.review, WorkflowError: class extends Error {},
 }));
 vi.mock("next/navigation", () => ({
   redirect: (path: string) => { throw new Error(path); },
@@ -113,6 +113,20 @@ describe("Article MCP key administration", () => {
 });
 
 describe("Admin review", () => {
+  it("requires an explicit, trusted start separate from approval", async () => {
+    mock.headers.mockResolvedValueOnce(new Headers({origin, authorization:"Bearer machine"}));
+    await expect(startReview(decision())).rejects.toThrow("forbidden");
+    expect(mock.start).not.toHaveBeenCalled();
+    mock.pending.mockResolvedValue({state:"draft",version:"current",tags:[],assets:[],post:{id,status:"draft",title:"Test",contentMarkdown:"Text"}});
+    const html = renderToStaticMarkup(await ReviewPage({params:Promise.resolve({id})}));
+    expect(html).toContain("Request human review");
+    expect(html).not.toContain("Approve and publish");
+    await expect(startReview(decision())).rejects.toThrow("/admin/article-mcp/"+id);
+    expect(mock.start).toHaveBeenCalledExactlyOnceWith("admin",id,"current");
+    expect(mock.review).not.toHaveBeenCalled();
+    expect(mock.public).not.toHaveBeenCalled();
+  });
+
   it("requires a human admin with an active database role and trusted origin", async () => {
     mock.headers.mockResolvedValueOnce(new Headers());
     await expect(decideArticle(decision())).rejects.toThrow("forbidden");

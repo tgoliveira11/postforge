@@ -1,3 +1,4 @@
+import { ArticleReviewLink, type ReviewState } from "./article-review-link";
 import type { Post } from "@/modules/posts/posts.types";
 import {
   AdminActionIconButton,
@@ -5,6 +6,7 @@ import {
 } from "@/components/admin/admin-action-icon";
 
 export function PostRowActions({
+  review,
   post,
   pending,
   onPublish,
@@ -12,6 +14,7 @@ export function PostRowActions({
   onDuplicate,
   onArchive,
 }: {
+  review?: ReviewState;
   post: Post;
   pending: boolean;
   onPublish: () => void;
@@ -33,7 +36,9 @@ export function PostRowActions({
         label={`Preview ${post.title}`}
         title="Preview"
       />
-      {post.status !== "published" ? (
+      {review && post.status !== "published" ? (
+        <ArticleReviewLink id={post.id} state={review} />
+      ) : post.status !== "published" ? (
         <AdminActionIconButton
           icon="publish"
           label={`Publish ${post.title}`}

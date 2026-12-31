@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReviewState } from "./article-review-link";
 import Link from "@/components/admin/admin-link";
 import { PostRowActions } from "@/components/admin/posts/post-row-actions";
 import { useRouter } from "next/navigation";
@@ -87,11 +88,13 @@ function SortHeader({
 
 export function PostTable({
   posts,
+  reviews,
   categoryNames,
   sortState,
   filterParams,
 }: {
   posts: Post[];
+  reviews?: Record<string, ReviewState>;
   categoryNames: Record<string, string>;
   sortState: {
     sort?: AdminPostSortField;
@@ -245,6 +248,7 @@ export function PostTable({
               </td>
               <td className="px-3 py-3 align-top">
                 <PostRowActions
+                  review={reviews?.[post.id]}
                   post={post}
                   pending={pending}
                   onPublish={() => run(() => publishPostAction(post.id))}

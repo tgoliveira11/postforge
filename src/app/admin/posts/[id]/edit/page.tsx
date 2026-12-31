@@ -1,3 +1,4 @@
+import { postReviewStates } from "@/app/admin/article-mcp/post-states";
 import { requireAdminSession } from "@/modules/admin/authorization";
 import { notFound } from "next/navigation";
 import { PostEditorForm } from "@/components/admin/posts/post-editor-form";
@@ -22,14 +23,16 @@ export default async function AdminPostEditPage({ params }: PageProps) {
     notFound();
   }
 
-  const [categories, tags, assets] = await Promise.all([
+  const [categories, tags, assets, reviews] = await Promise.all([
     categoriesService.listCategories(),
     tagsService.listTags(),
     assetsService.listAssetsByPost(id),
+    postReviewStates([id]),
   ]);
 
   return (
     <PostEditorForm
+      review={reviews[id]}
       bundle={bundle}
       categories={categories}
       tags={tags}
