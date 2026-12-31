@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { articleCanonical } from "@/modules/public/canonical";
 import type { Post } from "@/modules/posts/posts.types";
 import { EditorCard } from "./editor-card";
 
@@ -10,7 +12,14 @@ function seoSummary(post: Post): string {
   return "SEO title and description not set";
 }
 
-export function PostSeoCard({ formId, post }: { formId: string; post: Post }) {
+export function PostSeoCard({ formId, post, slug, baseUrl }: {
+  formId: string;
+  post: Post;
+  slug: string;
+  baseUrl?: string;
+}) {
+  const [override, setOverride] = useState(post.canonicalUrl ?? "");
+  const canonical = articleCanonical(baseUrl ?? "", slug, override);
   return (
     <EditorCard title="SEO & social">
       <details className="group">
@@ -43,9 +52,18 @@ export function PostSeoCard({ formId, post }: { formId: string; post: Post }) {
               name="canonicalUrl"
               form={formId}
               defaultValue={post.canonicalUrl ?? ""}
+              onChange={(event) => setOverride(event.target.value)}
+              placeholder={canonical.automatic}
+              aria-describedby={formId + "-canonical"}
               className="w-full rounded-md border border-[var(--border)] bg-[var(--input-bg)] px-3 py-2"
             />
           </label>
+          <div id={formId + "-canonical"} className="space-y-1 text-xs text-[var(--muted)]">
+            <p>Automatically generated from the article URL. Override only if the original content is published elsewhere.</p>
+            <p aria-live="polite" className="break-all">
+              {canonical.mode}: {canonical.effective || "Enter a slug to preview the URL."}
+            </p>
+          </div>
           <label className="block text-sm">
             <span className="mb-1 block">OG title</span>
             <input

@@ -9,7 +9,7 @@ import type { Tag } from "@/modules/tags/tags.types";
 import { AUTOSAVE_FAILED_MESSAGE } from "@/lib/action-errors";
 import { type ActionResult, updatePostAction } from "@/modules/posts/admin-posts.actions";
 import { getSaveButtonLabel } from "@/modules/posts/admin-posts.messages";
-import { generateDatedSlugFromTitle } from "@/modules/posts/slug";
+import { generateDatedSlugFromTitle, normalizeSlug } from "@/modules/posts/slug";
 import { CompactPostAssetsPanel } from "@/components/admin/assets/compact-post-assets-panel";
 import { AdminErrorState } from "@/components/admin/admin-error-state";
 import { EditorStickyHeader } from "./editor-sticky-header";
@@ -46,6 +46,7 @@ export function PostEditorForm({
   const boundAction = updatePostAction.bind(null, post.id);
   const [state, formAction, pending] = useActionState(boundAction, initialState);
   const [insertMarkdown, setInsertMarkdown] = useState<((markdown: string) => void) | null>(null);
+  const [slug, setSlug] = useState(post.slug);
   const slugInputRef = useRef<HTMLInputElement>(null);
   const contentTextareaRef = useRef<HTMLTextAreaElement>(null);
   const slugTouchedRef = useRef(Boolean(post.slug.trim()));
@@ -78,11 +79,13 @@ export function PostEditorForm({
   function handleTitleChange(event: React.ChangeEvent<HTMLInputElement>) {
     if (!slugTouchedRef.current && slugInputRef.current) {
       slugInputRef.current.value = generateDatedSlugFromTitle(event.target.value);
+      setSlug(slugInputRef.current.value);
       notifyPostEditorDirty(POST_EDITOR_FORM_ID);
     }
   }
 
   function handleSlugChange(event: React.ChangeEvent<HTMLInputElement>) {
+    setSlug(event.target.value);
     slugTouchedRef.current = event.target.value.trim().length > 0;
   }
 
@@ -94,6 +97,7 @@ export function PostEditorForm({
         titleInput instanceof HTMLInputElement ? titleInput.value.trim() : "";
       if (titleValue) {
         event.target.value = generateDatedSlugFromTitle(titleValue);
+        setSlug(event.target.value);
         notifyPostEditorDirty(POST_EDITOR_FORM_ID);
       }
     }
@@ -175,7 +179,7 @@ export function PostEditorForm({
               onBlur={handleSlugBlur}
               className="w-full rounded-md border border-[var(--border)] bg-[var(--input-bg)] px-3 py-2 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
             />
-            <span className="mt-1 block text-xs text-[var(--muted)]">Public URL: /blog/{post.slug}</span>
+            <span className="mt-1 block text-xs text-[var(--muted)]">Public URL: /blog/{normalizeSlug(slug)}</span>
           </label>
 
           <label className="block text-sm">
@@ -225,7 +229,7 @@ export function PostEditorForm({
             pinned={post.pinned}
             pinnedPriority={post.pinnedPriority}
           />
-          <PostSeoCard formId={POST_EDITOR_FORM_ID} post={post} />
+          <PostSeoCard formId={POST_EDITOR_FORM_ID} post={post} slug={normalizeSlug(slug)} baseUrl={bundle.siteBaseUrl} />
 
           {!review && <PostPublishingCard postId={post.id} scheduledAt={post.scheduledAt} />}
           <PostEditorDangerZone postId={post.id} />

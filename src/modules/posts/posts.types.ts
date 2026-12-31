@@ -38,6 +38,7 @@ export type AdminPostListResult = {
 };
 
 export type AdminPostBundle = {
+  siteBaseUrl?: string;
   post: Post;
   category: import("@/modules/categories/categories.types").Category | null;
   tagIds: string[];

@@ -1,6 +1,6 @@
 import { socialImage } from "./responsive-media";
 import type { Metadata } from "next";
-import { parsePublicHttpUrl } from "./site-origin";
+import { articleCanonical } from "./canonical";
 import type { BlogConfig } from "./blog-config";
 import type { PublicArticle } from "./public-posts.repository";
 import { findAssetById } from "./public-posts.repository";
@@ -107,9 +107,7 @@ export function resolvePostSeo(input: PostSeoInput): ResolvedPostSeo {
   const description = post.seoDescription?.trim() || post.excerpt?.trim() || getSiteDescription(input.config);
   const ogTitle = post.ogTitle?.trim() || title;
   const ogDescription = post.ogDescription?.trim() || description;
-  const canonical = post.canonicalUrl ? parsePublicHttpUrl(post.canonicalUrl) : null;
-  if (canonical) canonical.hash = "";
-  const canonicalUrl = canonical?.href ?? `${baseUrl}${publicPostPath(post.slug)}`;
+  const canonicalUrl = articleCanonical(baseUrl, post.slug, post.canonicalUrl).effective;
 
   return {
     title,
