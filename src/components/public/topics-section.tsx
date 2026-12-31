@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "./public-link";
 import { formatTopicPostCount } from "@/modules/public/public-display";
 import type { PopularCategory, PopularTag } from "@/modules/public/public-posts.repository";
 import { PublicSectionHeading } from "./public-section-heading";

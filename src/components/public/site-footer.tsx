@@ -17,27 +17,27 @@ export function SiteFooter({ config, showRss = true }: { config: BlogConfig; sho
           <nav aria-label="Footer navigation">
             <ul className="flex flex-wrap gap-x-4 gap-y-2">
               <li>
-                <Link href="/blog" className="hover:text-[var(--primary)]">
+                <Link secondary href="/blog" className="hover:text-[var(--primary)]">
                   Blog
                 </Link>
               </li>
               <li>
-                <Link href="/tags" className="hover:text-[var(--primary)]">
+                <Link secondary href="/tags" className="hover:text-[var(--primary)]">
                   Tags
                 </Link>
               </li>
               <li>
-                <Link href="/categories" className="hover:text-[var(--primary)]">
+                <Link secondary href="/categories" className="hover:text-[var(--primary)]">
                   Categories
                 </Link>
               </li>
               <li>
-                <Link href="/mcp/postforge-publisher" className="hover:text-[var(--primary)]">
+                <Link secondary href="/mcp/postforge-publisher" className="hover:text-[var(--primary)]">
                   PostForge Publisher MCP
                 </Link>
               </li>
               <li>
-                <Link href="/search" className="hover:text-[var(--primary)]">
+                <Link secondary href="/search" className="hover:text-[var(--primary)]">
                   Search
                 </Link>
               </li>

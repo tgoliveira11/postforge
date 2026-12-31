@@ -32,9 +32,13 @@ export default async function SearchPage({
   const params = await searchParams;
   const query = normalizeSearchQuery(Array.isArray(params.q) ? params.q[0] : params.q);
   const page = normalizePage(params.page);
-  const config = await getBlogConfig();
   const searching = hasSearchQuery(query);
-  const results = searching ? await searchPublicPostsPage(query, { page, pageSize: readPublicPostsPageSize() }) : null;
+  const settings = getBlogConfig();
+  if (!searching || process.env.READER_PARALLEL_SEARCH !== "true") await settings;
+  const [config, results] = await Promise.all([
+    settings,
+    searching ? searchPublicPostsPage(query, { page, pageSize: readPublicPostsPageSize() }) : null,
+  ]);
   const recentPosts = searching ? [] :
     (await readCatalog())?.cards.slice(0, 6) ?? await listPublishedPostBundles({ limit: 6 });
   if (page !== (results?.page ?? 1)) {

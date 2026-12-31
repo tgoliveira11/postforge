@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 export function PublicBackLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link
+    <Link secondary
       href={href}
       className="inline-flex items-center gap-2 text-sm font-medium text-[var(--primary)] transition hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
     >
@@ -25,7 +25,7 @@ export function PublicBreadcrumbs({
           <li key={`${item.label}-${index}`} className="flex items-center gap-2">
             {index > 0 ? <span aria-hidden="true">/</span> : null}
             {item.href ? (
-              <Link href={item.href} className="hover:text-[var(--primary)]">
+              <Link secondary href={item.href} className="hover:text-[var(--primary)]">
                 {item.label}
               </Link>
             ) : (
@@ -50,7 +50,7 @@ export function PublicActionLinks({
       {links.map((link) => {
         const isPrimary = link.variant === "primary" || link.variant === undefined;
         return (
-          <Link
+          <Link secondary
             key={link.href + link.label}
             href={link.href}
             className={

@@ -55,12 +55,16 @@ jobs:
           git commit -m "Release ${{ steps.prepare.outputs.version }}."
           git push origin main
 
+      - name: Build and verify the consumer inventory
+        run: node scripts/check-consumer.mjs --generate > postforge-changes.json
+
       - name: Create annotated tag
         id: tag
         run: |
           VERSION="${{ steps.prepare.outputs.version }}"
           TAG="v${VERSION}"
           if git rev-parse "$TAG" >/dev/null 2>&1; then
+            test "$(git rev-parse "$TAG^{commit}")" = "$(git rev-parse HEAD)"
             echo "exists=true" >> "$GITHUB_OUTPUT"
             echo "Tag $TAG already exists — skipping tag creation."
           else
@@ -79,14 +83,19 @@ jobs:
           VERSION="${{ steps.prepare.outputs.version }}"
           TAG="v${VERSION}"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "GitHub Release $TAG already exists."
+            if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Fxq postforge-changes.json; then
+              gh release download "$TAG" -p postforge-changes.json -D "$RUNNER_TEMP"
+              cmp postforge-changes.json "$RUNNER_TEMP/postforge-changes.json"
+            else
+              gh release upload "$TAG" postforge-changes.json
+            fi
             exit 0
           fi
           NOTES_FILE=$(mktemp)
           if awk "/^## \\[${VERSION}\\] - / { found=1; next } found && /^## \\[/ { exit } found { print }" CHANGELOG.md > "$NOTES_FILE" && [ -s "$NOTES_FILE" ]; then
-            gh release create "$TAG" --title "PostForge ${VERSION}" --notes-file "$NOTES_FILE"
+            gh release create "$TAG" postforge-changes.json --verify-tag --title "PostForge ${VERSION}" --notes-file "$NOTES_FILE"
           else
-            gh release create "$TAG" --title "PostForge ${VERSION}" --generate-notes
+            gh release create "$TAG" postforge-changes.json --verify-tag --title "PostForge ${VERSION}" --generate-notes
           fi
 
       - name: Create scoped notification token when configured

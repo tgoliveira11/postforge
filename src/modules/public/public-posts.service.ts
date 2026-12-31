@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { idlePilot } from "@/lib/showcase-idle";
 import * as repo from "./public-posts.repository";
 import { getBlogConfig } from "./blog-config";
@@ -96,12 +97,17 @@ function paginate(cards: repo.PublicPostCard[], options: PageOptions) {
   return { ...result, items: cards.slice(start, start + result.pageSize) };
 }
 
+// Only public fallback reads can share work within a React render. Writers and
+// transaction-specific repository reads must always see their own snapshot.
+const requestTags = cache(() => repo.listPublicTags());
+const requestCategories = cache(() => repo.listPublicCategories());
+
 export async function listPublicTags() {
-  return (await readCatalog())?.tags ?? repo.listPublicTags();
+  return (await readCatalog())?.tags ?? (process.env.READER_REQUEST_TAXONOMY === "true" ? requestTags() : repo.listPublicTags());
 }
 
 export async function listPublicCategories() {
-  return (await readCatalog())?.categories ?? repo.listPublicCategories();
+  return (await readCatalog())?.categories ?? (process.env.READER_REQUEST_TAXONOMY === "true" ? requestCategories() : repo.listPublicCategories());
 }
 
 // Topics without published posts are omitted from the catalog but can still exist.

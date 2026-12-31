@@ -46,3 +46,4 @@ next-env.d.ts
 
 # local upload storage (UPLOAD_PROVIDER=local)
 /storage/uploads/
+/packages/*/node_modules/

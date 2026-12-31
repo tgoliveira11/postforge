@@ -135,7 +135,7 @@ try {
       );
     }
   if (process.env.PF_FIXTURE_BROWSER === "1") {
-    const { chromium } = await import("playwright");
+    const { chromium } = await import(process.env.PF_PLAYWRIGHT || "playwright");
     const browser = await chromium.launch();
     try {
       const page = await browser.newPage();
@@ -169,6 +169,17 @@ try {
             sql.join(","),
           ].join("\t"),
         );
+        if (path === "/search" && process.env.READER_SEARCH_NAVIGATION === "true") {
+          const token = await page.evaluate(() => performance.timeOrigin);
+          await page.getByRole("searchbox").fill("smoke");
+          await page.getByRole("searchbox").press("Enter");
+          await page.waitForURL(origin + "/search?q=smoke", { timeout: 5000 });
+          await page.locator("#search-results-heading").waitFor({ state: "attached" });
+          assert.equal(await page.evaluate(() => performance.timeOrigin), token);
+          assert.ok(!(await page.content()).includes("Draft body marker."));
+          await page.waitForLoadState("networkidle");
+          console.log("search navigation", { connections, statements: sql.length });
+        }
         if (path === "/blog") {
           connections = 0;
           sql = [];

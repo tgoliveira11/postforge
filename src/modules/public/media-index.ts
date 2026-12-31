@@ -1,12 +1,10 @@
 import { eq, sql } from "drizzle-orm";
-import { load } from "cheerio";
 import { z } from "zod";
 import { db } from "@/db/get-db";
 import { assets } from "@/modules/assets/assets.schema";
 import { isAllowedImageMimeType } from "@/modules/assets/assets.validation";
 import { posts } from "@/modules/posts/posts.schema";
 import { publishedPostFilter } from "@/modules/posts/posts.repository";
-import { renderMarkdownToHtml } from "@/modules/markdown/markdown-renderer";
 import { digest, media, parseSnapshot, type readSnapshot } from "./catalog";
 import { catalogBinding, companion, readObject, saveCompanion } from "./catalog-store";
 
@@ -18,7 +16,8 @@ const schema = z.object({
   digest:z.string().length(64), entries:records,
 }).strict();
 
-function activeImageSources(html:string) {
+async function activeImageSources(html:string) {
+  const { load } = await import("cheerio");
   const $ = load(html,null,false);
   return new Set($("img[src]").toArray().map(node => $(node).attr("src")));
 }
@@ -58,7 +57,7 @@ export async function prepareMedia(snapshot:Snapshot) {
     (select 1 from assets other where other.storage_key = ${assets.storageKey} and other.id <> ${assets.id})
   `).limit(5001);
   if (rows.length > 5000) return;
-  const sources = new Map<string,ReturnType<typeof activeImageSources>>();
+  const sources = new Map<string,Awaited<ReturnType<typeof activeImageSources>>>();
   const entries:Entries = [];
   for (const item of rows) {
     const { publicUrl } = item;
@@ -67,8 +66,8 @@ export async function prepareMedia(snapshot:Snapshot) {
         publicUrl !== "/api/assets/"+item.storageKey || !isAllowedImageMimeType(item.mimeType) ||
         !["local","vercel-blob-private"].includes(item.storageProvider)) continue;
     if (!sources.has(owner.id)) {
-      const html = owner.html?.trim() ? owner.html : await renderMarkdownToHtml(owner.markdown);
-      sources.set(owner.id,activeImageSources(html));
+      const html = owner.html?.trim() ? owner.html : await (await import("@/modules/markdown/markdown-renderer")).renderMarkdownToHtml(owner.markdown);
+      sources.set(owner.id,await activeImageSources(html));
     }
     if (owner.og === item.id || sources.get(owner.id)?.has(publicUrl)) entries.push(item);
   }
