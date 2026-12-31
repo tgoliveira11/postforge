@@ -6,6 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-31
+
+- Raise the js-yaml minimum to 4.3.3 and update vulnerable glob and HTML traversal dependencies. Include `packages/domutils-compat` with the npm manifests when assembling consumers.
+- Keep article zoom available under a keyboard skip target. Add a skip link in the default layout, granular prefetch controls, optional search navigation and parallel text search, request-scoped taxonomy reads and on-demand media parsing. Existing Showcase idle restrictions remain in force.
+- Attach a versioned `postforge-changes.json` inventory by surface to each release. See the [consumer guide](https://github.com/tgoliveira11/postforge/blob/v0.7.0/docs/consumer-sync.md) for verification, opt-in settings and rollout. No automatic merge or expansion of the sync allowlist.
+
 ## [0.6.0] - 2026-12-31
 
 - Enlarge unlinked article images in public posts and authenticated previews. Tap or use the keyboard, pinch to zoom, drag to pan and press Escape to return to the same reading position. The viewer reuses the loaded image. Higher resolution is requested only on demand from an existing public variant. Media authorization, private caching, ETags and withdrawal checks remain in place.
@@ -234,7 +240,7 @@ Initial versioned baseline for the PostForge template repository.
 - Shared public post ordering across `/blog`, home recent posts, previous/next navigation, and RSS.
 - Manual GitHub Release versioning infrastructure (`VERSION`, `CHANGELOG.md`, release workflow).
 
-[Unreleased]: https://github.com/tgoliveira11/postforge/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/tgoliveira11/postforge/compare/v0.7.0...HEAD
 [0.1.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.0
 [0.1.1]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.1
 [0.1.2]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.2
@@ -256,3 +262,4 @@ Initial versioned baseline for the PostForge template repository.
 [0.5.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.5.0
 [0.5.1]: https://github.com/tgoliveira11/postforge/releases/tag/v0.5.1
 [0.6.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.6.0
+[0.7.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.7.0

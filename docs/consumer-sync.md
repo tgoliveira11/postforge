@@ -48,3 +48,59 @@ the consumer as a fallback delivery signal. It points to the consumer's
 current default branch commit and is separate from both repositories'
 product release tags. It uses the existing Contents permission. The
 consumer processes both signals through the same serialized sync job.
+
+## Release inventory (v0.7.0 and later)
+
+The manual Release workflow compares the release commit against the previous
+first-parent stable tag. It checks the result against the committed tree before
+tagging, attaches `postforge-changes.json` to the GitHub Release, then notifies
+the pilot as usual. Recovery checks an existing asset byte for byte. This is a
+review aid across all surfaces, separate from the narrow sync allowlist.
+
+Schema 1 includes `schemaVersion`, `version` without v, full upstream `commit`,
+`baseTag`, `baseCommit` and a sorted `changes` array. Entries include a relative
+`path`, primary `surface`, `status` (A/M/D), Git `mode` and lowercase `sha256`
+of the new blob. Deletions have null mode and digest. Renames appear as deletion
+and addition. Labels are hints. Review all paths, including other and tests.
+
+### Offline consumer check
+
+Download only the JSON from the selected release. Match its version and commit
+to the expected version and peeled tag SHA. Verify the asset digest against
+GitHub's release metadata. Never execute scripts from an incoming release.
+Pin a reviewed local copy of scripts/check-consumer.mjs in the consumer, or
+implement the same comparison in its trusted CI. From the consumer checkout run
+
+```sh
+node scripts/check-consumer.mjs /tmp/postforge-changes.json .
+```
+
+This reads committed Git blobs at local HEAD. It does not read untracked files,
+contact services or change the checkout. Exit 0 means identical changed files,
+2 means review needed, 1 means the check failed. Publish the JSON report in
+the existing sync job, including differences outside the allowlist. For sites
+assembled under a different prefix, map paths explicitly in trusted consumer
+code. Compare each intermediate release if the base commit differs from your
+pin. For a first import, check the entire tree. Equality of the delta alone
+does not establish compatibility. Retain site-specific auth, branding, catalog
+fences, writer roles and storage. Govern upgrades through review and site CI.
+
+### Adopting 0.7.0
+
+- Include packages/domutils-compat along with both npm manifests before npm ci
+  on Node 26. Cheerio Select 2 uses isTag from the old DomUtils API. The local
+  adapter re-exports that predicate from domhandler and delegates traversal to
+  domutils 4.1.2. Check HTML import, media and feed rendering after assembly.
+- PublicLink honors READER_LINK_PREFETCH=off for all wrapped links. To keep
+  primary prefetch, leave it unset and use READER_TOPIC_PREFETCH=off for tags
+  and categories or READER_SECONDARY_PREFETCH=off for back links, section
+  actions, footer and neighbor links. The Showcase idle policy still wins.
+  Pass server policy into client navigation. Keep custom interactive ancestors
+  excluded from the image viewer. A main element with tabIndex -1 can receive
+  skip-link focus without disabling zoom.
+- READER_SEARCH_NAVIGATION=true enables progressive navigation for the standard
+  search form only, without prefetch. READER_PARALLEL_SEARCH=true overlaps
+  settings with explicit text search, which can still query SQL. Empty search
+  keeps the catalog path. READER_REQUEST_TAXONOMY=true deduplicates public
+  taxonomy fallback within one React render. No shared cache or writer changes.
+  Leave flags unset to retain defaults. Roll back code and manifests together.

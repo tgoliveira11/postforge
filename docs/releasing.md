@@ -71,7 +71,8 @@ GitHub → **Actions** → **Release** → **Run workflow**
 2. **Prepare** — `node scripts/prepare-release.mjs` updates `VERSION`, `package.json` version metadata, and rolls `CHANGELOG.md`.
 3. **Commit** (if changed) — `Release X.Y.Z` on `main` via `github-actions[bot]`.
 4. **Tag** — annotated `vX.Y.Z`, push to origin.
-5. **GitHub Release** — title `PostForge X.Y.Z`, body from changelog section (fallback: generated notes).
+5. **Consumer inventory** — verify the committed delta and include `postforge-changes.json` as a release asset. See [consumer sync](consumer-sync.md).
+6. **GitHub Release** — title `PostForge X.Y.Z`, body from changelog section (fallback: generated notes).
 
 ### 4. Recovery after partial failure
 

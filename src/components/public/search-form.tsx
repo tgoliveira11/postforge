@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "@/components/public/public-link";
 import { PUBLIC_SEARCH_PATH } from "@/modules/public/search";
 
@@ -12,16 +13,11 @@ export function SearchForm({
 }) {
   const isHero = variant === "hero";
 
-  return (
-    <form
-      action={action}
-      method="get"
-      className={
-        isHero
-          ? "flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] p-2 shadow-[var(--shadow-sm)] sm:flex-row sm:items-center"
-          : "flex flex-col gap-3 sm:flex-row"
-      }
-    >
+  const className = isHero
+    ? "flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] p-2 shadow-[var(--shadow-sm)] sm:flex-row sm:items-center"
+    : "flex flex-col gap-3 sm:flex-row";
+  const fields = (
+    <>
       <label htmlFor="search-query" className="sr-only">
         Search articles
       </label>
@@ -48,6 +44,18 @@ export function SearchForm({
       >
         Search
       </button>
+    </>
+  );
+  if (action === PUBLIC_SEARCH_PATH && process.env.READER_SEARCH_NAVIGATION === "true") {
+    return (
+      <Form key={defaultQuery} action={action} prefetch={false} className={className}>
+        {fields}
+      </Form>
+    );
+  }
+  return (
+    <form action={action} method="get" className={className}>
+      {fields}
     </form>
   );
 }

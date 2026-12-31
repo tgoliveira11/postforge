@@ -10,6 +10,7 @@ const { readCatalog, getTag, getCategory } = vi.hoisted(() => ({
 
 vi.mock("./catalog", () => ({ readCatalog }));
 vi.mock("./public-posts.repository", () => ({
+  listPublicTags: async () => ["fallback-tag"], listPublicCategories: async () => ["fallback-category"],
   getPublicTagPage: getTag, getPublicCategoryPage: getCategory,
 }));
 vi.mock("./blog-config", () => ({ getBlogConfig: async () => ({ title: "Test" }) }));
@@ -57,4 +58,18 @@ describe("public listing reader", () => {
     expect(getTag).toHaveBeenCalledWith("empty", options);
     expect(getCategory).toHaveBeenCalledWith("category", options);
   });
+});
+
+it.each(["true","false"])("uses only public taxonomy fallback when request caching is %s", async flag => {
+  vi.stubEnv("READER_REQUEST_TAXONOMY",flag);
+  try {
+    readCatalog.mockResolvedValue(null);
+    expect(await listPublicTags()).toEqual(["fallback-tag"]);
+    expect(await listPublicCategories()).toEqual(["fallback-category"]);
+    readCatalog.mockResolvedValue(catalog);
+    expect(await listPublicTags()).toEqual([tag]);
+    expect(await listPublicCategories()).toEqual([category]);
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });

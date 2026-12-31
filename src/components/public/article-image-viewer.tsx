@@ -236,7 +236,7 @@ export function ArticleImageViewer({ revision }: { revision?: string }) {
       options,
     );
     const images = Array.from(root.querySelectorAll("img")).filter(
-      (img) => !img.closest("a,button,[role],[tabindex],[usemap],[aria-label],[aria-hidden=true]"),
+      (img) => !img.closest("a,button,[role],[tabindex]:not(main[tabindex='-1']),[usemap],[aria-label],[aria-hidden=true]"),
     );
     for (const img of images) {
       img.tabIndex = 0;

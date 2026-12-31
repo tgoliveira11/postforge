@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link, { disablePrefetch } from "./public-link";
 import type { BlogConfig } from "@/modules/public/blog-config";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { PUBLIC_CONTENT_MAX_WIDTH_CLASS } from "./public-layout-constants";
@@ -18,7 +18,7 @@ export function SiteHeader({ config }: { config: BlogConfig }) {
 
           <div className="flex min-w-0 items-center gap-3 sm:flex-1 sm:justify-end">
             <div className="min-w-0 flex-1 md:flex md:justify-end">
-              <SiteNav />
+              <SiteNav disableLinks={disablePrefetch("/blog")} disableTopics={disablePrefetch("/tags")} />
             </div>
             <ThemeToggle compact />
           </div>

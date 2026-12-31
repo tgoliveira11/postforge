@@ -20,7 +20,7 @@ export function PublicSectionHeading({
         {description ? <p className="mt-2 max-w-2xl text-[var(--muted)]">{description}</p> : null}
       </div>
       {action ? (
-        <Link
+        <Link secondary
           href={action.href}
           className="shrink-0 text-sm font-medium text-[var(--primary)] hover:underline"
         >

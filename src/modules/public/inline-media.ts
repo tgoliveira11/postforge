@@ -1,5 +1,4 @@
 import "server-only";
-import { load } from "cheerio";
 import { listAssetsByPostId } from "@/modules/assets/assets.repository";
 import { mediaSizes, publicImageCandidates } from "./responsive-media";
 
@@ -10,6 +9,7 @@ export async function responsiveArticleHtml(
   projected?: { publicUrl: string; width: number | null; height: number | null }[],
 ) {
   if (process.env.RESPONSIVE_MEDIA_ENABLED === "false" || !html.includes("/api/assets/posts/")) return html;
+  const { load } = await import("cheerio");
   const $ = load(html, null, false);
   const images = $("img[src]").toArray().filter(element => {
     const image = $(element);

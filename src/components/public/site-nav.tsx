@@ -11,7 +11,9 @@ const NAV_LINKS = [
   { href: "/search", label: "Search" },
 ] as const;
 
-function NavigationLinks({ pathname, onNavigate }: {
+type Policy = { disableLinks?: boolean; disableTopics?: boolean };
+
+function NavigationLinks({ pathname, onNavigate, disableLinks, disableTopics }: Policy & {
   pathname: string;
   onNavigate?: () => void;
 }) {
@@ -24,6 +26,7 @@ function NavigationLinks({ pathname, onNavigate }: {
           <li key={href}>
             <Link
               href={href}
+              prefetch={disableLinks || (disableTopics && (href === "/tags" || href === "/categories")) ? false : undefined}
               onNavigate={onNavigate}
               aria-current={currentPage ? "page" : undefined}
               className={`flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
@@ -41,7 +44,7 @@ function NavigationLinks({ pathname, onNavigate }: {
   );
 }
 
-export function SiteNav() {
+export function SiteNav(policy: Policy = {}) {
   const pathname = usePathname();
   const disclosure = useRef<HTMLDetailsElement>(null);
   const menuToggle = useRef<HTMLElement>(null);
@@ -53,7 +56,7 @@ export function SiteNav() {
   return (
     <nav aria-label="Main navigation">
       <div className="hidden md:block">
-        <NavigationLinks pathname={pathname} />
+        <NavigationLinks {...policy} pathname={pathname} />
       </div>
       <details
         key={pathname}
@@ -73,7 +76,7 @@ export function SiteNav() {
           Menu <span aria-hidden="true">▾</span>
         </summary>
         <div className="absolute left-0 top-full z-10 mt-2 min-w-40 rounded-lg border border-[var(--border)] bg-[var(--card)] p-2 shadow-[var(--shadow-sm)]">
-          <NavigationLinks pathname={pathname} onNavigate={closeMenu} />
+          <NavigationLinks {...policy} pathname={pathname} onNavigate={closeMenu} />
         </div>
       </details>
     </nav>

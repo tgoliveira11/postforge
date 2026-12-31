@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "./public-link";
 import type { BlogConfig } from "@/modules/public/blog-config";
 import { SearchForm } from "./search-form";
 
