@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+- Preview automatic and custom canonical URLs while editing a slug. The editor uses the existing post read, respects the configured site origin and leaves automatic overrides empty.
+
 ## [0.7.0] - 2026-12-31
 
 - Raise the js-yaml minimum to 4.3.3 and update vulnerable glob and HTML traversal dependencies. Include `packages/domutils-compat` with the npm manifests when assembling consumers.
