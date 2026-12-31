@@ -3,7 +3,7 @@ import "server-only";
 import { IMAGE_POLICY_ERROR, requirePublicationImages } from "@/modules/assets/publication-images";
 import { createHash, randomUUID } from "node:crypto";
 import { apiKeys, users } from "@tgoliveira/secure-auth/drizzle/schema";
-import { and, asc, desc, eq, gt, inArray, lte, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, lte, ne, type SQL } from "drizzle-orm";
 import { db } from "@/db/get-db";
 import { assets } from "@/modules/assets/assets.schema";
 import { categories } from "@/modules/categories/categories.schema";
@@ -31,10 +31,10 @@ function ownership(actor: Actor) {
   return and(eq(reviews.keyId, actor.keyId), eq(posts.createdBy, actor.userId));
 }
 
-async function load(tx: Tx, postId: string, actor?: Actor, lock?: "write") {
+async function load(tx: Tx, postId: string, actor?: Actor, lock?: "write", includeDraft = false) {
   const query = tx.select({ post: posts, review: reviews }).from(reviews)
     .innerJoin(posts, eq(posts.id, reviews.postId))
-    .where(and(eq(reviews.postId, postId), actor ? ownership(actor) : eq(reviews.state, "pending")));
+    .where(and(eq(reviews.postId, postId), actor ? ownership(actor) : includeDraft ? inArray(reviews.state, ["pending", "draft", "rejected"]) : eq(reviews.state, "pending")));
   // FOR UPDATE prevents new tag and asset FK references while checking approval.
   const [row] = await (lock ? query.for("update") : query);
   if (!row) throw new WorkflowError("Article not found.");
@@ -64,6 +64,17 @@ export function getArticle(actor: Actor, postId: string) {
 
 export function getPendingArticle(postId: string) {
   return db.transaction(tx => load(tx, postId), { isolationLevel: "repeatable read" });
+}
+
+// Admin-only inspection. The decision path still requires a pending submission.
+export function getReviewArticle(postId: string) {
+  return db.transaction(tx => load(tx, postId, undefined, undefined, true), { isolationLevel: "repeatable read" });
+}
+
+export async function reviewStates(ids: string[]) {
+  if (!ids.length) return [];
+  return db.select({ id: reviews.postId, state: reviews.state }).from(reviews)
+    .where(and(inArray(reviews.postId, ids), ne(reviews.state, "approved")));
 }
 
 function list(where: SQL | undefined, limit: number, offset: number, actor?: Actor) {
@@ -293,19 +304,23 @@ async function approve(tx: Tx, article: Snapshot, reviewer: string | null) {
   await revision(tx, article, userId, scheduledAt ? "scheduled_publish" : "publish");
 }
 
+async function stageReview(tx: Tx, article: Snapshot, scheduledAt?: Date, direct = false) {
+  if (!direct) await requirePublicationImages(article.post, article.assets).catch(() => {
+    throw new WorkflowError(IMAGE_POLICY_ERROR);
+  });
+  await changeReview(tx, article.post.id, {
+    ...reset, state: "pending", requestedAt: new Date(), scheduledAt: scheduledAt ?? null,
+    submittedDigest: article.digest,
+  });
+}
+
 export function submitArticle(actor: Actor, postId: string, version: string, scheduledAt?: Date) {
   return writeAsActor(actor, async tx => {
     const article = await load(tx, postId, actor, "write");
     editable(article, version);
     publishable(article, scheduledAt);
     const direct = process.env.ARTICLE_MCP_REQUIRE_APPROVAL === "false" && actor.scopes.includes("articles:publish");
-    if (!direct) await requirePublicationImages(article.post, article.assets).catch(() => {
-      throw new WorkflowError(IMAGE_POLICY_ERROR);
-    });
-    await changeReview(tx, postId, {
-      ...reset, state: "pending", requestedAt: new Date(), scheduledAt: scheduledAt ?? null,
-      submittedDigest: article.digest,
-    });
+    await stageReview(tx, article, scheduledAt, direct);
     if (direct) {
       await approve(tx, await load(tx, postId, actor), null);
     }
@@ -323,11 +338,32 @@ export function withdrawArticle(actor: Actor, postId: string, version: string) {
   });
 }
 
+async function requireReviewer(tx: Tx, adminId: string) {
+  const [admin] = await tx.select({ id: users.id }).from(users)
+    .where(and(eq(users.id, adminId), eq(users.role, "admin"), eq(users.status, "active"))).for("share");
+  if (!admin) throw new WorkflowError("Active administrator required.");
+}
+
+// A human may enqueue a saved draft, never exercise its key's direct-publish policy.
+export function requestArticleReview(adminId: string, postId: string, version: string) {
+  return catalogTransaction(async tx => {
+    await requireReviewer(tx, adminId);
+    const [owner] = await tx.select({ userId: posts.createdBy, keyId: reviews.keyId })
+      .from(reviews).innerJoin(posts, eq(posts.id, reviews.postId))
+      .where(and(eq(reviews.postId, postId), inArray(reviews.state, ["draft", "rejected"])));
+    if (!owner) throw new WorkflowError("No unsubmitted draft.");
+    const actor = { ...owner, scopes: ["articles:write"] };
+    await lockAuthority(tx, actor);
+    const article = await load(tx, postId, actor, "write");
+    editable(article, version);
+    publishable(article);
+    await stageReview(tx, article);
+  });
+}
+
 export function reviewArticle(adminId: string, postId: string, version: string, decision: "approve" | "reject") {
   return catalogTransaction(async tx => {
-    const [admin] = await tx.select({ id: users.id }).from(users)
-      .where(and(eq(users.id, adminId), eq(users.role, "admin"), eq(users.status, "active"))).for("share");
-    if (!admin) throw new WorkflowError("Active administrator required.");
+    await requireReviewer(tx, adminId);
     // Read only the IDs before locking. The version recheck below binds the
     // decision to the complete reviewed snapshot, including these identities.
     const [owner] = await tx.select({ userId: posts.createdBy, keyId: reviews.keyId })

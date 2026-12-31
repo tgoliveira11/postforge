@@ -1,3 +1,4 @@
+import { postReviewStates } from "@/app/admin/article-mcp/post-states";
 import { requireAdminSession } from "@/modules/admin/authorization";
 import { AdminEmptyState } from "@/components/admin/admin-empty-state";
 import { AdminPageTitle } from "@/components/admin/admin-page-title";
@@ -59,6 +60,7 @@ export default async function AdminPostsPage({ searchParams }: PageProps) {
     tagsService.listTags(),
   ]);
 
+  const reviews = await postReviewStates(posts.map(post => post.id));
   const categoryNames = Object.fromEntries(categories.map((category) => [category.id, category.name]));
 
   return (
@@ -109,6 +111,7 @@ export default async function AdminPostsPage({ searchParams }: PageProps) {
         />
       ) : (
         <PostTable
+          reviews={reviews}
           posts={posts}
           categoryNames={categoryNames}
           sortState={sortState}

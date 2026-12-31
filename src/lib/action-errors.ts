@@ -20,7 +20,7 @@ export function mapActionError(error: unknown, fallback = "Something went wrong"
   // Drizzle wraps the PostgreSQL trigger exception. Never echo the query or its values.
   if (error instanceof Error && error.cause && typeof error.cause === "object" &&
     "code" in error.cause && error.cause.code === "PF001") {
-    return "Review this request in Article MCP, or duplicate the post and review the independent draft before publishing.";
+    return "Open this post in Posts and follow its Article MCP review link. Publication requires approval.";
   }
   if (error instanceof ZodError) {
     return error.issues[0]?.message ?? "Validation failed";

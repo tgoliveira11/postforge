@@ -95,6 +95,11 @@ async function offline(images: string[]) {
         assert.match(response.headers.get("content-type") ?? "", /^image\//);
         assert.ok((await response.arrayBuffer()).byteLength);
       }
+      if (images.length && process.env.PF_VIEWER_TEST === "1") {
+        const { checkViewer } = await import(join(process.cwd(), "e2e/article-image-viewer.mjs"));
+        await checkViewer(origin, process.env.PF_VIEWER_BASELINE === "1");
+        assert.equal(connections, 0, "Image viewer attempted a database connection");
+      }
       assert.equal(connections, 0, "A warm reader attempted a database connection");
     }, url.href);
   } finally {

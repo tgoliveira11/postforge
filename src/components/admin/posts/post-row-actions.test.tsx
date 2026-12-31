@@ -85,3 +85,18 @@ describe("PostRowActions", () => {
     expect(html).not.toContain('title="Archive"');
   });
 });
+
+it.each([
+  ["draft", "Start review"],
+  ["pending", "Open review"],
+  ["rejected", "Review again"],
+  ["disabled", "unavailable"],
+] as const)("replaces direct publication for %s MCP posts", (review, label) => {
+  const html = renderToStaticMarkup(
+    <PostRowActions post={basePost} review={review} pending={false}
+      onPublish={() => {}} onUnpublish={() => {}} onArchive={() => {}} onDuplicate={() => {}} />
+  );
+  expect(html).not.toContain('title="Publish"');
+  expect(html).toContain(label);
+  expect(html.includes("/admin/article-mcp/" + basePost.id)).toBe(review !== "disabled");
+});

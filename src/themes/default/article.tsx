@@ -1,3 +1,4 @@
+import { ArticleImageViewer } from "@/components/public/article-image-viewer";
 import { PostList } from "@/components/public/post-list";
 import { ArticleHeader } from "@/components/public/article-header";
 import { ArticleNavigation } from "@/components/public/article-navigation";
@@ -20,6 +21,7 @@ export const Article: PublicTheme["Article"] = ({ bundle, html, neighbors, relat
           dangerouslySetInnerHTML={{ __html: html }}
         />
 
+        <ArticleImageViewer revision={bundle.post.id} />
         <ArticleNavigation previous={neighbors.previous} next={neighbors.next} />
       </article>
       {related.length > 0 ? (

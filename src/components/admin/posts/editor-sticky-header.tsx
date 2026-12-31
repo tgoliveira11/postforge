@@ -1,5 +1,6 @@
 "use client";
 
+import { ArticleReviewLink, type ReviewState } from "./article-review-link";
 import Link from "@/components/admin/admin-link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
@@ -27,6 +28,7 @@ function autosaveIndicatorLabel(options: {
 }
 
 export function EditorStickyHeader({
+  review,
   post,
   pending,
   saveLabel,
@@ -39,6 +41,7 @@ export function EditorStickyHeader({
   onPauseAutosave,
   onResumeAutosave,
 }: {
+  review?: ReviewState;
   post: Post;
   pending: boolean;
   saveLabel: string;
@@ -128,7 +131,9 @@ export function EditorStickyHeader({
           >
             {pending ? "Saving…" : saveLabel}
           </button>
-          {!isPublished ? (
+          {review && !isPublished ? (
+            <ArticleReviewLink id={post.id} state={review} blocked={pending || autosaveStatus !== "saved"} />
+          ) : !isPublished ? (
             <button
               type="submit"
               form={POST_EDITOR_FORM_ID}

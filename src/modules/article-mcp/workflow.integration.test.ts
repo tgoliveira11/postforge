@@ -12,7 +12,7 @@ import { posts, postTags } from "@/modules/posts/posts.schema";
 import { publishedPostFilter } from "@/modules/posts/posts.repository";
 import { tags } from "@/modules/tags/tags.schema";
 import {
-  createArticle, getArticle, getPendingArticle, listArticleRevisions, listArticles,
+  getReviewArticle, requestArticleReview, reviewStates, createArticle, getArticle, getPendingArticle, listArticleRevisions, listArticles,
   listPendingArticles, restoreArticleRevision, reviewArticle, submitArticle,
   updateArticle, withdrawArticle, withArticleDraft, WorkflowError,
 } from "./workflow";
@@ -60,6 +60,49 @@ describe.skipIf(!testUrl)("article MCP workflow on disposable PostgreSQL", () =>
     await db.delete(users).where(inArray(users.id, [owner, other, reviewer]));
     await closeDb();
     vi.unstubAllEnvs();
+  });
+
+  it("lets a human queue the same draft once, never directly publish it", async () => {
+    const article = await draft();
+    const id = article.post.id;
+    const start = (version = article.version) => requestArticleReview(reviewer, id, version);
+    expect(await reviewStates([id])).toEqual([{ id, state: "draft" }]);
+    await expect(getPendingArticle(id)).rejects.toThrow();
+    await expect(requestArticleReview(other, id, article.version)).rejects.toThrow("administrator");
+    await expect(start("old")).rejects.toThrow("changed");
+    vi.stubEnv("ARTICLE_MCP_REQUIRE_APPROVAL", "false");
+    try {
+      const attempts = await Promise.allSettled([start(), start()]);
+      expect(attempts.filter(result => result.status === "fulfilled")).toHaveLength(1);
+    } finally { vi.stubEnv("ARTICLE_MCP_REQUIRE_APPROVAL", undefined); }
+    const pending = await getPendingArticle(id);
+    expect(pending.requestedAt).toBeInstanceOf(Date);
+    expect(pending.submittedDigest).toBe(article.digest);
+    expect(pending.post).toMatchObject({id, status:"draft"});
+    await expect(start(pending.version)).rejects.toThrow();
+    await expect(publishPost(id, reviewer)).rejects.toMatchObject({ cause: { code: "PF001" } });
+    await expect(reviewArticle(reviewer,id,article.version,"approve")).rejects.toThrow("changed");
+    await reviewArticle(reviewer,id,pending.version,"reject");
+    const rejected = await getReviewArticle(id);
+    expect(rejected.state).toBe("rejected");
+    await start(rejected.version);
+    const second = await getPendingArticle(id);
+    await reviewArticle(reviewer,id,second.version,"approve");
+    expect((await getArticle(actor,id)).post.status).toBe("published");
+    expect(await reviewStates([id])).toEqual([]);
+  });
+
+  it("requires a live writing credential at human submission", async () => {
+    const article = await draft();
+    try {
+      for (const patch of [{scopes:[]}, {revokedAt:new Date()}, {expiresAt:new Date(0)}]) {
+        await db.update(apiKeys).set({scopes: publisher.scopes, revokedAt:null, expiresAt:null, ...patch}).where(eq(apiKeys.id,keyId));
+        await expect(requestArticleReview(reviewer,article.post.id,article.version)).rejects.toThrow("authorized");
+        expect((await getReviewArticle(article.post.id)).state).toBe("draft");
+      }
+    } finally {
+      await db.update(apiKeys).set({scopes:publisher.scopes,revokedAt:null,expiresAt:null}).where(eq(apiKeys.id,keyId));
+    }
   });
 
   it("isolates credentials, saves revisions and rejects stale writes", async () => {
