@@ -6,7 +6,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
-- Preview automatic and custom canonical URLs while editing a slug. The editor uses the existing post read, respects the configured site origin and leaves automatic overrides empty.
+## [0.7.1] - 2026-12-31
+
+- Fix the empty Canonical URL field in the post editor with a live preview of the effective URL ([#71](https://github.com/tgoliveira11/postforge/pull/71)). The preview follows the article slug and uses the configured site origin from the existing post read.
+- Preserve custom canonical URLs across edits. Clear the override to return to automatic URLs without storing the current slug. The preview shares the public SEO resolver and adds no requests while typing.
+- Consumers with a custom editor should keep their trusted origin and autosave integration. No database migration or article backfill is required. Review the attached `postforge-changes.json` against v0.7.0 before syncing.
 
 ## [0.7.0] - 2026-12-31
 
@@ -242,7 +246,7 @@ Initial versioned baseline for the PostForge template repository.
 - Shared public post ordering across `/blog`, home recent posts, previous/next navigation, and RSS.
 - Manual GitHub Release versioning infrastructure (`VERSION`, `CHANGELOG.md`, release workflow).
 
-[Unreleased]: https://github.com/tgoliveira11/postforge/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/tgoliveira11/postforge/compare/v0.7.1...HEAD
 [0.1.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.0
 [0.1.1]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.1
 [0.1.2]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.2
@@ -265,3 +269,4 @@ Initial versioned baseline for the PostForge template repository.
 [0.5.1]: https://github.com/tgoliveira11/postforge/releases/tag/v0.5.1
 [0.6.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.6.0
 [0.7.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.7.0
+[0.7.1]: https://github.com/tgoliveira11/postforge/releases/tag/v0.7.1
