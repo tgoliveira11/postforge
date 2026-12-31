@@ -6,6 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-31
+
+- Enlarge unlinked article images in public posts and authenticated previews. Tap or use the keyboard, pinch to zoom, drag to pan and press Escape to return to the same reading position. The viewer reuses the loaded image. Higher resolution is requested only on demand from an existing public variant. Media authorization, private caching, ETags and withdrawal checks remain in place.
+- Administrators can request human review for a saved MCP draft from Posts or the editor. Pending articles open the existing review. Requesting review neither duplicates nor publishes the draft. Approval remains a separate action with permission, active key and revision checks.
+- Consumers should pin [v0.6.0](https://github.com/tgoliveira11/postforge/tree/v0.6.0), follow the [image viewer guide](https://github.com/tgoliveira11/postforge/blob/v0.6.0/docs/article-image-viewer.md) for custom layouts and sync the [MCP workflow](https://github.com/tgoliveira11/postforge/blob/v0.6.0/docs/article-mcp.md) with its admin actions and forms. Preserve local publisher roles and catalog transactions. Test private previews, withdrawal and separate approval with synthetic data before rollout.
+
 - Add an opt-in bounded retry for transient private reader catalog reads.
 
 - Distinguish absent public articles from failed lookups and optionally prepare reader projections during coordinated publication.
@@ -228,7 +234,7 @@ Initial versioned baseline for the PostForge template repository.
 - Shared public post ordering across `/blog`, home recent posts, previous/next navigation, and RSS.
 - Manual GitHub Release versioning infrastructure (`VERSION`, `CHANGELOG.md`, release workflow).
 
-[Unreleased]: https://github.com/tgoliveira11/postforge/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/tgoliveira11/postforge/compare/v0.6.0...HEAD
 [0.1.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.0
 [0.1.1]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.1
 [0.1.2]: https://github.com/tgoliveira11/postforge/releases/tag/v0.1.2
@@ -249,3 +255,4 @@ Initial versioned baseline for the PostForge template repository.
 [0.4.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.4.0
 [0.5.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.5.0
 [0.5.1]: https://github.com/tgoliveira11/postforge/releases/tag/v0.5.1
+[0.6.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.6.0
