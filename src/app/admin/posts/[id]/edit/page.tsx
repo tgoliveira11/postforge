@@ -18,7 +18,7 @@ export default async function AdminPostEditPage({ params }: PageProps) {
 
   let bundle;
   try {
-    bundle = await postsService.getAdminPostBundle(id);
+    bundle = await postsService.getAdminPostBundle(id, true);
   } catch {
     notFound();
   }
@@ -32,6 +32,7 @@ export default async function AdminPostEditPage({ params }: PageProps) {
 
   return (
     <PostEditorForm
+      key={id}
       review={reviews[id]}
       bundle={bundle}
       categories={categories}

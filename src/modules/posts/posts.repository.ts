@@ -1,3 +1,4 @@
+import { blogSettings } from "@/modules/settings/blog-settings.schema";
 import { catalogWrite } from "@/modules/public/catalog-writer";
 import { and, asc, desc, eq, ilike, inArray, isNotNull, lte, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db/get-db";
@@ -45,6 +46,15 @@ export async function updatePostById(
       .returning();
     return row;
   });
+}
+
+// Resolve the editor origin in the existing post read. Never trust the request host.
+export async function findEditorPost(id: string) {
+  const [row] = await db.select({ post: posts, baseUrl: blogSettings.value })
+    .from(posts)
+    .leftJoin(blogSettings, eq(blogSettings.key, "baseUrl"))
+    .where(eq(posts.id, id)).limit(1);
+  return row;
 }
 
 export async function findPostById(id: string): Promise<Post | undefined> {

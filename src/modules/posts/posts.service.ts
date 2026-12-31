@@ -1,3 +1,5 @@
+import { readEnv } from "@/lib/env";
+import { publicOrigin } from "@/modules/public/site-origin";
 import { requirePublicationImages } from "@/modules/assets/publication-images";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { assertAssetBelongsToPost } from "@/modules/assets/assets.service";
@@ -217,8 +219,9 @@ export async function countAdminPosts(filters?: AdminPostListFilters): Promise<n
   return repo.countAdminPosts(filters);
 }
 
-export async function getAdminPostBundle(id: string): Promise<AdminPostBundle> {
-  const post = await repo.findPostById(id);
+export async function getAdminPostBundle(id: string, editor = false): Promise<AdminPostBundle> {
+  const row = editor ? await repo.findEditorPost(id) : undefined;
+  const post = editor ? row?.post : await repo.findPostById(id);
   if (!post) {
     throw new NotFoundError("Post not found");
   }
@@ -230,6 +233,7 @@ export async function getAdminPostBundle(id: string): Promise<AdminPostBundle> {
 
   return {
     post,
+    ...(row && { siteBaseUrl: publicOrigin(row.baseUrl, readEnv("APP_BASE_URL"), readEnv("NEXTAUTH_URL")) }),
     category: category ?? null,
     tagIds,
   };

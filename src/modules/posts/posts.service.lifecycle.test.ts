@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const repoMocks = vi.hoisted(() => ({
   findPostByIdMock: vi.fn(),
+  findEditorPost: vi.fn(),
   insertPostMock: vi.fn(),
   insertPostRevisionMock: vi.fn(),
   slugExistsMock: vi.fn(),
@@ -21,6 +22,7 @@ const tagMocks = vi.hoisted(() => ({
 
 vi.mock("@/modules/posts/posts.repository", () => ({
   findPostById: repoMocks.findPostByIdMock,
+  findEditorPost: repoMocks.findEditorPost,
   insertPost: repoMocks.insertPostMock,
   insertPostRevision: repoMocks.insertPostRevisionMock,
   slugExists: repoMocks.slugExistsMock,
@@ -217,6 +219,15 @@ describe("posts service lifecycle helpers", () => {
 
     expect(post.publicOrder).toBe(9999);
     expect(repoMocks.updatePostByIdMock).not.toHaveBeenCalled();
+  });
+
+  it("reuses the editor post read and passes only the public origin", async () => {
+    repoMocks.findEditorPost.mockResolvedValueOnce({ post: makePost({}), baseUrl: "https://blog.example.org/path" });
+    const bundle = await getAdminPostBundle(postId, true);
+    expect(bundle.siteBaseUrl).toBe("https://blog.example.org");
+    expect(repoMocks.findEditorPost).toHaveBeenCalledTimes(1);
+    expect(repoMocks.findPostByIdMock).not.toHaveBeenCalled();
+    await expect(getAdminPostBundle(postId, true)).rejects.toBeInstanceOf(NotFoundError);
   });
 
   it("getAdminPostBundle returns category and tag ids", async () => {
