@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+- Disable implicit Google Analytics page views before tag initialization so public navigation emits a single sanitized view.
+
 ## [0.7.1] - 2026-12-31
 
 - Fix the empty Canonical URL field in the post editor with a live preview of the effective URL ([#71](https://github.com/tgoliveira11/postforge/pull/71)). The preview follows the article slug and uses the configured site origin from the existing post read.

@@ -10,6 +10,7 @@ import { getArticleClick, listenForArticleClicks } from "@/modules/public/analyt
 import { buildPublicAnalyticsContext } from "@/modules/public/analytics-context";
 
 type GtagArguments =
+  | ["set", Record<string, unknown>]
   | ["js", Date]
   | ["config", string, Record<string, unknown>?]
   | ["event", string, Record<string, unknown>?];
@@ -38,6 +39,10 @@ export function getGoogleAnalyticsInitScript(measurementId: string): string {
     window.gtag = window.gtag || function gtag(){ window.dataLayer.push(arguments); };
     window.__postforgeGoogleAnalyticsInitialized = window.__postforgeGoogleAnalyticsInitialized || {};
     if (!window.__postforgeGoogleAnalyticsInitialized[${encodedMeasurementId}]) {
+      window.gtag("set", {
+        page_location: window.location.origin + "/", page_referrer: "", page_title: "/",
+        send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false
+      });
       window.gtag("js", new Date());
       window.gtag("config", ${encodedMeasurementId}, {
         page_location: window.location.origin + "/",
@@ -68,6 +73,10 @@ function ensureGoogleAnalytics(measurementId: string): void {
     return;
   }
 
+  window.gtag("set", {
+    ...getPageContext(window.location.pathname),
+    send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
+  });
   window.gtag("js", new Date());
   window.gtag("config", measurementId, {
     ...getPageContext(window.location.pathname),

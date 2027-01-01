@@ -52,9 +52,15 @@ describe("showcase delivery", () => {
     location.pathname = "/admin";
     trackPublicInteraction("G-LOCALTEST", "template_click", "hero");
 
-    expect(dataLayer).toHaveLength(3);
-    expect(Object.prototype.toString.call(dataLayer[2])).toBe("[object Arguments]");
-    expect(Array.from(dataLayer[2])).toEqual([
+    expect(dataLayer.map(args => args[0])).toEqual(["set", "js", "config", "event"]);
+    expect(dataLayer[0][1]).toMatchObject({
+      page_location: origin + "/search",
+      send_page_view: false,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+    });
+    expect(Object.prototype.toString.call(dataLayer[3])).toBe("[object Arguments]");
+    expect(Array.from(dataLayer[3])).toEqual([
       "event",
       "search_submit",
       {
