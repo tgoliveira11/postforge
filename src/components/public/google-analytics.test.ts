@@ -1,3 +1,5 @@
+import { runInNewContext } from "node:vm";
+import { getGoogleAnalyticsInitScript } from "./google-analytics";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -40,4 +42,21 @@ describe("Google Analytics public wiring", () => {
     expect(source).toContain("metric_rating");
     expect(source).toContain("metric_navigation_type");
   });
+});
+
+it("sets privacy defaults before initialization and queues no automatic view on repeat", () => {
+  const window = { location: new URL("https://example.org/search?q=private#secret"), dataLayer: [] as IArguments[] };
+  const init = getGoogleAnalyticsInitScript("G-TEST");
+  runInNewContext(init, { window });
+  runInNewContext(init, { window });
+  expect(window.dataLayer.map(args => args[0])).toEqual(["set", "js", "config"]);
+  expect(window.dataLayer[0][1]).toMatchObject({
+    page_location: "https://example.org/",
+    page_referrer: "",
+    send_page_view: false,
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+  });
+  expect(window.dataLayer[2][2]).toMatchObject({ send_page_view: false });
+  expect(JSON.stringify(window.dataLayer)).not.toMatch(/private|secret/);
 });
